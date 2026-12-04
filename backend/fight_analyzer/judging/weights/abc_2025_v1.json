@@ -82,11 +82,46 @@
   "eligibility": {
     "min_measured_share": 0.5,
     "grappling_unknown_share": 0.3,
-    "grappling_hidden_share": 0.15
+    "grappling_hidden_share": 0.15,
+    "unmeasured_unknown_share": 0.5
   },
   "visibility": {
     "facing_away_factor": 1.0,
     "min_gap": 1.15,
     "max_factor": 3.0
+  },
+  "monte_carlo": {
+    "seed": 2025,
+    "samples": 300,
+    "severity_spread": 0.25
+  },
+  "unseen": {
+    "base_catch": 0.27,
+    "unmeasured_visibility": 0.5,
+    "max_sigma": 1.0
+  },
+  "confidence": {
+    "low": 0.6,
+    "medium": 0.75,
+    "high": 0.9,
+    "max_level": "medium"
+  },
+  "outcome": {
+    "unmeasured_swing": 1,
+    "technical_decision_min_completed": {"1": 1, "2": 2, "3": 2, "4": 3, "5": 3}
+  },
+  "finish": {
+    "late_s": 20.0,
+    "knockdown_min_confidence": 0.3,
+    "damage_min_severity": 0.5,
+    "continues_s": 20.0,
+    "base": 0.25,
+    "post_fight": 0.2,
+    "continues": 0.15,
+    "clock": 0.1,
+    "knockdown": 0.25,
+    "damage": 0.15,
+    "submission": 0.2,
+    "max_confidence": 0.85
   }
 }

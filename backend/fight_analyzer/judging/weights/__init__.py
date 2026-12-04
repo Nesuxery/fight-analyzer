@@ -146,6 +146,14 @@ class Eligibility(_Part):
     min_measured_share: float = Field(ge=0, le=1, description="Both fighters measured: less is insufficient data.")
     grappling_unknown_share: float = Field(ge=0, le=1, description="Grappling state unknown: more is 'unmeasured'.")
     grappling_hidden_share: float = Field(ge=0, le=1, description="Estimated tied up (hidden opponent): more is too.")
+    unmeasured_unknown_share: float = Field(
+        ge=0, le=1, description="From this grappling unknown share the cards show the round as 'Ölçülemedi'.")
+
+    @model_validator(mode="after")
+    def _levels(self) -> Eligibility:
+        if self.unmeasured_unknown_share < self.grappling_unknown_share:
+            raise ValueError("'Ölçülemedi' must not start below the 'grappling unmeasured' flag")
+        return self
 
 
 class Visibility(_Part):
@@ -154,6 +162,71 @@ class Visibility(_Part):
     facing_away_factor: float = Field(ge=0, description="Catch estimate = (1 - this x back-to-camera share) x wrists.")
     min_gap: float = Field(ge=1, description="Checked when the catch estimates differ at least this much (ratio).")
     max_factor: float = Field(ge=1)
+
+
+class MonteCarlo(_Part):
+    """Confidence of the point estimate (Bölüm 4.4): the same items drawn with their probabilities."""
+
+    seed: int = Field(ge=0)
+    samples: int = Field(ge=10, le=5000)
+    severity_spread: float = Field(ge=0, le=1, description="A damage sign's severity drawn within +- this share.")
+
+
+class Unseen(_Part):
+    """Strikes the camera did not catch (confidence only): a fighter's strike volume gets a relative
+    uncertainty sqrt((1 - c) / (n + 1)), c = base_catch x his visibility catch estimate, n = his
+    expected landed strikes. Centred on what was seen: nothing unmeasured is added to anyone."""
+
+    base_catch: float = Field(gt=0, le=1, description="Share of the official landed strikes the engine sees at full visibility.")
+    unmeasured_visibility: float = Field(gt=0, le=1, description="Visibility catch estimate when it was not measured.")
+    max_sigma: float = Field(gt=0)
+
+
+class ConfidenceLevels(_Part):
+    """Probability of the result -> level (below `low`: very close). `max_level` holds the level
+    until the validation of Bölüm 6 (user decision, 4 Dec 2026: at most 'medium')."""
+
+    low: float = Field(ge=0.5, le=1)
+    medium: float = Field(ge=0.5, le=1)
+    high: float = Field(ge=0.5, le=1)
+    max_level: str = Field(pattern=r"^(very_close|low|medium|high)$")
+
+    @model_validator(mode="after")
+    def _rising(self) -> ConfidenceLevels:
+        if not self.low <= self.medium <= self.high:
+            raise ValueError("confidence levels must rise")
+        return self
+
+
+class Outcome(_Part):
+    unmeasured_swing: int = Field(ge=1, le=3, description="Points an unmeasured round may swing either way.")
+    technical_decision_min_completed: dict[str, int] = Field(
+        description="Scheduled rounds -> completed rounds a stoppage by an accidental foul needs for a technical "
+                    "decision (otherwise no contest). Commissions differ.")
+
+    @model_validator(mode="after")
+    def _all_formats(self) -> Outcome:
+        t = self.technical_decision_min_completed
+        if set(t) != {str(n) for n in range(1, 6)} or any(not 0 <= v <= int(k) for k, v in t.items()):
+            raise ValueError("technical_decision_min_completed must give 0..n for every format 1..5")
+        return self
+
+
+class Finish(_Part):
+    """Finish suggestion from the recording (never applied before the user confirms it)."""
+
+    late_s: float = Field(gt=0, description="Signals this close to the stop name the method and the winner.")
+    knockdown_min_confidence: float = Field(ge=0, le=1)
+    damage_min_severity: float = Field(ge=0, le=1)
+    continues_s: float = Field(ge=0, description="Video after the stop without fighting that counts as evidence.")
+    base: float = Field(ge=0, le=1)
+    post_fight: float = Field(ge=0, le=1)
+    continues: float = Field(ge=0, le=1)
+    clock: float = Field(ge=0, le=1)
+    knockdown: float = Field(ge=0, le=1)
+    damage: float = Field(ge=0, le=1)
+    submission: float = Field(ge=0, le=1)
+    max_confidence: float = Field(ge=0, le=1)
 
 
 class Weights(_Part):
@@ -172,6 +245,11 @@ class Weights(_Part):
     edges: Edges
     eligibility: Eligibility
     visibility: Visibility
+    monte_carlo: MonteCarlo
+    unseen: Unseen
+    confidence: ConfidenceLevels
+    outcome: Outcome
+    finish: Finish
 
     @model_validator(mode="after")
     def _rules(self) -> Weights:

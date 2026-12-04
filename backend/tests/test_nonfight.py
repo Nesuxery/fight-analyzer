@@ -61,6 +61,8 @@ def test_post_fight_needs_the_last_scheduled_round_or_an_early_ending():
     assert spans(nonfight.from_rounds([R1, R2], 2, None, FRAMES), ExclusionReason.post_fight) == [(15915, FRAMES - 1)]
     ko = MatchEnding(method="ko", winner="fighter_b", round=2)
     assert spans(nonfight.from_rounds([R1, R2], 5, ko, FRAMES), ExclusionReason.post_fight) == [(15915, FRAMES - 1)]
+    foul = MatchEnding(method="accidental_foul", round=2)  # stopped by an accidental foul: the bout ended too
+    assert spans(nonfight.from_rounds([R1, R2], 5, foul, FRAMES), ExclusionReason.post_fight) == [(15915, FRAMES - 1)]
     # a finish entered for another round, or a decision (which needs all rounds), claims nothing here
     assert spans(nonfight.from_rounds([R1, R2], 5, MatchEnding(method="ko", winner="fighter_b", round=3), FRAMES),
                  ExclusionReason.post_fight) == []

@@ -34,14 +34,23 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
-from enum import StrEnum
 
 import numpy as np
 
-from fight_analyzer.contracts import DamageType, DecidedBy, DominanceLevel, EdgeStrength, ReasonCode, StrikeOutcome
+from fight_analyzer.contracts import (
+    DamageType,
+    DecidedBy,
+    DominanceLevel,
+    EdgeStrength,
+    ReasonCode,
+    Sensitivity,
+    StrikeOutcome,
+)
 
 from .round_input import ACTIONS, FighterMeasures, Item, ItemKind, RoundInput
 from .weights import Weights
+
+__all__ = ["Sensitivity"]  # re-exported: what could turn a round (contracts.Sensitivity)
 
 SIDES = ("red", "blue")
 EXACT = 1e-9  # "however small" in the tie-break: any difference above float noise
@@ -100,14 +109,6 @@ class Call:
     deductions: tuple[int, int] = (0, 0)
 
 
-class Sensitivity(StrEnum):
-    """What could turn the round to the other fighter (lowers the confidence, never the score)."""
-
-    visibility = "visibility"  # the less visible fighter's volume raised by the estimated catch gap
-    unknown_outcomes = "unknown_outcomes"  # without the strikes whose outcome could not be told
-    unattributed = "unattributed"  # the events of uncertain attribution given to one fighter
-
-
 # ---- effectiveness ---------------------------------------------------------------------------------------------
 
 @dataclass(frozen=True)
@@ -117,6 +118,8 @@ class Table:
     kind: np.ndarray
     fighter: np.ndarray
     value: np.ndarray  # value x severity
+    base_value: np.ndarray  # value (strike weight or damage type weight)
+    severity: np.ndarray  # damage signs' severity (1 for the rest)
     p_include: np.ndarray
     p_owner: np.ndarray
     p_land: np.ndarray
@@ -127,8 +130,9 @@ class Table:
     def of(cls, items: Sequence[Item]) -> Table:
         def col(name: str, dtype) -> np.ndarray:
             return np.array([getattr(it, name) for it in items], dtype=dtype)
+        base, sev = col("value", np.float64), col("severity", np.float64)
         return cls(kind=np.array([int(it.kind) for it in items], np.int8), fighter=col("fighter", np.int8),
-                   value=np.array([it.value * it.severity for it in items], np.float64),
+                   value=base * sev, base_value=base, severity=sev,
                    p_include=col("p_include", np.float64), p_owner=col("p_owner", np.float64),
                    p_land=col("p_land", np.float64), unknown=col("unknown", bool), qualifies=col("qualifies", bool))
 
@@ -153,17 +157,6 @@ def _action_weights(w: Weights) -> np.ndarray:
     return out
 
 
-def _pace_bonus(pace: float | None, other: float | None, w: Weights) -> bool:
-    d = w.dominance
-    if pace is None or other is None or pace < d.pace_min:
-        return False
-    return pace >= d.pace_ratio * other
-
-
-def scaled_pace(m: FighterMeasures, volume: float) -> float | None:
-    return None if m.pace is None else m.pace * volume
-
-
 def scaled_aggressiveness(ri: RoundInput, i: int, volume: float) -> float | None:
     """Aggressiveness with the attempt-based parts scaled (the visibility check); as measured at 1."""
     m = ri.fighters[i]
@@ -174,30 +167,72 @@ def scaled_aggressiveness(ri: RoundInput, i: int, volume: float) -> float | None
     return float(parts @ w / max(w.sum(), 1e-9))
 
 
-def effects(ri: RoundInput, t: Table, share: np.ndarray, present: np.ndarray, jw: JudgeWeights, w: Weights,
-            volume: tuple[float, float] = (1.0, 1.0)) -> tuple[Effect, Effect]:
+@dataclass(frozen=True)
+class Parts:
+    """The judge-independent parts of the effectiveness, each [samples, 2] (red, blue). The point
+    estimate is one sample of expectations; the Monte Carlo has one row per draw."""
+
+    d_imm: np.ndarray
+    d_cum: np.ndarray
+    dom: np.ndarray
+    landed: np.ndarray
+    unknown_landed: np.ndarray
+    actions: np.ndarray
+    dom_base: np.ndarray
+    knockdown: np.ndarray
+    pace: np.ndarray  # NaN: not measurable
+
+    def effect(self, s: int, i: int, jw: JudgeWeights) -> Effect:
+        d_imm, d_cum, dom = float(self.d_imm[s, i]), float(self.d_cum[s, i]), float(self.dom[s, i])
+        pace = float(self.pace[s, i])
+        return Effect(d_imm=d_imm, d_cum=d_cum, dom=dom, e=jw.w1 * d_imm + jw.w2 * d_cum + jw.w3 * dom,
+                      landed=float(self.landed[s, i]), unknown_landed=float(self.unknown_landed[s, i]),
+                      actions=float(self.actions[s, i]), dom_base=float(self.dom_base[s, i]),
+                      knockdown=bool(self.knockdown[s, i]), pace=None if np.isnan(pace) else pace)
+
+    def effects(self, s: int, jw: JudgeWeights) -> tuple[Effect, Effect]:
+        return self.effect(s, 0, jw), self.effect(s, 1, jw)
+
+    def e(self, jw: JudgeWeights) -> np.ndarray:
+        return jw.w1 * self.d_imm + jw.w2 * self.d_cum + jw.w3 * self.dom
+
+
+def parts(ri: RoundInput, t: Table, credit: np.ndarray, present: np.ndarray, volume: np.ndarray,
+          w: Weights) -> Parts:
+    """credit [S, 2, n]: each item's weight credited to each fighter (share x value x severity);
+    present [S, 2, n]: the item is his in the draw (a knockdown that is significant damage counts
+    only then); volume [S, 2]: factor on the volume terms (landed strikes, pace, the attempt parts
+    of aggressiveness), 1 as measured."""
     d, s = w.dominance, w.strikes
-    action_w = _action_weights(w)[t.kind.astype(np.int64)] if t.kind.size else np.zeros(0)
-    strike = t.kind == ItemKind.strike
-    paces = [scaled_pace(ri.fighters[i], volume[i]) for i in (0, 1)]
-    out = []
-    for i in (0, 1):
-        m = ri.fighters[i]
-        c = share[i]
-        landed = volume[i] * float((c * t.value)[strike].sum())
-        unknown = volume[i] * float((c * t.value)[strike & t.unknown].sum())
-        d_imm = float((c * t.value)[t.kind == ItemKind.immediate].sum())
-        d_cum = s.cumulative_scale * float(np.sqrt(landed)) + float((c * t.value)[t.kind == ItemKind.cumulative].sum())
-        actions = float((c * action_w).sum())
-        bonus = d.pace_bonus if _pace_bonus(paces[i], paces[1 - i], w) else 0.0
-        dom_base = (d.active_control_per_min * m.active_control_s + d.passive_control_per_min * m.passive_control_s
-                    + d.one_sided_per_min * m.one_sided_s) / 60.0 + actions + bonus
-        dom = dom_base * (d.time_share_floor + (1.0 - d.time_share_floor) * m.time_share)
-        knockdown = bool((present[i] & t.qualifies).any())
-        out.append(Effect(d_imm=d_imm, d_cum=d_cum, dom=dom, e=jw.w1 * d_imm + jw.w2 * d_cum + jw.w3 * dom,
-                          landed=landed, unknown_landed=unknown, actions=actions, dom_base=dom_base,
-                          knockdown=knockdown, pace=paces[i]))
-    return out[0], out[1]
+    kind = t.kind.astype(np.int64)
+    strike = kind == ItemKind.strike
+    immediate, cumulative = kind == ItemKind.immediate, kind == ItemKind.cumulative
+    action_w = _action_weights(w)[kind] if kind.size else np.zeros(0)
+    landed = volume * credit[..., strike].sum(-1)
+    unknown = volume * credit[..., strike & t.unknown].sum(-1)
+    d_imm = credit[..., immediate].sum(-1)
+    d_cum = s.cumulative_scale * np.sqrt(landed) + credit[..., cumulative].sum(-1)
+    # actions carry value 1, so their credit is their share
+    actions = (credit * action_w).sum(-1)
+    measured = np.array([np.nan if m.pace is None else m.pace for m in ri.fighters], np.float64)
+    pace = measured * volume
+    other = pace[:, ::-1]
+    with np.errstate(invalid="ignore"):
+        bonus = np.where(~np.isnan(pace) & ~np.isnan(other) & (pace >= d.pace_min) & (pace >= d.pace_ratio * other),
+                         d.pace_bonus, 0.0)
+    held = np.array([(d.active_control_per_min * m.active_control_s + d.passive_control_per_min * m.passive_control_s
+                      + d.one_sided_per_min * m.one_sided_s) / 60.0 for m in ri.fighters], np.float64)
+    dom_base = held + actions + bonus
+    share = np.array([d.time_share_floor + (1.0 - d.time_share_floor) * m.time_share for m in ri.fighters])
+    knockdown = (present & t.qualifies).any(-1) if t.qualifies.size else np.zeros(present.shape[:2], bool)
+    return Parts(d_imm=d_imm, d_cum=d_cum, dom=dom_base * share, landed=landed, unknown_landed=unknown,
+                 actions=actions, dom_base=dom_base, knockdown=knockdown, pace=pace)
+
+
+def point_parts(ri: RoundInput, t: Table, w: Weights, volume: tuple[float, float] = (1.0, 1.0)) -> Parts:
+    """The point estimate: every item's expected credit (one 'sample')."""
+    share, present = expected_credit(t)
+    return parts(ri, t, (share * t.value)[None], present[None], np.array([volume], np.float64), w)
 
 
 def significant_damage(x: Effect, w: Weights) -> bool:
@@ -317,35 +352,62 @@ def _dominance_reason(ri: RoundInput, eff: tuple[Effect, Effect], jw: JudgeWeigh
     return Reason(ReasonCode.dominance, params, _evidence(ri.items, ACTIONS, 4))
 
 
-def _points(ri: RoundInput, eff: tuple[Effect, Effect], winner: int, margin: float,
-            w: Weights) -> tuple[int, Reason | None]:
-    """Loser's points (9, 8 or 7) and the reason about the size of the win."""
+def size_of(ri: RoundInput, eff: tuple[Effect, Effect], winner: int, margin: float,
+            w: Weights) -> tuple[int, ReasonCode | None]:
+    """Loser's points (9, 8 or 7) when effective techniques decided, and the code of the size reason."""
     t8, t7 = w.ten_eight, w.ten_seven
     win, lose = eff[winner], eff[1 - winner]
     m_win = ri.fighters[winner]
-    side = SIDES[winner]
     sig = significant_damage(win, w)
     some = win.d_imm + win.d_cum >= t8.some_damage
-    loser_low = lose.pace is not None and lose.pace <= t8.loser_pace_max and lose.e <= t8.loser_share_max * win.e
     if sig and win.dom >= t7.dominance and m_win.time_share >= t7.time_share and lose.e <= t7.loser_share_max * win.e:
-        return 7, Reason(ReasonCode.ten_seven, {"side": side, "dominance": _r(win.dom), "time_share": _r(m_win.time_share),
-                                                "knockdown": int(win.knockdown), "immediate": _r(win.d_imm, 3)})
+        return 7, ReasonCode.ten_seven
     if sig and abs(margin) >= t8.damage_margin:
-        return 8, Reason(ReasonCode.ten_eight_damage, {"side": side, "margin": _r(abs(margin), 3),
-                                                       "knockdown": int(win.knockdown), "immediate": _r(win.d_imm, 3),
-                                                       "cumulative": _r(win.d_cum, 3)})
+        return 8, ReasonCode.ten_eight_damage
+    loser_low = lose.pace is not None and lose.pace <= t8.loser_pace_max and lose.e <= t8.loser_share_max * win.e
     if (not ri.grappling_unmeasured and win.dom >= t8.dominance and m_win.time_share >= t8.dominance_time_share
             and some and loser_low):
-        return 8, Reason(ReasonCode.ten_eight_dominance, {"side": side, "dominance": _r(win.dom),
-                                                          "time_share": _r(m_win.time_share),
-                                                          "damage": _r(win.d_imm + win.d_cum, 3),
-                                                          "loser_pace": _r(lose.pace)})
+        return 8, ReasonCode.ten_eight_dominance
     if sig:
-        return 9, Reason(ReasonCode.ten_eight_margin_short, {"side": side, "margin": _r(abs(margin), 3),
-                                                             "needed": t8.damage_margin})
+        return 9, ReasonCode.ten_eight_margin_short
     if win.dom >= t8.dominance and not some:
-        return 9, Reason(ReasonCode.no_ten_eight_without_damage, {"side": side, "dominance": _r(win.dom)})
+        return 9, ReasonCode.no_ten_eight_without_damage
     return 9, None
+
+
+def _points(ri: RoundInput, eff: tuple[Effect, Effect], winner: int, margin: float,
+            w: Weights) -> tuple[int, Reason | None]:
+    """Loser's points (9, 8 or 7) and the reason about the size of the win."""
+    pts, code = size_of(ri, eff, winner, margin, w)
+    if code is None:
+        return pts, None
+    win, lose = eff[winner], eff[1 - winner]
+    m_win = ri.fighters[winner]
+    side = SIDES[winner]
+    params: dict[ReasonCode, dict[str, float | int | str | None]] = {
+        ReasonCode.ten_seven: {"side": side, "dominance": _r(win.dom), "time_share": _r(m_win.time_share),
+                               "knockdown": int(win.knockdown), "immediate": _r(win.d_imm, 3)},
+        ReasonCode.ten_eight_damage: {"side": side, "margin": _r(abs(margin), 3), "knockdown": int(win.knockdown),
+                                      "immediate": _r(win.d_imm, 3), "cumulative": _r(win.d_cum, 3)},
+        ReasonCode.ten_eight_dominance: {"side": side, "dominance": _r(win.dom), "time_share": _r(m_win.time_share),
+                                         "damage": _r(win.d_imm + win.d_cum, 3), "loser_pace": _r(lose.pace)},
+        ReasonCode.ten_eight_margin_short: {"side": side, "margin": _r(abs(margin), 3),
+                                            "needed": w.ten_eight.damage_margin},
+        ReasonCode.no_ten_eight_without_damage: {"side": side, "dominance": _r(win.dom)},
+    }
+    return pts, Reason(code, params[code])
+
+
+def quick_call(ri: RoundInput, eff: tuple[Effect, Effect], jw: JudgeWeights, w: Weights,
+               volume: tuple[float, float]) -> tuple[int | None, int, bool]:
+    """(winner, loser's points, close) without reasons: the Monte Carlo's draw of a judge's round.
+    The same decision and 10-8 rules as `score`."""
+    winner, by, margin, _, close = decide(ri, eff, jw, w, volume)
+    if winner is None:
+        return None, 10, close
+    if by != DecidedBy.effective_techniques:
+        return winner, 9, close
+    return winner, size_of(ri, eff, winner, margin, w)[0], close
 
 
 DECIDING = {DecidedBy.effective_techniques: ReasonCode.effective_techniques,
@@ -357,8 +419,7 @@ def score(ri: RoundInput, jw: JudgeWeights, w: Weights, volume: tuple[float, flo
           table: Table | None = None) -> Call:
     """The judge's point estimate of the round (before point deductions)."""
     t = table if table is not None else Table.of(ri.items)
-    share, present = expected_credit(t)
-    eff = effects(ri, t, share, present, jw, w, volume)
+    eff = point_parts(ri, t, w, volume).effects(0, jw)
     winner, by, margin, params, close = decide(ri, eff, jw, w, volume)
     first = (Reason(DECIDING[by], params) if by in DECIDING
              else Reason(ReasonCode.even_partial if ri.partial else ReasonCode.tie_unbroken, params))

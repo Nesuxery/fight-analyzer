@@ -182,7 +182,8 @@ export type FinishMethod =
   | "submission"
   | "disqualification"
   | "referee_stoppage"
-  | "no_contest";
+  | "no_contest"
+  | "accidental_foul";
 /**
  * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
  * via the `definition` "DecisionType".
@@ -278,6 +279,147 @@ export type RoundNoteCode = "auto_conflicts_manual" | "beyond_scheduled" | "out_
 export type JobStatus =
   "queued" | "running" | "awaiting_selection" | "completed" | "failed" | "cancelled";
 /**
+ * How sure the AI estimate is, lowest first. 'high' stays off until the Bölüm 6 validation
+ * (weights file, confidence.max_level); the probability is shown either way.
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "ConfidenceBand".
+ */
+export type ConfidenceBand = "very_close" | "low" | "medium" | "high";
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "SuggestedFinish".
+ */
+export type SuggestedFinish = "ko_tko" | "submission" | "unknown";
+/**
+ * What in the recording says the bout was stopped (a suggestion; the user confirms it).
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "FinishSignal".
+ */
+export type FinishSignal =
+  | "round_short"
+  | "between_rounds"
+  | "clock_stopped"
+  | "post_fight"
+  | "recording_continues"
+  | "late_knockdown"
+  | "late_damage"
+  | "late_submission";
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "TimeSource".
+ */
+export type TimeSource = "clock" | "video" | "round_end" | "user";
+/**
+ * Corner-named fields of the new engine use red / blue (fighter_a is always red).
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "Corner".
+ */
+export type Corner = "red" | "blue";
+/**
+ * Why a confidence level is lower than its probability alone would give.
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "ConfidenceCap".
+ */
+export type ConfidenceCap =
+  | "close"
+  | "judges_split"
+  | "visibility"
+  | "unknown_outcomes"
+  | "unattributed"
+  | "grappling_unmeasured"
+  | "insufficient_data"
+  | "unmeasured"
+  | "legacy_outcomes"
+  | "max_level"
+  | "close_rounds"
+  | "low_data_rounds"
+  | "suggested";
+/**
+ * Why a judge scored a round as he did. The text comes from a template in the interface
+ * (labels.ts); a reason carries only its code, its numbers and the evidence.
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "ReasonCode".
+ */
+export type ReasonCode =
+  | "effective_techniques"
+  | "aggressiveness"
+  | "area_control"
+  | "tie_break"
+  | "even_partial"
+  | "tie_unbroken"
+  | "damage"
+  | "strikes"
+  | "dominance"
+  | "ten_eight_damage"
+  | "ten_eight_dominance"
+  | "ten_seven"
+  | "ten_eight_margin_short"
+  | "no_ten_eight_without_damage"
+  | "deduction"
+  | "insufficient_data"
+  | "grappling_unmeasured"
+  | "round_unmeasured"
+  | "no_data"
+  | "finish"
+  | "rounds_won"
+  | "round_reason"
+  | "draw"
+  | "recording_incomplete"
+  | "rounds_unscored"
+  | "unmeasured_pivotal"
+  | "assumed_decision"
+  | "technical_decision"
+  | "no_contest"
+  | "disqualification";
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "OutcomeType".
+ */
+export type OutcomeType =
+  "finish" | "decision" | "technical_decision" | "no_contest" | "dq" | "incomplete";
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "EdgeStrength".
+ */
+export type EdgeStrength = "none" | "slight" | "clear" | "large" | "unmeasured";
+/**
+ * What lowers the confidence of a fighter's data on a frame.
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "QualityCause".
+ */
+export type QualityCause = "no_footage" | "camera" | "overlap" | "image";
+/**
+ * What decided a judge's round (ABC 2025).
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "DecidedBy".
+ */
+export type DecidedBy =
+  "effective_techniques" | "aggressiveness" | "area_control" | "tie_break" | "even";
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "DominanceLevel".
+ */
+export type DominanceLevel = "none" | "some" | "serious" | "overwhelming";
+/**
+ * What could turn a judge's round to the other fighter (lowers the confidence, never the score).
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "Sensitivity".
+ */
+export type Sensitivity = "visibility" | "unknown_outcomes" | "unattributed";
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "RoundStatus".
+ */
+export type RoundStatus = "complete" | "partial" | "excluded" | "no_data";
+/**
  * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
  * via the `definition` "Movement".
  */
@@ -333,16 +475,9 @@ export type TrackState = "tracked" | "occluded" | "uncertain";
  * via the `definition` "SkeletonFormat".
  */
 export type SkeletonFormat = "coco17";
-/**
- * What lowers the confidence of a fighter's data on a frame.
- *
- * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
- * via the `definition` "QualityCause".
- */
-export type QualityCause = "no_footage" | "camera" | "overlap" | "image";
 
 /**
- * MMA Fight Analyzer data contracts, schema version 1.14.0.
+ * MMA Fight Analyzer data contracts, schema version 1.15.0.
  */
 export interface FightAnalyzerContracts {
   AnalysisExport?: AnalysisExport;
@@ -360,6 +495,7 @@ export interface FightAnalyzerContracts {
   HealthResponse?: HealthResponse;
   Job?: Job;
   JobList?: JobList;
+  JudgingResult?: JudgingResult;
   MatchSetup?: MatchSetup;
   MomentumTimeline?: MomentumTimeline;
   MotionTimeline?: MotionTimeline;
@@ -2523,6 +2659,409 @@ export interface JobList {
   total: number;
 }
 /**
+ * GET /jobs/{id}/judging: the ABC 2025 judging engine (v2 Bölüm 4). An AI estimate, never an
+ * official result. The cards are the deterministic point estimate; the Monte Carlo only gives
+ * their confidence.
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "JudgingResult".
+ */
+export interface JudgingResult {
+  /**
+   * Always true: not an official result.
+   */
+  ai_estimate: boolean;
+  data_origin: DataOrigin;
+  disclaimer: string;
+  engine_version: number;
+  finish_suggestion: FinishSuggestion | null;
+  job_id: string;
+  outcome: MatchOutcome;
+  round_length_s: number;
+  /**
+   * @maxItems 5
+   */
+  rounds: JudgedRound[];
+  ruleset: string;
+  samples: number;
+  scheduled_rounds: number;
+  /**
+   * Semantic version of the contract this document follows.
+   */
+  schema_version: string;
+  seed: number;
+  weights_version: string;
+}
+/**
+ * 'Bitiş tespit edildi: R2 3:32, KO/TKO. Onayla / Düzelt': found in the recording, never applied
+ * as fact until the user confirms it (MatchEnding).
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "FinishSuggestion".
+ */
+export interface FinishSuggestion {
+  confidence: number;
+  evidence_event_ids: string[];
+  level: ConfidenceBand;
+  method: SuggestedFinish;
+  round: number;
+  signals: FinishSignal[];
+  /**
+   * Into the round.
+   */
+  time_s: number;
+  time_source: TimeSource;
+  winner: Corner | null;
+}
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "MatchOutcome".
+ */
+export interface MatchOutcome {
+  /**
+   * None: the ending is the user's input.
+   */
+  confidence: OutcomeConfidence | null;
+  decision_type: DecisionType | null;
+  /**
+   * @maxItems 3
+   */
+  judge_totals: JudgeTotal[];
+  /**
+   * Incomplete: who leads on the cards (None: level, or withheld).
+   */
+  leader: Corner | null;
+  /**
+   * Finishes: as confirmed by the user (None while suggested).
+   */
+  method: FinishMethod | null;
+  round: number | null;
+  /**
+   * Why the winner won (the decision card's text).
+   */
+  summary_reasons: JudgingReason[];
+  /**
+   * The cards count up to this round (incomplete: who leads at its end).
+   */
+  through_round: number | null;
+  time_s: number | null;
+  time_source: TimeSource | null;
+  type: OutcomeType;
+  /**
+   * The ending was entered or confirmed by the user.
+   */
+  user_confirmed: boolean;
+  /**
+   * None: draw, no contest, incomplete, withheld, or unknown.
+   */
+  winner: Corner | null;
+  /**
+   * 'Kesin tahmin yok': an unmeasured round could change the result.
+   */
+  withheld: boolean;
+}
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "OutcomeConfidence".
+ */
+export interface OutcomeConfidence {
+  caps: ConfidenceCap[];
+  level: ConfidenceBand;
+  p_blue: number;
+  p_draw: number;
+  p_red: number;
+  /**
+   * The result as announced (or, unconfirmed finish: its suggestion).
+   */
+  p_result: number;
+  /**
+   * Uncertain rounds that could change the result.
+   */
+  pivotal_rounds: number[];
+}
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "JudgeTotal".
+ */
+export interface JudgeTotal {
+  blue: number;
+  judge_id: string;
+  red: number;
+  winner: Corner | null;
+}
+/**
+ * A reason as code, numbers and evidence; the text comes from a template (labels.ts).
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "JudgingReason".
+ */
+export interface JudgingReason {
+  code: ReasonCode;
+  /**
+   * Event ids (or damage signal ids).
+   */
+  evidence_event_ids: string[];
+  params: {
+    [k: string]: number | string | null;
+  };
+  /**
+   * The round it is about (match reasons).
+   */
+  round: number | null;
+}
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "JudgedRound".
+ */
+export interface JudgedRound {
+  blue: number | null;
+  confidence: RoundConfidence | null;
+  damage_edge: JudgingEdge | null;
+  data_quality: RoundDataQuality | null;
+  /**
+   * Of the first judge (A, B, C) that agrees with the panel.
+   */
+  decided_by: DecidedBy | null;
+  end_frame: number | null;
+  /**
+   * Red first; empty when not scored.
+   *
+   * @maxItems 2
+   */
+  fighters: FighterRound[];
+  grappling_edge: JudgingEdge | null;
+  index: number;
+  /**
+   * @maxItems 3
+   */
+  judges: JudgeRound[];
+  margin: number | null;
+  phase_split: PhaseTimes | null;
+  /**
+   * Round-level notes (not scored, unmeasured).
+   */
+  reasons: JudgingReason[];
+  /**
+   * The panel's score: the most common among the majority.
+   */
+  red: number | null;
+  start_frame: number | null;
+  status: RoundStatus;
+  /**
+   * @maxItems 5
+   */
+  top_attacks: TopAttack[];
+  /**
+   * 'Ölçülemedi': grappling unknown share over the threshold. The cards show 'Ölçülemedi'; the most likely score stays in the details with a low confidence.
+   */
+  unmeasured: boolean;
+  /**
+   * Two or three judges agree; None: 10-10, split, or not scored.
+   */
+  winner: Corner | null;
+}
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "RoundConfidence".
+ */
+export interface RoundConfidence {
+  caps: ConfidenceCap[];
+  level: ConfidenceBand;
+  p_blue: number;
+  /**
+   * Monte Carlo: the panel gives the round to red.
+   */
+  p_red: number;
+  /**
+   * The panel gives the round as the cards do.
+   */
+  p_result: number;
+  /**
+   * A majority of the cards has 10-8 or wider.
+   */
+  p_ten_eight: number;
+}
+/**
+ * Who was ahead on damage (or on the ground and in the clinch) and how clearly.
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "JudgingEdge".
+ */
+export interface JudgingEdge {
+  blue: number;
+  red: number;
+  side: Corner | null;
+  strength: EdgeStrength;
+}
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "RoundDataQuality".
+ */
+export interface RoundDataQuality {
+  catch_blue: number | null;
+  /**
+   * Estimated share of red's strikes the camera can catch (visibility; None: not measured).
+   */
+  catch_red: number | null;
+  /**
+   * Fight time: excluded parts removed.
+   */
+  fight_s: number;
+  grappling_unmeasured: boolean;
+  /**
+   * Part of the unknown time estimated as tied up (gizli rakip çıkarımı): evidence, not a measurement.
+   */
+  hidden_share: number | null;
+  insufficient_data: boolean;
+  /**
+   * Analysed before strike outcomes existed (schema 1.11.0).
+   */
+  legacy_outcomes: boolean;
+  /**
+   * Fight time with both fighters measured.
+   */
+  measured_share: number | null;
+  /**
+   * Video seconds of the round, excluded parts included.
+   */
+  recorded_s: number;
+  /**
+   * Tracking quality of both fighters in the round.
+   *
+   * @maxItems 2
+   */
+  track: TrackQuality[];
+  /**
+   * 'Kime ait belirsiz': counted for nobody.
+   */
+  unattributed_events: number;
+  unknown_outcome_strikes: number;
+  /**
+   * Grappling state unknown (None: analysed before the states).
+   */
+  unknown_share: number | null;
+  volume_uncertainty_blue: number;
+  /**
+   * Relative uncertainty of red's unseen strike volume used by the Monte Carlo.
+   */
+  volume_uncertainty_red: number;
+}
+/**
+ * Data quality of one fighter in a frame range (excluded parts are not fight time).
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "TrackQuality".
+ */
+export interface TrackQuality {
+  /**
+   * Largest first; a frame can have several causes.
+   */
+  causes: CauseShare[];
+  fighter_id: FighterId;
+  /**
+   * Frames of fight time in the range.
+   */
+  frames: number;
+  /**
+   * Times the temporary tracker id under the fighter changed.
+   */
+  identity_changes: number;
+  longest_uncertain_ms: number;
+  measurable_share: number;
+  /**
+   * Overlap frames carried by tracker continuity.
+   */
+  occluded_share: number;
+  uncertain_ms: number;
+}
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "CauseShare".
+ */
+export interface CauseShare {
+  cause: QualityCause;
+  /**
+   * Share of the fight time in the range with this cause.
+   */
+  share: number;
+}
+/**
+ * What the round shows of one fighter (the same for every judge).
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "FighterRound".
+ */
+export interface FighterRound {
+  corner: Corner;
+  /**
+   * D_cum.
+   */
+  damage_cumulative: number;
+  /**
+   * D_imm.
+   */
+  damage_immediate: number;
+  /**
+   * Dom: dominance x duration.
+   */
+  dominance: number;
+  dominance_level: DominanceLevel;
+  effective_time_share: number;
+  /**
+   * Weighted expected landed strikes.
+   */
+  landed: number;
+  significant_damage: boolean;
+}
+/**
+ * One virtual judge's score of one round (after the referee's deductions).
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "JudgeRound".
+ */
+export interface JudgeRound {
+  blue: number | null;
+  /**
+   * A completed round decided by the tie-break.
+   */
+  close: boolean;
+  decided_by: DecidedBy;
+  deducted_blue: number;
+  deducted_red: number;
+  effectiveness_blue: number;
+  effectiveness_red: number;
+  judge_id: string;
+  /**
+   * (E_red - E_blue) / (E_red + E_blue).
+   */
+  margin: number;
+  /**
+   * @maxItems 4
+   */
+  reasons: JudgingReason[];
+  /**
+   * None: the round could not be scored.
+   */
+  red: number | null;
+  sensitivity: Sensitivity[];
+  /**
+   * None: 10-10, level after deductions, or not scored.
+   */
+  winner: Corner | null;
+}
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "TopAttack".
+ */
+export interface TopAttack {
+  /**
+   * Its share of the fighter's effectiveness E (judge A).
+   */
+  contribution: number;
+  corner: Corner;
+  event_id: string;
+}
+/**
  * Red share(t) = 100 x (m_red + prior) / (m_red + m_blue + 2 x prior); blue = 100 - red.
  * m(t) = sum of ledger points, each halved every half_life_s seconds after it was earned.
  *
@@ -2927,45 +3466,6 @@ export interface QualityScope {
   start_frame: number;
 }
 /**
- * Data quality of one fighter in a frame range (excluded parts are not fight time).
- *
- * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
- * via the `definition` "TrackQuality".
- */
-export interface TrackQuality {
-  /**
-   * Largest first; a frame can have several causes.
-   */
-  causes: CauseShare[];
-  fighter_id: FighterId;
-  /**
-   * Frames of fight time in the range.
-   */
-  frames: number;
-  /**
-   * Times the temporary tracker id under the fighter changed.
-   */
-  identity_changes: number;
-  longest_uncertain_ms: number;
-  measurable_share: number;
-  /**
-   * Overlap frames carried by tracker continuity.
-   */
-  occluded_share: number;
-  uncertain_ms: number;
-}
-/**
- * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
- * via the `definition` "CauseShare".
- */
-export interface CauseShare {
-  cause: QualityCause;
-  /**
-   * Share of the fight time in the range with this cause.
-   */
-  share: number;
-}
-/**
  * Run-length encoded identity states for the whole video (for the UI timeline).
  *
  * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
@@ -3044,4 +3544,4 @@ export interface UploadLimits {
 }
 
 /** Contract version this UI was built against. */
-export const SCHEMA_VERSION = "1.14.0";
+export const SCHEMA_VERSION = "1.15.0";

@@ -80,7 +80,8 @@ def from_rounds(rounds: Sequence[RoundSegment], scheduled: int, ending: MatchEnd
     for a, b in zip(ordered, ordered[1:]):
         if b.index == a.index + 1:
             claim(a.end_frame + 1, b.start_frame - 1, ExclusionReason.break_, min(a.confidence, b.confidence))
-    ended_early = ending is not None and (ending.method in FINISHES or ending.method == FinishMethod.no_contest) \
+    ended_early = ending is not None and (ending.method in FINISHES or ending.method in (
+        FinishMethod.no_contest, FinishMethod.accidental_foul)) \
         and (ending.round == last.index or (ending.round is None and last.partial))
     if last.index >= scheduled or ended_early:
         claim(last.end_frame + 1, frame_count - 1, ExclusionReason.post_fight, last.confidence)

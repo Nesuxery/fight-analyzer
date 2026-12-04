@@ -39,6 +39,7 @@ from . import (
     TrackQualityReport,
     HealthResponse,
     Job,
+    JudgingResult,
     JobList,
     PoseCacheManifest,
     PoseChunk,
@@ -54,7 +55,7 @@ TOP_LEVEL_MODELS = (HealthResponse, Job, JobList, PoseSequence, PoseChunk, PoseP
                     MotionTimeline, MomentumTimeline, ExportRequest, AnalysisExport,
                     SegmentExclusions, MatchSetup, Scorecards, BoutConfig, RoundEdits, ScorebugRegion,
                     BroadcastTimeline, AutoExclusionEdits, TrackQualityReport, CorrectionRequest,
-                    CorrectionList, FeatureReport)
+                    CorrectionList, FeatureReport, JudgingResult)
 
 SCHEMA_PATH = (
     Path(__file__).resolve().parents[3]

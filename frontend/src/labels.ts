@@ -1177,5 +1177,6 @@ export const MATCH_EDITOR_LABELS = {
     disqualification: "Diskalifiye",
     referee_stoppage: "Hakem / doktor durdurması",
     no_contest: "No contest",
+    accidental_foul: "Kasıtsız faulle durdurma",
   } satisfies Record<FinishMethod, string>,
 };

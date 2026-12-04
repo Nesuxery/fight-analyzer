@@ -113,6 +113,11 @@ def test_the_weights_file_keeps_the_rules():
     assert (round(b.w1, 3), round(b.w2, 3), round(b.w3, 3)) == (1.2, 0.54, 0.35)
     assert (round(c.w1, 3), round(c.w2, 3), round(c.w3, 4)) == (0.9, 0.69, 0.4025)
     assert W.ten_eight.damage_margin == 0.25  # user decision, 4 Dec 2026: path (a) needs this round margin
+    assert W.eligibility.unmeasured_unknown_share == 0.5  # user decision, 4 Dec 2026: "Ölçülemedi" from 50 %
+    assert W.confidence.max_level == "medium"  # 'Yüksek' stays off until the Bölüm 6 validation
+    assert W.monte_carlo.samples == 300  # Bölüm 4.4
+    td = W.outcome.technical_decision_min_completed
+    assert (td["3"], td["5"]) == (2, 3)  # an accidental foul: 2 of 3, 3 of 5 rounds completed
 
 
 def test_a_broken_weights_file_is_refused():
@@ -123,6 +128,9 @@ def test_a_broken_weights_file_is_refused():
     x = json.loads(json.dumps(raw)); del x["damage"]["type_weights"]["wobble"]; bad.append(x)  # noqa: E702
     x = json.loads(json.dumps(raw)); x["dominance"]["passive_control_per_min"] = 1.0; bad.append(x)  # noqa: E702
     x = json.loads(json.dumps(raw)); x["decision"]["unknown_key"] = 1; bad.append(x)  # noqa: E702
+    x = json.loads(json.dumps(raw)); x["eligibility"]["unmeasured_unknown_share"] = 0.2; bad.append(x)  # noqa: E702
+    x = json.loads(json.dumps(raw)); del x["outcome"]["technical_decision_min_completed"]["4"]; bad.append(x)  # noqa: E702
+    x = json.loads(json.dumps(raw)); x["confidence"]["medium"] = 0.95; bad.append(x)  # noqa: E702
     for body in bad:
         with pytest.raises(ValidationError):
             Weights.model_validate(body)

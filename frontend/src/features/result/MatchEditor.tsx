@@ -102,7 +102,8 @@ export function MatchEditor({ jobId, saved, scheduled, frame, fps, frameCount, n
         <label className="medit__field">
           {L.ending}
           <select value={ending.method} onChange={(e) => setEnding({ method: e.target.value as FinishMethod })}>
-            {(Object.keys(FINISH_LABELS) as FinishMethod[]).map((m) => <option key={m} value={m}>{FINISH_LABELS[m]}</option>)}
+            {(Object.keys(FINISH_LABELS) as FinishMethod[]).filter((m) => m !== "accidental_foul" || ending.method === m)
+              .map((m) => <option key={m} value={m}>{FINISH_LABELS[m]}</option>)}
           </select>
         </label>
         {FINISHES.has(ending.method) && (

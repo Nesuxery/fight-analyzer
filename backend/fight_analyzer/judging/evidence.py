@@ -15,7 +15,6 @@ from fight_analyzer.contracts import (
     ConfidenceLevel,
     EdgeSummary,
     EventType,
-    EvidenceSignal,
     ExcludedSegment,
     FighterId,
     FighterRoundEvidence,
@@ -149,9 +148,11 @@ def round_evidence(inp: AnalysisInputs, number: int, start: int, end: int, marke
         f = excl.event_frame(e)
         if not (start <= f <= end) or excl.frame_excluded(f, inp.exclusions):
             continue
+        if e.attribution_uncertain:
+            continue  # "Kime ait belirsiz" (inferred-only ones too): counted for nobody, as on the panels
         in_round.append(e)
-        if e.actor is None or (e.attribution_uncertain and EvidenceSignal.identity_inferred in e.evidence):
-            continue  # seen only by inferring the opponent: listed, not counted
+        if e.actor is None:
+            continue
         t = tally[e.actor]
         impact = e.possible_contact and e.measures.get("impact", 0) >= 1
         if e.type in (EventType.punch, EventType.knee):
@@ -176,7 +177,7 @@ def round_evidence(inp: AnalysisInputs, number: int, start: int, end: int, marke
                 t.takedowns_to_control += followed
     # time-based measures, clipped to the round (control may start before it)
     for e in inp.events:
-        if e.type == EventType.ground_control and e.actor is not None:
+        if e.type == EventType.ground_control and e.actor is not None and not e.attribution_uncertain:
             tally[e.actor].control_s += _clip(e.start_ms, e.end_ms, lo, hi, iv)
     for r in inp.runs:
         t = tally[FIGHTERS[r.fighter]]

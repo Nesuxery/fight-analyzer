@@ -211,6 +211,20 @@ def test_excluded_parts_are_not_judged():
     assert all(r.winner == RED for r in rounds)
 
 
+def test_events_of_uncertain_attribution_count_for_nobody():
+    """As on the side panels and in the round features: a "Kime ait belirsiz" event is nobody's
+    until the user sets its owner (v2 Bölüm 3c)."""
+    red = [strike(10 + i * 20, RED, contact=True, impact=True) for i in range(3)]
+    unsure = [strike(100 + i, BLUE, contact=True, impact=True).model_copy(update={"attribution_uncertain": True})
+              for i in range(5)]
+    unsure_control = control(150, 250, BLUE).model_copy(update={"attribution_uncertain": True})
+    s, rounds = one_round(inputs([*red, *unsure, unsure_control]))
+    assert all(r.winner == RED for r in rounds)
+    blue = next(f for f in s.rounds[0].evidence if f.fighter_id == BLUE)
+    assert (blue.strike_attempts, blue.control_s) == (0, 0)
+    assert all(m.fighter_id == RED for m in s.rounds[0].key_moments)
+
+
 def test_scores_never_use_momentum():
     import inspect
 

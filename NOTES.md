@@ -206,7 +206,8 @@ kesmeleri ve replay ayıklama, c: kimlik takibi); bu kararlar (a) içindir.
   klipte 16,9 sn (poz 443,9 sn); analiz süresindeki artış ölçüm gürültüsünün
   içinde, ≈ %0 (örnek yayında poz 3091 sn).
 - **Yerel malzeme:** sentetik klip `local/replay-clip/replay-synthetic.mp4`
-  (git'e girmez); repodaki testler Pillow ile çizilen sentetik yayını kullanır
+  (git'e girmez; 4 Aralık 2026'da kullanıcının sözüyle silindi, karalama işi 45531e64 yüklemesiyle
+  `local/fa-data`'da duruyor); repodaki testler Pillow ile çizilen sentetik yayını kullanır
   (`tests/support/scorebug.py`, etiketli tekrar dahil).
 - **Bilinen sınırlar:** gerçek tekrar içeren bağımsız kayıtla doğrulanmadı
   (kullanıcı bulursa verecek). Scorebug'sız ve saatsiz yayında yalnızca logo
@@ -429,7 +430,8 @@ Kod: `tracking/identity.py` (sürüm 7), `tracking/quality.py`, ayarlar
   `tracking/quality.py` → `summarize` (herhangi bir kare aralığı) ve
   `GET /jobs/{id}/tracking/quality` (tüm maç + etkin rauntlar).
 - **Karalama verisi:** `local/fa-data` ve `local/replay-clip` Bölüm 3 bitene
-  kadar kalır.
+  kadar kalır. **Güncel (4 Aralık 2026):** `local/replay-clip` silindi; `local/fa-data` Bölüm 4 ve 6 için kalır
+  (Khabib–Poirier'in ≈ 90 dk'lık poz çıkarımı içinde).
 - **Bölüm 3 planına kullanıcı yanıtları (17 Kasım 2026):** (1) dirsek ve yerde vuruş
   momentumda "vuruş denemesi" ağırlığıyla, formül aynı (3a'da yapıldı); (2) (c)'deki
   düzeltmeler momentumu da etkiler: sayımlar, kartlar ve momentum tek etkin olay
@@ -851,8 +853,9 @@ olmadı: formül aynı, girdi farkı anahtarda.
   CSV'de `unattributed_events`, özelliklerde `unattributed`). Ortak `frame-metrics.json` bir belirsiz ve bir silinmiş
   olayla yeniden üretildi; iki taraf da aynı sayıyı veriyor. Sonuç: belirsiz bir yer kontrolü de kimsenin sayılmaz.
   Khabib–Poirier'de Khabib'in yer kontrolü 4,47 → 1,27 sn (3,2 sn'lik bölümde kimlik güveni 0,48). Örnek yayında R2'de
-  3 belirsiz olay (Topuria'nın nakavt öncesi "kimlik çıkarımı" vuruşları; zaten sayılmıyordu). **Bilinen tutarsızlık:**
-  Aşama 9 hakem motoru belirsiz (çıkarım dışı) olayları hâlâ sahibine sayıyor; Bölüm 4'te yeni motorla kalkar.
+  3 belirsiz olay (Topuria'nın nakavt öncesi "kimlik çıkarımı" vuruşları; zaten sayılmıyordu). Onaydan sonra
+  (kullanıcı kararı, 4 Aralık 2026) Aşama 9 hakem motoru da aynı kurala geçti: belirsiz olaylar (yer kontrolü dahil)
+  kartlarda kimsenin değil ve önemli anlara girmez (`judging/evidence.py`, test `test_judging.py`).
 - **Raunt özellikleri (`RoundFeatures`):** dövüşçü başına vuruş (deneme / isabet / blok / ıska / belirsiz, isabet
   oranı, önemli vuruşlar ve hedef bölgeye göre, knockdown), verdiği hasar (anlık ve kümülatif skor = şiddet × güven
   toplamı, türlere göre sayı, sinyal kimlikleri; hakem ağırlığı değildir), grappling (takedown ve deneme, kısa

@@ -1,7 +1,7 @@
 # Proje notları: önemli kararlar ve kalan işler
 
-Son güncelleme: 4 Aralık 2026 (v2 Bölüm 3c: raunt özellikleri, olay düzeltme katmanı, "Kime ait
-belirsiz" olayların sayımlardan ayrılması). Ayrıntılı
+Son güncelleme: 4 Aralık 2026 (v2 Bölüm 4a: eski hakem modülüyle ABC 2025 fark raporu, raunt
+puanlama kuralları ve sürümlü ağırlık dosyası). Ayrıntılı
 teknik açıklama [README.md](README.md), kullanım [docs/KULLANIM.md](docs/KULLANIM.md).
 v2 kuralları kökteki [CLAUDE.md](CLAUDE.md) dosyasında; bu notlarla çeliştiği yerde
 CLAUDE.md geçerlidir.
@@ -899,6 +899,120 @@ olmadı: formül aynı, girdi farkı anahtarda.
   gizli rakip tahmini düzeltilemez (sayılmıyorlar); görünür hasar işareti olay listesinden (raunt kartı Bölüm 5'te);
   bir düzeltmeyle tüm maç kapsamı da yeniden hesaplanır (birkaç ms).
 
+### Hakem motoru: ABC 2025 (v2 Bölüm 4, 4 Aralık 2026)
+Bölüm 4 üç aşamada yapılıyor: (a) fark raporu ve raunt puanlama kuralları, (b) üç hakem, belirsizlik
+(Monte Carlo) ve maç sonucu, (c) API, arayüz ve dışa aktarma. Dal `v2/bolum-4`; aşama başına commit,
+merge/push kullanıcının sözüyle. Eski Aşama 9 motoru (c)'ye kadar arayüzü beslemeye devam eder, (c)'de
+kalkar (tek puanlama sistemi).
+
+**Plana kullanıcı yanıtları (4 Aralık 2026):**
+1. Yayının sonuç grafiğini OCR ile okumak bu bölümde yok; bitiş önerisi mevcut sinyallerle kurulur
+   (gelecek iş, "Kalan işler").
+2. "Yüksek" güven düzeyi Bölüm 6 doğrulamasına kadar kapalı: düzey en fazla "Orta", olasılık yine
+   gösterilir.
+3. Resmi kartlar: Topuria–Volkanovski R1'i üç hakemin üçü de Volkanovski'ye verdi; o rauntta önemli
+   vuruş isabeti (UFC istatistikleri) Volkanovski 26, Topuria 15. Khabib–Poirier için raunt kartı yok;
+   yalnızca yöntem, raunt ve zamanla karşılaştırılır (submission, R3 2:06).
+4. 10-8'in (a) yolu ayrıca raunt marjı ≥ 0,25 ister; değer ağırlık dosyasında, Bölüm 6'da kalibre edilir.
+5. `/scorecards` → `/judging`, dışa aktarılan JSON'da `scorecards` → `judging`; CLAUDE.md'deki
+   "Puanlama yeri" maddesi ve belgeler (c)'de buna göre güncellenir.
+- Ekler: (1) görünürlük dengesizliği için duyarlılık kontrolü (aşağıda; yalnızca güveni etkiler, skoru
+  değiştirmez, ölçülmeyen deneme uydurulmaz; test vakası Topuria–Volkanovski R1); (2) `JudgingResult`'ta
+  4.6'daki `damage_edge`, `grappling_edge`, `top_attacks` ve `outcome.summary_reasons` (ilk hakem
+  prompt'unun gereksinimleri); (3) karşılaştırma raporunda Bölüm 3'ün R1 önemli isabet sayıları resmi
+  26–15 ile yan yana.
+
+**Fark raporu: eski modül (Aşama 9) → ABC 2025 kuralları**
+
+| # | Eski modül | Yeni motor |
+| --- | --- | --- |
+| 1 | Katı sıra: etkili vuruş/grappling → (eşitse) "Etkili agresiflik" → (eşitse) "Müsabaka alanı kontrolü". | Son çare kriterleri arasında sıra yok: normalize farkı büyük olan karar verir. Ad "Saldırganlık". |
+| 2 | 10-8 "etki" ister; etki = olası knockdown ya da ≥ 5 baş savrulması ve rakibin 3 katı (hacme dayalı). A 3 koşuldan 2'sini, B ve C 3'ünü ister; önemli hasar tek başına hiç yetmez. | 10-8 iki yoldan biri: (a) kazananın önemli hasarı + raunt marjı ≥ 0,25; (b) ciddi baskınlık + bir miktar hasar + kaybedenin ofansı neredeyse yok. Hasar yoksa asla 10-8. |
+| 3 | Kriterlerde fark yoksa tamamlanmış raunda 10-10; üç hakem ayrışınca özet de 10-10. | Tamamlanmış raunda 10-10 yok: eşitlik sırayla bozulur ve raunt "çok yakın" olur. 10-10 yalnızca yarım raunda. |
+| 4 | Kontrol tek başına puan: 0,06–0,1/sn, 120–150 sn'ye kadar (7–15 etkili vuruş değerinde); takedown 2–3, kontrole dönerse +1–1,5. | Pasif kontrol çok düşük ağırlık (dakikada 0,05); aktif kontrol (vuruş/submission tehdidiyle) ve tek taraflı süre baskınlıkta. Savunma puanlanmaz; rakibin savunma hali yalnızca ofansın sonucu (zorunlu geri çekilme, tek taraflı süre). |
+| 5 | Ham olay bayrakları (olası temas, baş savrulması); yalnızca yumruk, diz, tekme. Dirsek, yerde vuruş, submission girişimi, ters çevirme ve hasar sinyalleri girmiyor. | `RoundFeatures` + etkin olay ve sinyal listesi: sonuç, önemli vuruş, hedef bölge, hasar türleri, aktif kontrol, grappling eylemleri. |
+| 6 | Güveni < 0,5 knockdown/takedown tamamen dışarıda. | Güven ve sahiplik güveniyle ağırlıklı (olasılıklı). |
+| 7 | Güven sezgisel (veri kapsamı × hakem uyumu, ≤ 0,6). | Monte Carlo (300 örnek, sabit seed), P(kırmızı), P(10-8+); düzey en fazla "Orta" ((b)). |
+| 8 | < 30 sn kayıt ya da < 15 sn ölçüm: puanlanmaz, toplama girmez. | En olası skor her zaman + `insufficient_data`; yalnızca kayıtta olmayan raunt puanlanamaz ((b)). |
+| 9 | Bitiş yalnızca kullanıcı girdisi. | Bitiş önerisi (mevcut sinyallerden), onaysız kazanan yok ((b)). |
+| 10 | Teknik karar yok; sonuçsuz yalnızca kullanıcı. | Kasıtsız faulle durdurma: tamamlanan raunt eşiği config'te (3'te 2, 5'te 3) ((b)). |
+| 11 | Eksik kayıtta "hesaplanmadı". | "Kayıt tamamlanmadı — R2 sonunda kartlarda önde: X" ((b)). |
+| 12 | Ağırlıklar `Profile` dataclass'ına gömülü; gerekçeler motorda Türkçe metin. | Sürümlü JSON (`abc_2025_v1`); gerekçe = kod + sayılar + kanıt olayları, metin `labels.ts` şablonundan ((c)). |
+| 13 | Profiller A vuruş, B grappling, C temkinli (10-7 yok). | A kural metni, B hasar odaklı (w1 +%20, w2 −%10), C hacim ve kontrol (w1 −%10, w2 ve w3 +%15); aynı kurallar. |
+| Aynı | Üç hakem, karar türleri, köşe eşlemesi, kesinti kuralı (kazanana 9-9, kaybedene 10-8), momentumun puanlamaya girmemesi, "AI tahmini" etiketi, "Kime ait belirsiz" olayların kimseye sayılmaması, güvenin en fazla "Orta" olması. | |
+
+**(a) Raunt puanlama kuralları.** Kod: `judging/weights/` (`abc_2025_v1.json` ve onu doğrulayan
+yükleyici), `judging/round_input.py` (raundun girdisi), `judging/rules.py` (tek hakem, tek raunt);
+`config.JudgingSettings.weights_file`. Sözleşmede yalnızca yeni enum'lar (`DecidedBy`, `ReasonCode`,
+`EdgeStrength`, `DominanceLevel`); henüz hiçbir modelde yoklar, şema ve TS tipleri değişmedi. Test:
+`tests/test_judging_rules.py` (22 test, 4.7'nin raunt maddeleri).
+- **Ağırlık dosyası:** tüm ağırlıklar ve eşikler (w1–w3, profiller, isabet olasılıkları, baskınlık
+  ağırlıkları, 10-8 / 10-7 eşikleri, kenar ve uygunluk eşikleri, görünürlük). Yüklerken doğrulanır:
+  bilinmeyen ya da eksik anahtar, her hakem için w1 > w2 > w3, pasif kontrol < aktif kontrol, eksik hasar
+  türü, yükselmeyen düzeyler hatadır (sessiz varsayılan yok). Bölüm 6 kalibrasyonu yeni bir dosya
+  (ör. `abc_2025_v2.json`) olur.
+- **Girdi öğeleri:** raundun sayılan vuruşları, hasar sinyalleri ve grappling eylemleri (takedown, kısa
+  takedown, ters çevirme, submission girişimi), her biri üç olasılıkla: oldu (`p_include` = tespit güveni),
+  onun (`p_owner` = sahiplik güveni), isabet etti (`p_land`, yalnızca vuruş). Kontrol, tek taraflı süre,
+  tempo, etkili süre payı, saldırganlık, alan kontrolü ve görünürlük `RoundFeatures`'tan ölçüm olarak
+  gelir. Iska vuruş öğe değildir. Knockdown olay olarak değil, hasar sinyali olarak girer. Kapsam dışı:
+  dışlanan bölümler, silinen olaylar, gizli rakip tahmini, klinç, duruş değişimi. "Kime ait belirsiz"
+  olaylar ayrı tutulur (puana girmez, yalnızca duyarlılık); "Kimlik çıkarımı" vuruşları hiçbir yere girmez.
+- **İsabet olasılığı:** isabet → `outcome_confidence` (yoksa 0,6); blok → (1 − güven) × 0,3; ıska → 0;
+  "belirsiz": bölgeye ulaştı 0,35, rakip ölçülemedi 0,2, yakın geçti 0,1; sonucu hiç olmayan eski olay
+  0,15. Ağırlık: önemli vuruş 1, klinç/yerde hafif vuruş 0,3; kafa 1, gövde 0,8, bacak 0,6, ölçülemeyen 0,8.
+- **Nokta tahmini = Monte Carlo'nun beklentisi:** bir öğenin beklenen payı sahibine
+  `p_include × p_land × p_owner`, rakibine `p_include × p_land × (1 − p_owner)` yazılır (Monte Carlo'da
+  sahiplik o olasılıkla karşı tarafa geçer). Böylece kartlardaki skor ile (b)'deki olasılık aynı modelden
+  gelir. Sonuç: sahiplik güveni 0,95 olan bir vuruşun beklenen %5'i rakibe gider (testte savunmanın
+  puanlanmadığı kesin sahipli vuruşlarla denetleniyor).
+- **E = w1·D_imm + w2·D_cum + w3·Dom** (A: 1,0 / 0,6 / 0,35). D_imm: anlık hasar sinyalleri, şiddet ×
+  beklenen pay. D_cum: 0,25 × √(ağırlıklı beklenen isabet) + çıktı düşüşü + görünür hasar. Dom: dakikada
+  aktif kontrol 0,5, pasif kontrol 0,05, tek taraflı süre 0,3; takedown 0,25, kısa takedown 0,08, ters
+  çevirme 0,2, submission girişimi 0,15; ezici tempo (rakibin ≥ 2 katı ve dakikada ≥ 4) 0,3; toplam ×
+  (0,5 + 0,5 × etkili süre payı).
+- **Karar:** |marj| ≥ 0,03 ve |E farkı| ≥ 0,01 ise E; değilse saldırganlık ve alan kontrolü farkından
+  büyüğü (≥ 0,05; ikisi de 0–1 ölçeğinde, mutlak fark; tam eşitlikte belirlenimci olsun diye saldırganlık);
+  değilse yarım rauntta 10-10, tamamlanmış rauntta eşitlik bozma: E farkı, büyük son çare farkı, önemli
+  isabet sayısı ve (plana ek) önemli deneme sayısı; "çok yakın" (`close`). Hiçbiri ayırmıyorsa (pratikte
+  yalnızca hiç ölçüm yokken) 10-10 ve `tie_unbroken` gerekçesi: sessizce 10-10 verilmez, durum yazılır.
+- **10-8 / 10-7** (yalnızca E karar verdiyse): önemli hasar = güveni ≥ 0,5 (ya da kullanıcı eklemiş)
+  knockdown, D_imm ≥ 0,8 ya da D_cum ≥ 1,0. (a) önemli hasar + marj ≥ 0,25; (b) grappling ölçülemedi
+  değilse, Dom ≥ 0,8, etkili süre payı ≥ 0,5, D_imm + D_cum ≥ 0,15, kaybedenin temposu ≤ 2/dk ve E'si
+  kazananınkinin ≤ %20'si. 10-7: önemli hasar, Dom ≥ 1,2, etkili süre payı ≥ 0,7, kaybedenin E'si ≤ %10.
+  Önemli hasar var ama marj kısaysa `ten_eight_margin_short`, hasarsız ciddi baskınlıkta
+  `no_ten_eight_without_damage` gerekçesi.
+- **Gerekçeler:** 2–4 tane, sırayla kararı veren kriter, fark büyüklüğü, hasar (yoksa isabetler),
+  "grappling ölçülemedi", "yetersiz veri", baskınlık; kesinti varsa ikinci sırada. Her biri kod + sayılar +
+  kanıt olay kimlikleri (hasar sinyali kendi vuruşunu ya da knockdown'unu gösterir).
+- **Raundun bütünü:** hasar ve grappling üstünlüğü (taraf + güç: yok / hafif / belirgin / büyük;
+  grappling ölçülemediyse "ölçülemedi"), baskınlık düzeyi (yok / biraz / ciddi = 10-8 düzeyi / ezici =
+  10-7 düzeyi), en etkili 3–5 saldırı (E'ye katkıya göre; vuruş ve yarattığı hasar sinyali tek saldırı).
+- **Duyarlılık (yalnızca güven; (b) "çok yakın" düzeyine sınırlar):** (1) *görünürlük:* yakalama tahmini
+  = (1 − sırtı dönük pay) × bilek ölçülme payı; iki dövüşçü arasında oran ≥ 1,15 ise az görünen dövüşçünün
+  hacim terimleri (ağırlıklı beklenen isabet, tempo, saldırganlığın deneme parçaları; en çok 3 kat) bu
+  oranla artırılır ve kazanan değişiyor mu bakılır; hasar sinyalleri ve skor değişmez, deneme uydurulmaz;
+  (2) *belirsiz sonuç:* sonucu belirsiz vuruşlar çıkarılınca kazanan değişiyor mu; (3) *kime ait belirsiz:*
+  bu olaylar tümüyle bir dövüşçüye verilince kazanan değişiyor mu.
+- **Örnek kayıtlar (karalama kopyaları; işlev denemesi, doğruluk değildir; `local/bolum4/tools/round_check.py`):**
+
+  | Kayıt | Raunt | A / B / C | Ayrıntı |
+  | --- | --- | --- | --- |
+  | Volkanovski–Topuria | R1 | 10-9 Volkanovski ×3 | E 0,41 – 0,24, marj 0,26; hasar sinyali yok. Görünürlük oranı 1,33 (Topuria az görünüyor; elle sayımdaki yakalama farkı kabaca 2,5); Topuria'nın hacmi bu oranla artırılınca da raunt dönmüyor, güven sınırlanmaz. **Resmi: üç hakem Volkanovski.** Önemli isabet: Bölüm 3'te 2/45 – 1/21 ("isabet" sonuçlular), motorun ağırlıklı beklenen isabeti 4,7 – 2,3 (oran 2,0); **resmi 26 – 15** (oran 1,7). Sayılar çok düşük (temkinli isabet ayarı), oran yakın. |
+  | | R2 (kısmi, nakavt) | 9-10 Topuria ×3 | Topuria'nın olası knockdown'u (güven 0,40): D_imm 0,29, en etkili saldırı; önemli hasar sayılmaz (güven < 0,5), 10-8 değil. Görünürlük oranı 1,98, dönmüyor. Bitiş (b)'de. |
+  | Khabib–Poirier | R1 | 9-10 Poirier ×3 | Yetersiz veri (ölçülen %35) ve grappling ölçülemedi (bilinmiyor %63, sarılı tahmini %35); görünürlük ve "kime ait belirsiz" olaylarla dönüyor: (b)'de düşük güven. Resmi raunt kartı yok. |
+  | | R2 | 10-9 Khabib ×3 | Yetersiz veri (%21), grappling ölçülemedi (%78 / %25). |
+  | | R3 | 10-9 Khabib ×3 | Yetersiz veri (%24), grappling ölçülemedi (%76 / %10). |
+
+- **Süre:** raunt başına girdi + üç hakem + duyarlılık 1,3–2,4 ms (özellikler önbellekte).
+- **(b) için notlar:** `RoundInput.partial` hakemlerin "yarım raundu"dur (10-10 mümkün): raunt bir bitişle
+  ya da durdurmayla erken bittiyse. `RoundSegment.partial` kayıtta kısa kalan rauntta da doğru
+  (Khabib–Poirier R1 ve R2: 291 sn); (b) bunu maç sonucuna göre ayırır (bitişin olduğu son raunt yarım,
+  kaydı eksik raunt tamamlanmış ama eksik veri). Monte Carlo aynı öğe olasılıklarını çeker.
+- **Bilinen sınırlar:** tüm sayılar başlangıç tasarım değeri; görünürlükten yakalama tahmini elle sayılan
+  farkın altında kalıyor (1,33 – 1,98'e karşı kabaca 2,5), Bölüm 6'da etiketli verilerle ayarlanmalı;
+  "belirsiz" sonuç olasılıkları doğrulanmadı.
+
 ### Sonraki oturumlar için başlangıç notu (27 Kasım 2026)
 (b) onaylandı; 3b kararları uygulandı (yukarıda) ve onaylandı (27 Kasım 2026); gizli rakip tahmini
 sayımlara, kontrol süresine ve momentuma girmez, Bölüm 4'te yalnızca "grappling ölçülemedi"
@@ -924,6 +1038,7 @@ altında (`run3b.py`, `grids3b.py`, `coverage.py`, `dets_at.py`, `nms_probe.py`,
   model ağırlıkları git dışında kalmalı.
 
 ### AI hakemlik (Aşama 9)
+- v2 Bölüm 4 bu motorun yerini alıyor ((c)'de kaldırılır); farklar "Hakem motoru: ABC 2025" başlığında.
 - Unified Rules 10-Point Must; kriter sırası katı: etkili vuruş/grappling →
   (eşitse) etkili agresiflik → (eşitse) alan kontrolü → 10-10.
 - Deneme sayısı tek başına kazandırmaz (olası etki 1, yalnız temas 0,3, temassız
@@ -1114,7 +1229,9 @@ Yukarıdaki iki bölümle çeliştiği yerde bunlar geçerlidir:
 - [x] Raunt başı saatin ilk okumasından geriye hesaplanıyor (27 Kasım 2026; işaretli, güveni
   × 0,85; Khabib–Poirier R3 elle düzeltmeye 0,47 sn).
 - [ ] Hakem profili ağırlıkları ve 10-8 eşikleri gerçek resmi skor kartlarıyla
-  karşılaştırılarak ayarlanmalı (şu an tasarım değerleri).
+  karşılaştırılarak ayarlanmalı (şu an tasarım değerleri; v2 Bölüm 4'te `judging/weights/abc_2025_v1.json`).
+- [ ] Yayının sonuç grafiğini (ör. "KO · R2 3:32") OCR ile okuyup bitiş önerisine eklemek. Kullanıcı
+  kararı (4 Aralık 2026): Bölüm 4'te yok, gelecek iş; işçide yeni bir okuma ve yeniden işleme ister.
 
 ### Ürün
 - [x] Raunt sınırlarını önerme (scorebug saati / raunt arası tespiti), elle

@@ -1,0 +1,92 @@
+{
+  "ruleset": "abc_2025",
+  "version": "abc_2025_v1",
+  "note": "Starting design values of the ABC 2025 judging engine (v2 Bölüm 4). Not calibrated: Bölüm 6 tunes the numbers with official scorecards (leave-one-fight-out) and saves them as a new version; the order w1 > w2 > w3 and the 10-8 rules never change.",
+  "effectiveness": {
+    "w1": 1.0,
+    "w2": 0.6,
+    "w3": 0.35
+  },
+  "profiles": [
+    {"judge_id": "A", "focus": "rule_text", "w1": 1.0, "w2": 1.0, "w3": 1.0},
+    {"judge_id": "B", "focus": "damage", "w1": 1.2, "w2": 0.9, "w3": 1.0},
+    {"judge_id": "C", "focus": "volume_control", "w1": 0.9, "w2": 1.15, "w3": 1.15}
+  ],
+  "strikes": {
+    "landed_confidence": 0.6,
+    "blocked_leak": 0.3,
+    "unknown_zone_contact": 0.35,
+    "unknown_unmeasured": 0.2,
+    "unknown_near": 0.1,
+    "unknown_legacy": 0.15,
+    "significant_weight": 1.0,
+    "minor_weight": 0.3,
+    "zone_weights": {"head": 1.0, "body": 0.8, "leg": 0.6, "unknown": 0.8},
+    "cumulative_scale": 0.25
+  },
+  "damage": {
+    "type_weights": {
+      "knockdown": 1.0,
+      "heavy_head_strike": 1.0,
+      "wobble": 1.0,
+      "forced_retreat": 1.0,
+      "submission_danger": 1.0,
+      "output_drop": 1.0,
+      "visible_injury": 1.0
+    }
+  },
+  "dominance": {
+    "active_control_per_min": 0.5,
+    "passive_control_per_min": 0.05,
+    "one_sided_per_min": 0.3,
+    "takedown": 0.25,
+    "brief_takedown": 0.08,
+    "reversal": 0.2,
+    "submission_attempt": 0.15,
+    "pace_ratio": 2.0,
+    "pace_min": 4.0,
+    "pace_bonus": 0.3,
+    "time_share_floor": 0.5
+  },
+  "decision": {
+    "marginal": 0.03,
+    "min_effective_diff": 0.01,
+    "last_resort_min": 0.05,
+    "epsilon": 1e-6
+  },
+  "ten_eight": {
+    "knockdown_min_confidence": 0.5,
+    "immediate": 0.8,
+    "cumulative": 1.0,
+    "damage_margin": 0.25,
+    "dominance": 0.8,
+    "dominance_time_share": 0.5,
+    "some_damage": 0.15,
+    "loser_pace_max": 2.0,
+    "loser_share_max": 0.2
+  },
+  "ten_seven": {
+    "dominance": 1.2,
+    "time_share": 0.7,
+    "loser_share_max": 0.1
+  },
+  "dominance_levels": {
+    "some": 0.3
+  },
+  "edges": {
+    "min_score": 0.05,
+    "slight": 0.1,
+    "clear": 0.3,
+    "large": 0.6
+  },
+  "eligibility": {
+    "min_measured_share": 0.5,
+    "grappling_unknown_share": 0.3,
+    "grappling_hidden_share": 0.15
+  },
+  "visibility": {
+    "facing_away_factor": 1.0,
+    "min_gap": 1.15,
+    "max_factor": 3.0
+  }
+}

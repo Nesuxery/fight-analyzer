@@ -360,6 +360,15 @@ class RulesetSettings:
 
 
 @dataclass(frozen=True)
+class JudgingSettings:
+    """Which versioned weights file the judging engine reads (judging/weights/). Every weight
+    and threshold of the engine is in that file, so a commission's values or a calibration
+    (Bölüm 6) is a new file, not a code change."""
+
+    weights_file: str = "abc_2025_v1.json"
+
+
+@dataclass(frozen=True)
 class BroadcastSettings:
     """Scorebug clock reading (OCR), round boundaries and round-break detection.
     Starting design values, tuned on the sample broadcast only."""
@@ -452,6 +461,7 @@ class Settings:
     features: FeatureSettings = field(default_factory=FeatureSettings)
     momentum: MomentumSettings = field(default_factory=MomentumSettings)
     ruleset: RulesetSettings = field(default_factory=RulesetSettings)
+    judging: JudgingSettings = field(default_factory=JudgingSettings)
     broadcast: BroadcastSettings = field(default_factory=BroadcastSettings)
 
     @property

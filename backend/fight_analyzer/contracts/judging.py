@@ -232,6 +232,57 @@ class DecisionType(StrEnum):
     split_draw = "split_draw"
 
 
+# ---- ABC 2025 judging engine (v2 Bölüm 4) ----------------------------------------------------------------------
+
+
+class DecidedBy(StrEnum):
+    """What decided a judge's round (ABC 2025)."""
+
+    effective_techniques = "effective_techniques"  # damage, dominance x duration: the effectiveness E
+    aggressiveness = "aggressiveness"  # last resort, no order between the two: the larger difference
+    area_control = "area_control"
+    tie_break = "tie_break"  # a completed round is never 10-10: the first difference, however small ("very close")
+    even = "even"  # 10-10: only in a round that did not run its course (or nothing at all told them apart)
+
+
+class ReasonCode(StrEnum):
+    """Why a judge scored a round as he did. The text comes from a template in the interface
+    (labels.ts); a reason carries only its code, its numbers and the evidence."""
+
+    effective_techniques = "effective_techniques"  # E red / blue, margin
+    aggressiveness = "aggressiveness"
+    area_control = "area_control"
+    tie_break = "tie_break"  # by: effective / last_resort / landed / attempts
+    even_partial = "even_partial"  # 10-10 in a round that did not run its course
+    tie_unbroken = "tie_unbroken"  # nothing told them apart in a completed round
+    damage = "damage"  # damage signs of both fighters by type
+    strikes = "strikes"  # landed strikes (expected, weighted) and significant ones landed
+    dominance = "dominance"  # control, active control, one-sided time, grappling actions, time share
+    ten_eight_damage = "ten_eight_damage"  # 10-8: significant damage (and the round margin)
+    ten_eight_dominance = "ten_eight_dominance"  # 10-8: serious dominance, some damage, almost no offense back
+    ten_seven = "ten_seven"
+    ten_eight_margin_short = "ten_eight_margin_short"  # significant damage, but the round margin is too small
+    no_ten_eight_without_damage = "no_ten_eight_without_damage"  # dominance without damage is never 10-8
+    deduction = "deduction"  # points taken by the referee in this round
+    insufficient_data = "insufficient_data"  # too little of the round measured: the most likely score anyway
+    grappling_unmeasured = "grappling_unmeasured"  # much of the grappling unseen: the score rests on what was seen
+
+
+class EdgeStrength(StrEnum):
+    none = "none"
+    slight = "slight"
+    clear = "clear"
+    large = "large"
+    unmeasured = "unmeasured"  # could not be told (grappling not measured)
+
+
+class DominanceLevel(StrEnum):
+    none = "none"
+    some = "some"
+    serious = "serious"  # the 10-8 level (with some damage)
+    overwhelming = "overwhelming"  # the 10-7 level
+
+
 class VerdictStatus(StrEnum):
     decision = "decision"  # computed from the three AI scorecards
     finish = "finish"  # entered by the user; scorecards do not decide

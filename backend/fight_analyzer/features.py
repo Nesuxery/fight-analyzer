@@ -112,7 +112,8 @@ def _frame(e: FightEvent) -> int:
     return e.peak_frame if e.peak_frame is not None else e.start_frame
 
 
-def _live(segments: Sequence[ExcludedSegment], first: int, last: int) -> np.ndarray:
+def live_mask(segments: Sequence[ExcludedSegment], first: int, last: int) -> np.ndarray:
+    """Frames first..last (inclusive) that are fight time: outside every excluded part."""
     out = np.ones(max(0, last - first + 1), bool)
     for x in segments:
         a, b = max(first, x.start_frame), min(last, x.end_frame)
@@ -166,7 +167,7 @@ def scope(inp: Inputs, kind: ScopeKind, first: int, last: int, f: FeatureSetting
 def _compute(inp: Inputs, kind: ScopeKind, first: int, last: int, f: FeatureSettings, ms: MotionSettings,
              rnd: int | None) -> RoundFeatures:
     fps = inp.fps
-    live = _live(inp.segments, first, last)
+    live = live_mask(inp.segments, first, last)
     fight_s = float(live.sum()) / fps
     end_ms = (last + 1) * 1000 / fps
 

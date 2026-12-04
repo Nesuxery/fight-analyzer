@@ -96,7 +96,8 @@ saklanır. Video ve üzerindeki iskelet ve efekt renkleri iki temada aynıdır.
    uzak ya da kötü kamera açısı, örtüşen dövüşçüler, düşük görüntü kalitesi)
    gösterir. Momentum kapsamdan etkilenmez; her zaman oynatma anındaki değerdir.
    Olay listesinde **"Kime ait belirsiz"** etiketi, olay anında kimlik güveninin
-   düşük olduğunu söyler: olay sayılır ama momentuma puan eklemez. Kamera
+   düşük olduğunu söyler: olay hiçbir dövüşçünün sayımına ve momentuma girmez;
+   kapsam satırında ayrıca "Kime ait belirsiz: N olay" yazar. Kamera
    kesiminden hemen sonra dövüşçüler iç içe görünüyorsa kimlik, dövüşçüler
    birkaç kare ayrı görülene kadar düşük güvenli ("Örtüşme") sayılır.
    **"Görünmeyen grappling (tahmini)"** satırları ve **"Gizli rakip çıkarımı"**
@@ -105,6 +106,19 @@ saklanır. Video ve üzerindeki iskelet ve efekt renkleri iki temada aynıdır.
    için o sürede sarılı oldukları tahmin edilir (ayakta mı yerde mi olduğu
    söylenmez). Bu bir ölçüm değildir: sayımlara, kontrol süresine ve momentuma
    girmez; zaman çizelgesinde kesikli çerçeveyle gösterilir.
+   **Olayları düzeltme:** her olayın yanındaki **"Düzelt"** ile sahibini (bir
+   "Kime ait belirsiz" olayın sahibini belirlemek dahil), vuruşun sonucunu ve hedefini
+   değiştirin ya da **"Olay değil (sil)"** ile yanlış tespiti çıkarın (listede üstü
+   çizili kalır, hiçbir yere sayılmaz). Listenin başındaki **"Olay ekle"** kaçan bir
+   olayı, **"Görünür hasar"** kesik ya da şişlik gibi bir hasar işaretini oynatma anına
+   ekler. Düzeltmeler tespitten ayrı saklanır ve **"Geri al"** ile kaldırılır; sayımlar,
+   istatistikler, hakem kartları ve momentum hemen güncellenir. Analiz yeniden
+   işlenince düzeltmeler olaylarını yeniden bulur; bulunamayanlar listenin altında
+   "karşılığı bulunamayan" olarak durur.
+   **"İstatistikler" sekmesi:** seçilen raundun, tüm maçın ya da oynatma anına kadarki
+   aralığın raunt istatistikleri iki köşe yan yana (önemli vuruşlar ve hedefleri, hasar,
+   grappling, baskınlık, saldırganlık, alan kontrolü, veri kalitesi). Hepsi AI
+   tahminidir; güveni düşük değerler "belirsiz" işaretlidir.
 5. **Dışlanan bölümler (tekrar, raunt arası, giriş, maç sonrası):** Dövüş
    süresi olmayan bölümler otomatik dışlanır ve zaman çizelgesinin altındaki
    **"Dışlanan bölümler"** listesinde "otomatik" etiketi, nedeni, güveni ve
@@ -258,6 +272,7 @@ model girişi 640 px. GPU bu bilgisayarda olmadığı için GPU süresi ölçül
 | Aynı videoyu yeniden yükleme | 0,1 sn (video kopyası ve pozlar önbellekten) |
 | Dövüşçüleri yeniden seçme / taraf değiştirme | saniyeler (pozlar yeniden çıkarılmaz) |
 | Bölüm dışlama, otomatik bölümü geri alma, raunt sınırı düzenleme (14 Kasım 2026) | anında (momentum ≈ 0,1 sn, sonuç ekranı açık kalır) |
+| Olay düzeltme ya da geri alma (4 Aralık 2026) | ≈ 0,1 sn (momentum dahil); raunt istatistikleri raunt başına birkaç ms |
 | Bellek (5,5 dk video) | en yüksek ≈ 780 MB (poz aşaması, model yüklü) |
 
 Süre video uzunluğuyla doğru orantılıdır; sayfadaki ilerleme çubuğu ölçülen

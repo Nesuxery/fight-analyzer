@@ -16,6 +16,7 @@ import {
   sampleAt,
   shownShare,
   totals,
+  unattributedUpTo,
 } from "../src/model/measured.ts";
 import { effectsAt } from "../src/player/effects.ts";
 
@@ -28,6 +29,9 @@ test("browser statistics and momentum equal the export's on every checked frame"
   const sums = motionSums(motion, iv);
   assert.ok(segments.length > 0 && fixture.frames.some((r: { excluded: boolean }) => r.excluded));
   assert.ok(fixture.frames.length > 100);
+  // one event of uncertain attribution and one deleted by the user: counted for nobody
+  assert.ok(fixture.frames.some((r: { unattributed: number }) => r.unattributed > 0));
+  assert.ok(events.some((e: { deleted: boolean }) => e.deleted));
   for (const row of fixture.frames) {
     const tMs = frameMs(row.frame, fps);
     const red = redShare(totals(momentum.contributions, tMs, momentum.parameters, iv), momentum.parameters.prior);
@@ -35,6 +39,7 @@ test("browser statistics and momentum equal the export's on every checked frame"
     assert.equal(shownShare(red), row.red_shown, `frame ${row.frame}`);
     assert.equal(momentum.insufficient[sampleAt(momentum.sample_ms, tMs)], row.insufficient, `frame ${row.frame}`);
     assert.equal(isFrameExcluded(row.frame, segments), row.excluded, `frame ${row.frame}`);
+    assert.equal(unattributedUpTo(events, row.frame, segments), row.unattributed, `frame ${row.frame}`);
     for (const side of ["red", "blue"] as const) {
       const { measuredS, ...stats } = row[side];
       assert.deepEqual(measuredStats(side, row.frame, tMs, events, sums, segments, iv), stats,

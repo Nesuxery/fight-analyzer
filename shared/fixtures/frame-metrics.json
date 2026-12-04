@@ -29,7 +29,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e1",
@@ -57,7 +61,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e2",
@@ -85,7 +93,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e3",
@@ -113,7 +125,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e4",
@@ -141,7 +157,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e5",
@@ -169,7 +189,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e6",
@@ -197,7 +221,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e7",
@@ -225,7 +253,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e8",
@@ -253,7 +285,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e9",
@@ -281,7 +317,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e10",
@@ -309,7 +349,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e11",
@@ -337,7 +381,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e12",
@@ -365,7 +413,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e13",
@@ -393,7 +445,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e14",
@@ -421,7 +477,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e15",
@@ -449,7 +509,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e16",
@@ -477,7 +541,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e17",
@@ -505,7 +573,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e18",
@@ -533,7 +605,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e19",
@@ -561,7 +637,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e20",
@@ -589,7 +669,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e21",
@@ -617,7 +701,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e22",
@@ -645,7 +733,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e23",
@@ -673,7 +765,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e24",
@@ -701,7 +797,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e25",
@@ -729,7 +829,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e26",
@@ -757,7 +861,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e27",
@@ -785,7 +893,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e28",
@@ -813,7 +925,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e29",
@@ -841,7 +957,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e30",
@@ -869,7 +989,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e31",
@@ -897,7 +1021,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e32",
@@ -925,7 +1053,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e33",
@@ -953,7 +1085,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e34",
@@ -981,7 +1117,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e35",
@@ -1009,7 +1149,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e36",
@@ -1037,7 +1181,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e37",
@@ -1065,7 +1213,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e38",
@@ -1093,7 +1245,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "e39",
@@ -1121,7 +1277,11 @@
    "attribution_confidence": null,
    "attribution_uncertain": false,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
   },
   {
    "event_id": "inferred",
@@ -1152,11 +1312,81 @@
    "attribution_confidence": 0.4,
    "attribution_uncertain": true,
    "data_origin": "measured",
-   "note": null
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "unattributed",
+   "type": "kick",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 600,
+   "end_frame": 606,
+   "start_ms": 20020.0,
+   "end_ms": 20220.2,
+   "peak_frame": 603,
+   "peak_ms": 20120.1,
+   "limb": null,
+   "possible_contact": true,
+   "location": null,
+   "measures": {},
+   "confidence": 0.7,
+   "target_zone": null,
+   "outcome": null,
+   "outcome_confidence": null,
+   "significant": null,
+   "phase": null,
+   "brief": null,
+   "evidence": [],
+   "attribution_confidence": 0.3,
+   "attribution_uncertain": true,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "deleted",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 640,
+   "end_frame": 645,
+   "start_ms": 21354.667,
+   "end_ms": 21521.5,
+   "peak_frame": 642,
+   "peak_ms": 21421.4,
+   "limb": null,
+   "possible_contact": true,
+   "location": null,
+   "measures": {},
+   "confidence": 0.9,
+   "target_zone": null,
+   "outcome": null,
+   "outcome_confidence": null,
+   "significant": null,
+   "phase": null,
+   "brief": null,
+   "evidence": [],
+   "attribution_confidence": 0.9,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": true,
+   "user_added": false,
+   "corrections": [
+    "c0ffee000000"
+   ],
+   "detected": null
   }
  ],
  "motion": {
-  "schema_version": "1.13.0",
+  "schema_version": "1.14.0",
   "job_id": "ffffffffffffffffffffffffffffffff",
   "data_origin": "measured",
   "sample_hz": 10.0,
@@ -6327,7 +6557,7 @@
   ]
  },
  "momentum": {
-  "schema_version": "1.13.0",
+  "schema_version": "1.14.0",
   "job_id": "ffffffffffffffffffffffffffffffff",
   "data_origin": "measured",
   "experimental": true,
@@ -8432,6 +8662,7 @@
    "red_shown": 50,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 0,
     "kicks": 0,
@@ -8466,6 +8697,7 @@
    "red_shown": 50,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 0,
     "kicks": 0,
@@ -8500,6 +8732,7 @@
    "red_shown": 50,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 0,
     "kicks": 0,
@@ -8534,6 +8767,7 @@
    "red_shown": 50,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 0,
     "kicks": 0,
@@ -8568,6 +8802,7 @@
    "red_shown": 50,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 0,
     "kicks": 0,
@@ -8602,6 +8837,7 @@
    "red_shown": 50,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 0,
     "kicks": 0,
@@ -8641,6 +8877,7 @@
    "red_shown": 57,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -8680,6 +8917,7 @@
    "red_shown": 57,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -8719,6 +8957,7 @@
    "red_shown": 57,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -8758,6 +8997,7 @@
    "red_shown": 57,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -8797,6 +9037,7 @@
    "red_shown": 57,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -8836,6 +9077,7 @@
    "red_shown": 57,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -8875,6 +9117,7 @@
    "red_shown": 57,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -8909,6 +9152,7 @@
    "red_shown": 57,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -8943,6 +9187,7 @@
    "red_shown": 57,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -8977,6 +9222,7 @@
    "red_shown": 57,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -9011,6 +9257,7 @@
    "red_shown": 57,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -9045,6 +9292,7 @@
    "red_shown": 57,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -9079,6 +9327,7 @@
    "red_shown": 57,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -9113,6 +9362,7 @@
    "red_shown": 57,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -9147,6 +9397,7 @@
    "red_shown": 57,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -9186,6 +9437,7 @@
    "red_shown": 51,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -9225,6 +9477,7 @@
    "red_shown": 51,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -9264,6 +9517,7 @@
    "red_shown": 51,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -9303,6 +9557,7 @@
    "red_shown": 51,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -9342,6 +9597,7 @@
    "red_shown": 51,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -9381,6 +9637,7 @@
    "red_shown": 51,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -9420,6 +9677,7 @@
    "red_shown": 51,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -9459,6 +9717,7 @@
    "red_shown": 61,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -9503,6 +9762,7 @@
    "red_shown": 61,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -9547,6 +9807,7 @@
    "red_shown": 61,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -9591,6 +9852,7 @@
    "red_shown": 61,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -9635,6 +9897,7 @@
    "red_shown": 61,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -9679,6 +9942,7 @@
    "red_shown": 61,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -9718,6 +9982,7 @@
    "red_shown": 60,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -9757,6 +10022,7 @@
    "red_shown": 60,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -9801,6 +10067,7 @@
    "red_shown": 56,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -9845,6 +10112,7 @@
    "red_shown": 56,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -9889,6 +10157,7 @@
    "red_shown": 56,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -9933,6 +10202,7 @@
    "red_shown": 56,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -9977,6 +10247,7 @@
    "red_shown": 56,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -10021,6 +10292,7 @@
    "red_shown": 56,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -10065,6 +10337,7 @@
    "red_shown": 56,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -10104,6 +10377,7 @@
    "red_shown": 56,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -10143,6 +10417,7 @@
    "red_shown": 56,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -10182,6 +10457,7 @@
    "red_shown": 56,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -10221,6 +10497,7 @@
    "red_shown": 55,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -10260,6 +10537,7 @@
    "red_shown": 55,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -10299,6 +10577,7 @@
    "red_shown": 54,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -10338,6 +10617,7 @@
    "red_shown": 54,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -10377,6 +10657,7 @@
    "red_shown": 54,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -10411,6 +10692,7 @@
    "red_shown": 54,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 1,
     "kicks": 0,
@@ -10450,6 +10732,7 @@
    "red_shown": 54,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -10489,6 +10772,7 @@
    "red_shown": 56,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -10528,6 +10812,7 @@
    "red_shown": 56,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -10571,6 +10856,7 @@
    "red_shown": 53,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -10614,6 +10900,7 @@
    "red_shown": 53,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -10657,6 +10944,7 @@
    "red_shown": 53,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -10700,6 +10988,7 @@
    "red_shown": 53,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -10743,6 +11032,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -10782,6 +11072,7 @@
    "red_shown": 52,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -10816,6 +11107,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -10850,6 +11142,7 @@
    "red_shown": 51,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -10884,6 +11177,7 @@
    "red_shown": 51,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -10918,6 +11212,7 @@
    "red_shown": 51,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -10952,6 +11247,7 @@
    "red_shown": 51,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -10986,6 +11282,7 @@
    "red_shown": 51,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -11020,6 +11317,7 @@
    "red_shown": 51,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -11054,6 +11352,7 @@
    "red_shown": 51,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -11088,6 +11387,7 @@
    "red_shown": 51,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -11122,6 +11422,7 @@
    "red_shown": 51,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -11156,6 +11457,7 @@
    "red_shown": 51,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -11190,6 +11492,7 @@
    "red_shown": 51,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -11229,6 +11532,7 @@
    "red_shown": 51,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -11268,6 +11572,7 @@
    "red_shown": 49,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -11307,6 +11612,7 @@
    "red_shown": 49,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -11346,6 +11652,7 @@
    "red_shown": 49,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -11380,6 +11687,7 @@
    "red_shown": 49,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -11414,6 +11722,7 @@
    "red_shown": 49,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 2,
     "kicks": 0,
@@ -11453,6 +11762,7 @@
    "red_shown": 49,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 3,
     "kicks": 0,
@@ -11492,6 +11802,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 3,
     "kicks": 0,
@@ -11531,6 +11842,7 @@
    "red_shown": 52,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 3,
     "kicks": 0,
@@ -11570,6 +11882,7 @@
    "red_shown": 52,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 3,
     "kicks": 0,
@@ -11609,6 +11922,7 @@
    "red_shown": 52,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 3,
     "kicks": 0,
@@ -11656,6 +11970,7 @@
    "red_shown": 52,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 4,
     "kicks": 0,
@@ -11703,6 +12018,7 @@
    "red_shown": 51,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 4,
     "kicks": 0,
@@ -11750,6 +12066,7 @@
    "red_shown": 51,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 4,
     "kicks": 0,
@@ -11793,6 +12110,7 @@
    "red_shown": 51,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 4,
     "kicks": 0,
@@ -11836,6 +12154,7 @@
    "red_shown": 51,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 4,
     "kicks": 0,
@@ -11879,6 +12198,7 @@
    "red_shown": 51,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 4,
     "kicks": 0,
@@ -11922,6 +12242,7 @@
    "red_shown": 51,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 4,
     "kicks": 0,
@@ -11956,6 +12277,7 @@
    "red_shown": 51,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 4,
     "kicks": 0,
@@ -11990,6 +12312,7 @@
    "red_shown": 51,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 4,
     "kicks": 0,
@@ -12024,6 +12347,7 @@
    "red_shown": 51,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 4,
     "kicks": 0,
@@ -12058,6 +12382,7 @@
    "red_shown": 51,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 4,
     "kicks": 0,
@@ -12092,6 +12417,7 @@
    "red_shown": 51,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 4,
     "kicks": 0,
@@ -12131,6 +12457,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 4,
     "kicks": 0,
@@ -12175,6 +12502,7 @@
    "red_shown": 44,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 4,
     "kicks": 0,
@@ -12219,6 +12547,7 @@
    "red_shown": 44,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 4,
     "kicks": 0,
@@ -12263,6 +12592,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 4,
     "kicks": 0,
@@ -12307,6 +12637,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 4,
     "kicks": 0,
@@ -12346,6 +12677,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 4,
     "kicks": 0,
@@ -12390,6 +12722,7 @@
    "red_shown": 42,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 4,
     "kicks": 0,
@@ -12434,6 +12767,7 @@
    "red_shown": 42,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 4,
     "kicks": 0,
@@ -12478,6 +12812,7 @@
    "red_shown": 42,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 4,
     "kicks": 0,
@@ -12522,6 +12857,7 @@
    "red_shown": 42,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 4,
     "kicks": 0,
@@ -12570,6 +12906,7 @@
    "red_shown": 42,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 5,
     "kicks": 0,
@@ -12618,6 +12955,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 5,
     "kicks": 0,
@@ -12666,6 +13004,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 5,
     "kicks": 0,
@@ -12710,6 +13049,7 @@
    "red_shown": 44,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 5,
     "kicks": 0,
@@ -12754,6 +13094,7 @@
    "red_shown": 44,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 5,
     "kicks": 0,
@@ -12798,6 +13139,7 @@
    "red_shown": 44,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 5,
     "kicks": 0,
@@ -12846,6 +13188,7 @@
    "red_shown": 46,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -12894,6 +13237,7 @@
    "red_shown": 46,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -12938,6 +13282,7 @@
    "red_shown": 46,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -12982,6 +13327,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13026,6 +13372,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13070,6 +13417,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13109,6 +13457,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13148,6 +13497,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13187,6 +13537,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13226,6 +13577,7 @@
    "red_shown": 44,
    "insufficient": true,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13265,6 +13617,7 @@
    "red_shown": 44,
    "insufficient": true,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13304,6 +13657,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13343,6 +13697,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13382,6 +13737,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13421,6 +13777,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13460,6 +13817,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13499,6 +13857,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13533,6 +13892,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13567,6 +13927,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13601,6 +13962,7 @@
    "red_shown": 44,
    "insufficient": true,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13635,6 +13997,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13669,6 +14032,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13703,6 +14067,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13737,6 +14102,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13771,6 +14137,7 @@
    "red_shown": 44,
    "insufficient": true,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13805,6 +14172,7 @@
    "red_shown": 44,
    "insufficient": true,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13839,6 +14207,7 @@
    "red_shown": 44,
    "insufficient": true,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13873,6 +14242,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13907,6 +14277,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13941,6 +14312,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -13975,6 +14347,7 @@
    "red_shown": 44,
    "insufficient": true,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -14009,6 +14382,7 @@
    "red_shown": 44,
    "insufficient": true,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -14043,6 +14417,7 @@
    "red_shown": 44,
    "insufficient": true,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -14077,6 +14452,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -14111,6 +14487,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -14145,6 +14522,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -14179,6 +14557,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -14213,6 +14592,7 @@
    "red_shown": 44,
    "insufficient": true,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -14247,6 +14627,7 @@
    "red_shown": 44,
    "insufficient": true,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -14281,6 +14662,7 @@
    "red_shown": 44,
    "insufficient": true,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -14315,6 +14697,7 @@
    "red_shown": 44,
    "insufficient": true,
    "excluded": true,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -14349,6 +14732,7 @@
    "red_shown": 44,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -14383,6 +14767,7 @@
    "red_shown": 44,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -14417,6 +14802,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -14451,6 +14837,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -14485,6 +14872,7 @@
    "red_shown": 44,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -14519,6 +14907,7 @@
    "red_shown": 44,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -14553,6 +14942,7 @@
    "red_shown": 44,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -14587,6 +14977,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 6,
     "kicks": 0,
@@ -14626,6 +15017,7 @@
    "red_shown": 44,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 7,
     "kicks": 0,
@@ -14665,6 +15057,7 @@
    "red_shown": 46,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 7,
     "kicks": 0,
@@ -14704,6 +15097,7 @@
    "red_shown": 46,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 7,
     "kicks": 0,
@@ -14743,6 +15137,7 @@
    "red_shown": 46,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 7,
     "kicks": 0,
@@ -14777,6 +15172,7 @@
    "red_shown": 46,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 7,
     "kicks": 0,
@@ -14811,6 +15207,7 @@
    "red_shown": 46,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 7,
     "kicks": 0,
@@ -14845,6 +15242,7 @@
    "red_shown": 46,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 7,
     "kicks": 0,
@@ -14879,6 +15277,7 @@
    "red_shown": 46,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 7,
     "kicks": 0,
@@ -14913,6 +15312,7 @@
    "red_shown": 46,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 7,
     "kicks": 0,
@@ -14947,6 +15347,7 @@
    "red_shown": 46,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 7,
     "kicks": 0,
@@ -14981,6 +15382,7 @@
    "red_shown": 46,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 7,
     "kicks": 0,
@@ -15015,6 +15417,7 @@
    "red_shown": 46,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 7,
     "kicks": 0,
@@ -15049,6 +15452,7 @@
    "red_shown": 46,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 7,
     "kicks": 0,
@@ -15083,6 +15487,7 @@
    "red_shown": 46,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 7,
     "kicks": 0,
@@ -15117,6 +15522,7 @@
    "red_shown": 46,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 7,
     "kicks": 0,
@@ -15151,6 +15557,7 @@
    "red_shown": 46,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 0,
    "red": {
     "strikeAttempts": 7,
     "kicks": 0,
@@ -15190,6 +15597,7 @@
    "red_shown": 46,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 7,
     "kicks": 0,
@@ -15229,6 +15637,7 @@
    "red_shown": 46,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 7,
     "kicks": 0,
@@ -15268,6 +15677,7 @@
    "red_shown": 46,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 7,
     "kicks": 0,
@@ -15307,6 +15717,7 @@
    "red_shown": 46,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 7,
     "kicks": 0,
@@ -15350,6 +15761,7 @@
    "red_shown": 48,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 7,
     "kicks": 1,
@@ -15393,6 +15805,7 @@
    "red_shown": 48,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 7,
     "kicks": 1,
@@ -15436,6 +15849,7 @@
    "red_shown": 48,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 7,
     "kicks": 1,
@@ -15479,6 +15893,7 @@
    "red_shown": 48,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 7,
     "kicks": 1,
@@ -15518,6 +15933,7 @@
    "red_shown": 48,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 7,
     "kicks": 1,
@@ -15552,6 +15968,7 @@
    "red_shown": 48,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 7,
     "kicks": 1,
@@ -15586,6 +16003,7 @@
    "red_shown": 48,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 7,
     "kicks": 1,
@@ -15620,6 +16038,7 @@
    "red_shown": 48,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 7,
     "kicks": 1,
@@ -15654,6 +16073,7 @@
    "red_shown": 48,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 7,
     "kicks": 1,
@@ -15688,6 +16108,7 @@
    "red_shown": 48,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 7,
     "kicks": 1,
@@ -15722,6 +16143,7 @@
    "red_shown": 48,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 7,
     "kicks": 1,
@@ -15761,6 +16183,7 @@
    "red_shown": 49,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 8,
     "kicks": 1,
@@ -15800,6 +16223,7 @@
    "red_shown": 49,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 8,
     "kicks": 1,
@@ -15839,6 +16263,7 @@
    "red_shown": 49,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 8,
     "kicks": 1,
@@ -15878,6 +16303,7 @@
    "red_shown": 49,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 8,
     "kicks": 1,
@@ -15917,6 +16343,7 @@
    "red_shown": 49,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 8,
     "kicks": 1,
@@ -15956,6 +16383,7 @@
    "red_shown": 49,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 8,
     "kicks": 1,
@@ -15990,6 +16418,7 @@
    "red_shown": 49,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 8,
     "kicks": 1,
@@ -16024,6 +16453,7 @@
    "red_shown": 49,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 8,
     "kicks": 1,
@@ -16058,6 +16488,7 @@
    "red_shown": 49,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 8,
     "kicks": 1,
@@ -16092,6 +16523,7 @@
    "red_shown": 49,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 8,
     "kicks": 1,
@@ -16126,6 +16558,7 @@
    "red_shown": 49,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 8,
     "kicks": 1,
@@ -16160,6 +16593,7 @@
    "red_shown": 49,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 8,
     "kicks": 1,
@@ -16199,6 +16633,7 @@
    "red_shown": 51,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 9,
     "kicks": 1,
@@ -16238,6 +16673,7 @@
    "red_shown": 51,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 9,
     "kicks": 1,
@@ -16277,6 +16713,7 @@
    "red_shown": 51,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 9,
     "kicks": 1,
@@ -16316,6 +16753,7 @@
    "red_shown": 51,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 9,
     "kicks": 1,
@@ -16355,6 +16793,7 @@
    "red_shown": 51,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 9,
     "kicks": 1,
@@ -16389,6 +16828,7 @@
    "red_shown": 51,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 9,
     "kicks": 1,
@@ -16423,6 +16863,7 @@
    "red_shown": 51,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 9,
     "kicks": 1,
@@ -16457,6 +16898,7 @@
    "red_shown": 51,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 9,
     "kicks": 1,
@@ -16491,6 +16933,7 @@
    "red_shown": 51,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 9,
     "kicks": 1,
@@ -16525,6 +16968,7 @@
    "red_shown": 51,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 9,
     "kicks": 1,
@@ -16559,6 +17003,7 @@
    "red_shown": 51,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 9,
     "kicks": 1,
@@ -16593,6 +17038,7 @@
    "red_shown": 51,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 9,
     "kicks": 1,
@@ -16627,6 +17073,7 @@
    "red_shown": 51,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 9,
     "kicks": 1,
@@ -16661,6 +17108,7 @@
    "red_shown": 51,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 9,
     "kicks": 1,
@@ -16695,6 +17143,7 @@
    "red_shown": 51,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 9,
     "kicks": 1,
@@ -16729,6 +17178,7 @@
    "red_shown": 51,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 9,
     "kicks": 1,
@@ -16768,6 +17218,7 @@
    "red_shown": 51,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 10,
     "kicks": 1,
@@ -16807,6 +17258,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 10,
     "kicks": 1,
@@ -16846,6 +17298,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 10,
     "kicks": 1,
@@ -16885,6 +17338,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 10,
     "kicks": 1,
@@ -16924,6 +17378,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 10,
     "kicks": 1,
@@ -16958,6 +17413,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 10,
     "kicks": 1,
@@ -16992,6 +17448,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 10,
     "kicks": 1,
@@ -17026,6 +17483,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 10,
     "kicks": 1,
@@ -17060,6 +17518,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 10,
     "kicks": 1,
@@ -17094,6 +17553,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 10,
     "kicks": 1,
@@ -17128,6 +17588,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 10,
     "kicks": 1,
@@ -17162,6 +17623,7 @@
    "red_shown": 52,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 10,
     "kicks": 1,
@@ -17201,6 +17663,7 @@
    "red_shown": 52,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 11,
     "kicks": 1,
@@ -17240,6 +17703,7 @@
    "red_shown": 54,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 11,
     "kicks": 1,
@@ -17279,6 +17743,7 @@
    "red_shown": 54,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 11,
     "kicks": 1,
@@ -17318,6 +17783,7 @@
    "red_shown": 54,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 11,
     "kicks": 1,
@@ -17357,6 +17823,7 @@
    "red_shown": 54,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 11,
     "kicks": 1,
@@ -17396,6 +17863,7 @@
    "red_shown": 54,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 11,
     "kicks": 1,
@@ -17435,6 +17903,7 @@
    "red_shown": 54,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 11,
     "kicks": 1,
@@ -17464,11 +17933,47 @@
    }
   },
   {
-   "frame": 602,
-   "red_share": 53.885828528964176,
+   "frame": 599,
+   "red_share": 53.888793711742025,
    "red_shown": 54,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 1,
+   "red": {
+    "strikeAttempts": 11,
+    "kicks": 1,
+    "activity": 47,
+    "pressure": 19,
+    "advance": 38,
+    "retreat": 62,
+    "controlS": 0,
+    "significant": 1,
+    "measuredS": 14.0
+   },
+   "blue": {
+    "strikeAttempts": 7,
+    "kicks": 1,
+    "activity": 49,
+    "pressure": 21,
+    "advance": 48,
+    "retreat": 52,
+    "controlS": 3,
+    "significant": 1,
+    "measuredS": 14.2
+   },
+   "effects": {
+    "flashes": [],
+    "rings": [],
+    "warnings": []
+   }
+  },
+  {
+   "frame": 600,
+   "red_share": 53.88780595784716,
+   "red_shown": 54,
+   "insufficient": true,
+   "excluded": false,
+   "unattributed": 1,
    "red": {
     "strikeAttempts": 11,
     "kicks": 1,
@@ -17498,11 +18003,287 @@
    }
   },
   {
+   "frame": 601,
+   "red_share": 53.886817563575015,
+   "red_shown": 54,
+   "insufficient": true,
+   "excluded": false,
+   "unattributed": 1,
+   "red": {
+    "strikeAttempts": 11,
+    "kicks": 1,
+    "activity": 47,
+    "pressure": 19,
+    "advance": 38,
+    "retreat": 62,
+    "controlS": 0,
+    "significant": 1,
+    "measuredS": 14.0
+   },
+   "blue": {
+    "strikeAttempts": 7,
+    "kicks": 1,
+    "activity": 49,
+    "pressure": 21,
+    "advance": 48,
+    "retreat": 52,
+    "controlS": 3,
+    "significant": 1,
+    "measuredS": 14.3
+   },
+   "effects": {
+    "flashes": [],
+    "rings": [],
+    "warnings": []
+   }
+  },
+  {
+   "frame": 602,
+   "red_share": 53.885828528964176,
+   "red_shown": 54,
+   "insufficient": true,
+   "excluded": false,
+   "unattributed": 1,
+   "red": {
+    "strikeAttempts": 11,
+    "kicks": 1,
+    "activity": 47,
+    "pressure": 19,
+    "advance": 38,
+    "retreat": 62,
+    "controlS": 0,
+    "significant": 1,
+    "measuredS": 14.0
+   },
+   "blue": {
+    "strikeAttempts": 7,
+    "kicks": 1,
+    "activity": 49,
+    "pressure": 21,
+    "advance": 48,
+    "retreat": 52,
+    "controlS": 3,
+    "significant": 1,
+    "measuredS": 14.3
+   },
+   "effects": {
+    "flashes": [
+     [
+      "unattributed",
+      1.0
+     ]
+    ],
+    "rings": [],
+    "warnings": []
+   }
+  },
+  {
+   "frame": 603,
+   "red_share": 53.88483885405409,
+   "red_shown": 54,
+   "insufficient": false,
+   "excluded": false,
+   "unattributed": 2,
+   "red": {
+    "strikeAttempts": 11,
+    "kicks": 1,
+    "activity": 47,
+    "pressure": 18,
+    "advance": 38,
+    "retreat": 62,
+    "controlS": 0,
+    "significant": 1,
+    "measuredS": 14.1
+   },
+   "blue": {
+    "strikeAttempts": 7,
+    "kicks": 1,
+    "activity": 49,
+    "pressure": 21,
+    "advance": 48,
+    "retreat": 52,
+    "controlS": 3,
+    "significant": 1,
+    "measuredS": 14.4
+   },
+   "effects": {
+    "flashes": [
+     [
+      "unattributed",
+      1.0
+     ]
+    ],
+    "rings": [],
+    "warnings": []
+   }
+  },
+  {
+   "frame": 604,
+   "red_share": 53.8838485388851,
+   "red_shown": 54,
+   "insufficient": false,
+   "excluded": false,
+   "unattributed": 2,
+   "red": {
+    "strikeAttempts": 11,
+    "kicks": 1,
+    "activity": 47,
+    "pressure": 18,
+    "advance": 38,
+    "retreat": 62,
+    "controlS": 0,
+    "significant": 1,
+    "measuredS": 14.1
+   },
+   "blue": {
+    "strikeAttempts": 7,
+    "kicks": 1,
+    "activity": 49,
+    "pressure": 21,
+    "advance": 48,
+    "retreat": 52,
+    "controlS": 3,
+    "significant": 1,
+    "measuredS": 14.4
+   },
+   "effects": {
+    "flashes": [
+     [
+      "unattributed",
+      0.8887777777777686
+     ]
+    ],
+    "rings": [],
+    "warnings": []
+   }
+  },
+  {
+   "frame": 605,
+   "red_share": 53.88285758349855,
+   "red_shown": 54,
+   "insufficient": false,
+   "excluded": false,
+   "unattributed": 2,
+   "red": {
+    "strikeAttempts": 11,
+    "kicks": 1,
+    "activity": 47,
+    "pressure": 18,
+    "advance": 38,
+    "retreat": 62,
+    "controlS": 0,
+    "significant": 1,
+    "measuredS": 14.1
+   },
+   "blue": {
+    "strikeAttempts": 7,
+    "kicks": 1,
+    "activity": 49,
+    "pressure": 21,
+    "advance": 48,
+    "retreat": 52,
+    "controlS": 3,
+    "significant": 1,
+    "measuredS": 14.4
+   },
+   "effects": {
+    "flashes": [
+     [
+      "unattributed",
+      0.7775555555555489
+     ]
+    ],
+    "rings": [],
+    "warnings": []
+   }
+  },
+  {
+   "frame": 606,
+   "red_share": 53.881865987936585,
+   "red_shown": 54,
+   "insufficient": false,
+   "excluded": false,
+   "unattributed": 2,
+   "red": {
+    "strikeAttempts": 11,
+    "kicks": 1,
+    "activity": 47,
+    "pressure": 18,
+    "advance": 38,
+    "retreat": 62,
+    "controlS": 0,
+    "significant": 1,
+    "measuredS": 14.2
+   },
+   "blue": {
+    "strikeAttempts": 7,
+    "kicks": 1,
+    "activity": 49,
+    "pressure": 21,
+    "advance": 48,
+    "retreat": 52,
+    "controlS": 3,
+    "significant": 1,
+    "measuredS": 14.5
+   },
+   "effects": {
+    "flashes": [
+     [
+      "unattributed",
+      0.6663333333333175
+     ]
+    ],
+    "rings": [],
+    "warnings": []
+   }
+  },
+  {
+   "frame": 607,
+   "red_share": 53.88087375224235,
+   "red_shown": 54,
+   "insufficient": false,
+   "excluded": false,
+   "unattributed": 2,
+   "red": {
+    "strikeAttempts": 11,
+    "kicks": 1,
+    "activity": 47,
+    "pressure": 18,
+    "advance": 38,
+    "retreat": 62,
+    "controlS": 0,
+    "significant": 1,
+    "measuredS": 14.2
+   },
+   "blue": {
+    "strikeAttempts": 7,
+    "kicks": 1,
+    "activity": 49,
+    "pressure": 21,
+    "advance": 48,
+    "retreat": 52,
+    "controlS": 3,
+    "significant": 1,
+    "measuredS": 14.5
+   },
+   "effects": {
+    "flashes": [
+     [
+      "unattributed",
+      0.5551111111111098
+     ]
+    ],
+    "rings": [],
+    "warnings": []
+   }
+  },
+  {
    "frame": 609,
    "red_share": 53.878887360633996,
    "red_shown": 54,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 11,
     "kicks": 1,
@@ -17526,7 +18307,12 @@
     "measuredS": 14.6
    },
    "effects": {
-    "flashes": [],
+    "flashes": [
+     [
+      "unattributed",
+      0.3326666666666587
+     ]
+    ],
     "rings": [],
     "warnings": []
    }
@@ -17537,6 +18323,7 @@
    "red_shown": 54,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 11,
     "kicks": 1,
@@ -17571,6 +18358,7 @@
    "red_shown": 54,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 11,
     "kicks": 1,
@@ -17605,6 +18393,7 @@
    "red_shown": 54,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 11,
     "kicks": 1,
@@ -17639,6 +18428,7 @@
    "red_shown": 54,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 11,
     "kicks": 1,
@@ -17673,6 +18463,7 @@
    "red_shown": 54,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 11,
     "kicks": 1,
@@ -17707,6 +18498,7 @@
    "red_shown": 54,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 11,
     "kicks": 1,
@@ -17746,6 +18538,7 @@
    "red_shown": 54,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 11,
     "kicks": 1,
@@ -17785,6 +18578,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 11,
     "kicks": 1,
@@ -17824,6 +18618,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 11,
     "kicks": 1,
@@ -17863,6 +18658,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 11,
     "kicks": 1,
@@ -17892,11 +18688,82 @@
    }
   },
   {
+   "frame": 639,
+   "red_share": 52.37744764036176,
+   "red_shown": 52,
+   "insufficient": false,
+   "excluded": false,
+   "unattributed": 2,
+   "red": {
+    "strikeAttempts": 11,
+    "kicks": 1,
+    "activity": 47,
+    "pressure": 19,
+    "advance": 39,
+    "retreat": 61,
+    "controlS": 0,
+    "significant": 1,
+    "measuredS": 15.3
+   },
+   "blue": {
+    "strikeAttempts": 8,
+    "kicks": 1,
+    "activity": 49,
+    "pressure": 21,
+    "advance": 49,
+    "retreat": 51,
+    "controlS": 3,
+    "significant": 1,
+    "measuredS": 15.5
+   },
+   "effects": {
+    "flashes": [],
+    "rings": [],
+    "warnings": []
+   }
+  },
+  {
+   "frame": 640,
+   "red_share": 52.376838791147016,
+   "red_shown": 52,
+   "insufficient": false,
+   "excluded": false,
+   "unattributed": 2,
+   "red": {
+    "strikeAttempts": 11,
+    "kicks": 1,
+    "activity": 47,
+    "pressure": 19,
+    "advance": 39,
+    "retreat": 61,
+    "controlS": 0,
+    "significant": 1,
+    "measuredS": 15.3
+   },
+   "blue": {
+    "strikeAttempts": 8,
+    "kicks": 1,
+    "activity": 49,
+    "pressure": 21,
+    "advance": 49,
+    "retreat": 51,
+    "controlS": 3,
+    "significant": 1,
+    "measuredS": 15.5
+   },
+   "effects": {
+    "flashes": [],
+    "rings": [],
+    "warnings": []
+   }
+  },
+  {
    "frame": 641,
    "red_share": 52.37622954975765,
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 11,
     "kicks": 1,
@@ -17931,6 +18798,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 11,
     "kicks": 1,
@@ -17965,6 +18833,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 11,
     "kicks": 1,
@@ -17999,6 +18868,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 11,
     "kicks": 1,
@@ -18028,11 +18898,82 @@
    }
   },
   {
+   "frame": 645,
+   "red_share": 52.37378866303678,
+   "red_shown": 52,
+   "insufficient": true,
+   "excluded": false,
+   "unattributed": 2,
+   "red": {
+    "strikeAttempts": 11,
+    "kicks": 1,
+    "activity": 47,
+    "pressure": 19,
+    "advance": 39,
+    "retreat": 61,
+    "controlS": 0,
+    "significant": 1,
+    "measuredS": 15.5
+   },
+   "blue": {
+    "strikeAttempts": 8,
+    "kicks": 1,
+    "activity": 49,
+    "pressure": 21,
+    "advance": 49,
+    "retreat": 51,
+    "controlS": 3,
+    "significant": 1,
+    "measuredS": 15.6
+   },
+   "effects": {
+    "flashes": [],
+    "rings": [],
+    "warnings": []
+   }
+  },
+  {
+   "frame": 646,
+   "red_share": 52.37317746121628,
+   "red_shown": 52,
+   "insufficient": true,
+   "excluded": false,
+   "unattributed": 2,
+   "red": {
+    "strikeAttempts": 11,
+    "kicks": 1,
+    "activity": 47,
+    "pressure": 19,
+    "advance": 39,
+    "retreat": 61,
+    "controlS": 0,
+    "significant": 1,
+    "measuredS": 15.5
+   },
+   "blue": {
+    "strikeAttempts": 8,
+    "kicks": 1,
+    "activity": 49,
+    "pressure": 21,
+    "advance": 49,
+    "retreat": 51,
+    "controlS": 3,
+    "significant": 1,
+    "measuredS": 15.6
+   },
+   "effects": {
+    "flashes": [],
+    "rings": [],
+    "warnings": []
+   }
+  },
+  {
    "frame": 649,
    "red_share": 52.37134150392046,
    "red_shown": 52,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 11,
     "kicks": 1,
@@ -18072,6 +19013,7 @@
    "red_shown": 54,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 12,
     "kicks": 1,
@@ -18111,6 +19053,7 @@
    "red_shown": 54,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 12,
     "kicks": 1,
@@ -18150,6 +19093,7 @@
    "red_shown": 54,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 12,
     "kicks": 1,
@@ -18189,6 +19133,7 @@
    "red_shown": 54,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 12,
     "kicks": 1,
@@ -18228,6 +19173,7 @@
    "red_shown": 54,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 12,
     "kicks": 1,
@@ -18267,6 +19213,7 @@
    "red_shown": 54,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 12,
     "kicks": 1,
@@ -18306,6 +19253,7 @@
    "red_shown": 54,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 12,
     "kicks": 1,
@@ -18340,6 +19288,7 @@
    "red_shown": 54,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 12,
     "kicks": 1,
@@ -18379,6 +19328,7 @@
    "red_shown": 55,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -18418,6 +19368,7 @@
    "red_shown": 55,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -18457,6 +19408,7 @@
    "red_shown": 55,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -18496,6 +19448,7 @@
    "red_shown": 55,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -18535,6 +19488,7 @@
    "red_shown": 55,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -18574,6 +19528,7 @@
    "red_shown": 55,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -18613,6 +19568,7 @@
    "red_shown": 55,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -18647,6 +19603,7 @@
    "red_shown": 55,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -18681,6 +19638,7 @@
    "red_shown": 55,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -18715,6 +19673,7 @@
    "red_shown": 55,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -18749,6 +19708,7 @@
    "red_shown": 55,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -18783,6 +19743,7 @@
    "red_shown": 55,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -18822,6 +19783,7 @@
    "red_shown": 54,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -18861,6 +19823,7 @@
    "red_shown": 54,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -18900,6 +19863,7 @@
    "red_shown": 54,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -18939,6 +19903,7 @@
    "red_shown": 53,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -18978,6 +19943,7 @@
    "red_shown": 53,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19012,6 +19978,7 @@
    "red_shown": 53,
    "insufficient": true,
    "excluded": true,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19046,6 +20013,7 @@
    "red_shown": 53,
    "insufficient": true,
    "excluded": true,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19080,6 +20048,7 @@
    "red_shown": 53,
    "insufficient": true,
    "excluded": true,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19114,6 +20083,7 @@
    "red_shown": 53,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19148,6 +20118,7 @@
    "red_shown": 53,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19182,6 +20153,7 @@
    "red_shown": 53,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19216,6 +20188,7 @@
    "red_shown": 53,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19250,6 +20223,7 @@
    "red_shown": 53,
    "insufficient": true,
    "excluded": true,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19284,6 +20258,7 @@
    "red_shown": 53,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19318,6 +20293,7 @@
    "red_shown": 53,
    "insufficient": false,
    "excluded": true,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19352,6 +20328,7 @@
    "red_shown": 53,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19386,6 +20363,7 @@
    "red_shown": 53,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19420,6 +20398,7 @@
    "red_shown": 53,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19454,6 +20433,7 @@
    "red_shown": 53,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19488,6 +20468,7 @@
    "red_shown": 53,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19522,6 +20503,7 @@
    "red_shown": 53,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19556,6 +20538,7 @@
    "red_shown": 53,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19590,6 +20573,7 @@
    "red_shown": 53,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19624,6 +20608,7 @@
    "red_shown": 53,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19658,6 +20643,7 @@
    "red_shown": 53,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19692,6 +20678,7 @@
    "red_shown": 53,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19726,6 +20713,7 @@
    "red_shown": 53,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19765,6 +20753,7 @@
    "red_shown": 52,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19804,6 +20793,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19843,6 +20833,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19882,6 +20873,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19921,6 +20913,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19960,6 +20953,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -19994,6 +20988,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -20028,6 +21023,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -20067,6 +21063,7 @@
    "red_shown": 50,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -20106,6 +21103,7 @@
    "red_shown": 50,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -20145,6 +21143,7 @@
    "red_shown": 50,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -20184,6 +21183,7 @@
    "red_shown": 50,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -20223,6 +21223,7 @@
    "red_shown": 50,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -20257,6 +21258,7 @@
    "red_shown": 50,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -20291,6 +21293,7 @@
    "red_shown": 50,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -20325,6 +21328,7 @@
    "red_shown": 50,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -20364,6 +21368,7 @@
    "red_shown": 49,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -20403,6 +21408,7 @@
    "red_shown": 49,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -20442,6 +21448,7 @@
    "red_shown": 49,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -20481,6 +21488,7 @@
    "red_shown": 49,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -20520,6 +21528,7 @@
    "red_shown": 49,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -20559,6 +21568,7 @@
    "red_shown": 49,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -20598,6 +21608,7 @@
    "red_shown": 49,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 13,
     "kicks": 1,
@@ -20641,6 +21652,7 @@
    "red_shown": 49,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 14,
     "kicks": 1,
@@ -20684,6 +21696,7 @@
    "red_shown": 50,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 14,
     "kicks": 1,
@@ -20723,6 +21736,7 @@
    "red_shown": 50,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 14,
     "kicks": 1,
@@ -20762,6 +21776,7 @@
    "red_shown": 50,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 14,
     "kicks": 1,
@@ -20801,6 +21816,7 @@
    "red_shown": 50,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 14,
     "kicks": 1,
@@ -20840,6 +21856,7 @@
    "red_shown": 50,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 14,
     "kicks": 1,
@@ -20883,6 +21900,7 @@
    "red_shown": 50,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 15,
     "kicks": 1,
@@ -20926,6 +21944,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 15,
     "kicks": 1,
@@ -20969,6 +21988,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 15,
     "kicks": 1,
@@ -21012,6 +22032,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 15,
     "kicks": 1,
@@ -21046,6 +22067,7 @@
    "red_shown": 52,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 15,
     "kicks": 1,
@@ -21080,6 +22102,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 15,
     "kicks": 1,
@@ -21114,6 +22137,7 @@
    "red_shown": 52,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 15,
     "kicks": 1,
@@ -21148,6 +22172,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 15,
     "kicks": 1,
@@ -21182,6 +22207,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 15,
     "kicks": 1,
@@ -21216,6 +22242,7 @@
    "red_shown": 52,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 15,
     "kicks": 1,
@@ -21250,6 +22277,7 @@
    "red_shown": 52,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 15,
     "kicks": 1,
@@ -21284,6 +22312,7 @@
    "red_shown": 52,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 15,
     "kicks": 1,
@@ -21318,6 +22347,7 @@
    "red_shown": 52,
    "insufficient": true,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 15,
     "kicks": 1,
@@ -21352,6 +22382,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 15,
     "kicks": 1,
@@ -21386,6 +22417,7 @@
    "red_shown": 52,
    "insufficient": false,
    "excluded": false,
+   "unattributed": 2,
    "red": {
     "strikeAttempts": 15,
     "kicks": 1,

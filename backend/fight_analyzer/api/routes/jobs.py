@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import uuid
 from functools import lru_cache
 from pathlib import Path as FsPath
 from typing import Annotated
@@ -12,11 +13,16 @@ from fight_analyzer.contracts import (
     AutoExclusionEdits,
     BoutConfig,
     BroadcastTimeline,
+    CorrectionKind,
+    CorrectionList,
+    CorrectionRequest,
     DataOrigin,
+    EventCorrection,
     EventTimeline,
     ExclusionSource,
     ExportFileKind,
     ExportRequest,
+    FeatureReport,
     FighterNames,
     FighterSelection,
     Job,
@@ -38,14 +44,16 @@ from fight_analyzer.contracts import (
     TrackingTimeline,
     TrackQualityReport,
 )
-from fight_analyzer.contracts.common import JOB_ID_PATTERN
+from fight_analyzer.contracts.common import JOB_ID_PATTERN, utcnow
+from fight_analyzer.contracts.corrections import EVENT_KINDS
 from fight_analyzer.media.analysis_video import video_path
 from fight_analyzer.media.thumbnail import ensure_thumbnail, thumbnail_frame
+from fight_analyzer import corrections as corrections_mod
+from fight_analyzer import features as features_mod
 from fight_analyzer import judging, nonfight
 from fight_analyzer import rounds as rounds_mod
 from fight_analyzer.broadcast import clock as clock_mod
 from fight_analyzer.broadcast import store as broadcast_store
-from fight_analyzer.motion import damage as damage_mod
 from fight_analyzer.motion import exclusions as excl
 from fight_analyzer.motion import store as motion_store
 from fight_analyzer.pipeline import export as export_job
@@ -321,20 +329,95 @@ def _events_of(settings, job: Job) -> motion_store.EventsData:
     return data
 
 
-@router.get("/{job_id}/events", response_model=EventTimeline)
-def event_timeline(store: StoreDep, settings: SettingsDep, job_id: JobId) -> EventTimeline:
-    """Detected events (attempts with their estimated outcome, possible knockdowns...) and damage
-    signals. The output drops depend on the rounds and excluded parts in effect, which can be
-    edited, so they are derived here from the cached events (well under a second)."""
-    job = _job(store, job_id)
+def _inputs(store, settings, job: Job) -> features_mod.Inputs:
+    """The effective analysis: the cached events with the user's corrections applied and the output
+    drops of the rounds in effect. The event list, the round features and the scorecards read it;
+    the momentum is made from the same corrected events (pipeline/scoring.py)."""
     data = _events_of(settings, job)
     video = job.outputs.analysis_video.video
     segments = job.outputs.scoring.exclusions if job.outputs.scoring else scoring_stage.excluded_parts(job)
-    windows = [(r.index, r.start_frame, r.end_frame) for r in job.rounds]
-    damage = damage_mod.with_output_drop(data.events, data.damage, data.signals, settings.motion.sample_hz, windows,
-                                         segments, video.fps, settings.features)
-    return EventTimeline(job_id=job_id, data_origin=DataOrigin.measured, video=video, fighters=job.fighters,
-                         events=data.events, damage=damage)
+    return features_mod.prepare(data, store.list_corrections(job.job_id), fps=video.fps, frame_count=video.frame_count,
+                                segments=segments, windows=[(r.index, r.start_frame, r.end_frame) for r in job.rounds],
+                                sample_hz=settings.motion.sample_hz, f=settings.features,
+                                events_key=job.outputs.events.cache_key)
+
+
+@router.get("/{job_id}/events", response_model=EventTimeline)
+def event_timeline(store: StoreDep, settings: SettingsDep, job_id: JobId) -> EventTimeline:
+    """Detected events (attempts with their estimated outcome, possible knockdowns...) and damage
+    signals, with the user's corrections applied (deleted ones stay listed with `deleted`). The
+    output drops depend on the rounds and excluded parts in effect, which can be edited, so they
+    are derived here from the cached events (well under a second)."""
+    job = _job(store, job_id)
+    inp = _inputs(store, settings, job)
+    return EventTimeline(job_id=job_id, data_origin=DataOrigin.measured, video=job.outputs.analysis_video.video,
+                         fighters=job.fighters, events=inp.listed, damage=inp.damage,
+                         corrections_key=inp.corrections_key)
+
+
+@router.get("/{job_id}/features", response_model=FeatureReport)
+def round_features(store: StoreDep, settings: SettingsDep, job_id: JobId,
+                   until_frame: Annotated[int | None, Query(ge=0)] = None) -> FeatureReport:
+    """Round features (v2 Bölüm 3.5) of the whole bout and every round in effect, and with
+    `until_frame` of the stretch up to that frame (the playback moment). Measurements with their
+    confidence, computed from the effective analysis; a stretch nothing changed in comes from memory."""
+    job = _job(store, job_id)
+    inp = _inputs(store, settings, job)
+    return features_mod.report(job_id, inp, [(r.index, r.start_frame, r.end_frame) for r in job.rounds],
+                               settings.features, settings.motion, until_frame)
+
+
+@router.get("/{job_id}/corrections", response_model=CorrectionList)
+def list_corrections(store: StoreDep, settings: SettingsDep, job_id: JobId) -> CorrectionList:
+    """The user's corrections in the order they apply, each with the event it applies to now
+    ("unmatched": its event is not among the current events, e.g. after processing again)."""
+    job = _job(store, job_id)
+    inp = _inputs(store, settings, job)
+    return CorrectionList(job_id=job_id, key=inp.corrections_key, corrections=inp.states)
+
+
+def _editable(store, settings, job_id: str) -> tuple[Job, motion_store.EventsData]:
+    job = _job(store, job_id)
+    if job.status in (JobStatus.queued, JobStatus.running):
+        raise ApiProblem(409, "job_busy", "Analiz şu anda işleniyor; bitince olayları düzeltebilirsiniz.")
+    if job.status != JobStatus.completed:
+        raise ApiProblem(409, "events_not_ready", "Olayları düzeltmek için analiz tamamlanmış olmalı.")
+    return job, _events_of(settings, job)
+
+
+@router.post("/{job_id}/corrections", response_model=Job, status_code=201)
+def add_correction(store: StoreDep, settings: SettingsDep, job_id: JobId, body: CorrectionRequest) -> Job:
+    """Store a correction (delete, owner, outcome, add, visible injury). The detection is not
+    changed; counts, round features, cards and momentum use the corrected events. A correction of
+    the same kind for the same event replaces the earlier one. The momentum follows at once."""
+    job, data = _editable(store, settings, job_id)
+    video = job.outputs.analysis_video.video
+    ref = body.ref
+    if body.kind in EVENT_KINDS:
+        raw = next((e for e in data.events if e.event_id == ref.event_id), None)
+        if raw is None or raw.type != ref.type:
+            raise ApiProblem(409, "event_not_found", "Olay bulunamadı; olay listesi yenilenmiş olabilir.")
+        if body.kind == CorrectionKind.owner and raw.actor is None:
+            raise ApiProblem(422, "invalid_correction", "Bu olayın sahibi düzeltilemez.")
+        ref = corrections_mod.ref_of(raw)  # as detected: found again after processing anew
+    else:
+        last = video.frame_count - 1
+        if body.frame > last or (body.end_frame is not None and body.end_frame > last):
+            raise ApiProblem(422, "invalid_correction", "Seçilen an videonun dışında.")
+    correction = EventCorrection(**{**body.model_dump(), "ref": ref}, correction_id=uuid.uuid4().hex,
+                                 created_at=utcnow())
+    store.put_correction(job_id, correction)
+    return _refresh_momentum(store, settings, job_id)
+
+
+@router.delete("/{job_id}/corrections/{correction_id}", response_model=Job)
+def remove_correction(store: StoreDep, settings: SettingsDep, job_id: JobId,
+                      correction_id: Annotated[str, Path(pattern=r"^[0-9a-f]{12,32}$")]) -> Job:
+    """Undo a correction ("Geri al"): the detected values apply again."""
+    _editable(store, settings, job_id)
+    if not store.delete_correction(job_id, correction_id):
+        raise ApiProblem(404, "correction_not_found", "Düzeltme bulunamadı.")
+    return _refresh_momentum(store, settings, job_id)
 
 
 @router.get("/{job_id}/motion", response_model=MotionTimeline)
@@ -359,23 +442,24 @@ def momentum_timeline(store: StoreDep, settings: SettingsDep, job_id: JobId) -> 
 
 def _refresh_momentum(store, settings, job_id: str) -> Job:
     """After an edit that can change the excluded parts in effect (rounds, bout format, the
-    ending, automatic parts turned off or on): when the list changed, the momentum is
-    computed again right here, from the cached events and well under a second, so the
-    statistics, cards, momentum and exports keep using one list and the result screen
-    stays open. A job that is being processed gets the list from its scoring stage."""
+    ending, automatic parts turned off or on) or the user's corrections of the events: when
+    either changed, the momentum is computed again right here, from the cached events and well
+    under a second, so the statistics, cards, momentum and exports keep using one list and the
+    result screen stays open. A job that is being processed gets both from its scoring stage."""
     job = store.get_job(job_id)
     o = job.outputs
     if job.status != JobStatus.completed or o.scoring is None or o.events is None or o.analysis_video is None:
         return job
     segments = scoring_stage.excluded_parts(job)
-    if segments == list(o.scoring.exclusions):
+    fixes = store.list_corrections(job_id)
+    if segments == list(o.scoring.exclusions) and corrections_mod.digest(fixes) == o.scoring.corrections_key:
         return job
     data = _events(settings.cache_dir, o.events.cache_key)
     if data is None:  # events left the cache: the worker makes them again, then the momentum
         return store.resubmit(job_id, allowed=("completed",), clear_outputs=("scoring",),
-                              message="Dışlanan bölümler değişti; momentum yeniden hesaplanıyor.") or job
+                              message="Dışlanan bölümler ya da düzeltmeler değişti; momentum yeniden hesaplanıyor.") or job
     summary = scoring_stage.summarize(settings.cache_dir, o.events.cache_key, data, settings.momentum, segments,
-                                      o.analysis_video.video.fps)
+                                      o.analysis_video.video.fps, fixes)
     return store.replace_scoring(job_id, summary) or store.get_job(job_id)
 
 
@@ -506,8 +590,10 @@ def scorecards(store: StoreDep, settings: SettingsDep, job_id: JobId) -> Scoreca
     # the same excluded parts as the statistics and the momentum on screen
     exclusions = job.outputs.scoring.exclusions if job.outputs.scoring else job.exclusions
     names = {f.fighter_id: f.display_name for f in job.fighters}
+    # the corrected events, as the counts and the momentum
+    events = _inputs(store, settings, job).events
     inputs = judging.AnalysisInputs(
-        events=data.events, runs=data.runs, signals=data.signals, sample_hz=settings.motion.sample_hz,
+        events=events, runs=data.runs, signals=data.signals, sample_hz=settings.motion.sample_hz,
         ident_state=ident["state"] if ident is not None else None, fps=av.video.fps,
         frame_count=av.video.frame_count, exclusions=list(exclusions), names=names)
     setup = rounds_mod.judging_setup(job.match, job.bout, job.rounds)
@@ -576,7 +662,8 @@ def create_export(store: StoreDep, job_id: JobId, body: ExportRequest) -> Job:
                          "Dışa aktarmak için kimlik takibi, olay analizi ve momentum tamamlanmış olmalı.")
     if any(e.status in (JobStatus.queued, JobStatus.running) for e in store.list_exports(job_id)):
         raise ApiProblem(409, "export_running", "Bu analiz için bir dışa aktarma zaten sürüyor; bitmesini bekleyin.")
-    return store.create_job(JobType.export, export_job.snapshot_params(job, body.options))
+    return store.create_job(JobType.export, export_job.snapshot_params(job, body.options,
+                                                                       store.list_corrections(job_id)))
 
 
 @router.get("/{job_id}/exports", response_model=JobList)

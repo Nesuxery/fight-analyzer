@@ -112,6 +112,18 @@ def build_inputs() -> tuple[list[FightEvent], MotionTimeline, MomentumTimeline]:
                              possible_contact=True, confidence=0.8, attribution_confidence=0.4,
                              attribution_uncertain=True, evidence=["zone_contact", "identity_inferred"],
                              data_origin=DataOrigin.measured))
+    # of uncertain attribution ("Kime ait belirsiz"): listed, counted for nobody (a count of its own)
+    events.append(FightEvent(event_id="unattributed", type="kick", actor="fighter_b", target="fighter_a",
+                             start_frame=600, end_frame=606, start_ms=round(600 * 1000 / FPS, 3),
+                             end_ms=round(606 * 1000 / FPS, 3), peak_frame=603, peak_ms=round(603 * 1000 / FPS, 3),
+                             possible_contact=True, confidence=0.7, attribution_confidence=0.3,
+                             attribution_uncertain=True, data_origin=DataOrigin.measured))
+    # deleted by the user (not an event): listed, counted nowhere, no effect
+    events.append(FightEvent(event_id="deleted", type="punch", actor="fighter_a", target="fighter_b",
+                             start_frame=640, end_frame=645, start_ms=round(640 * 1000 / FPS, 3),
+                             end_ms=round(645 * 1000 / FPS, 3), peak_frame=642, peak_ms=round(642 * 1000 / FPS, 3),
+                             possible_contact=True, confidence=0.9, attribution_confidence=0.9, deleted=True,
+                             corrections=["c0ffee000000"], data_origin=DataOrigin.measured))
     params = MomentumParameters(half_life_s=20, prior=4, strike_attempt=1, kick_attempt=1.3, contact_bonus=0.3,
                                 advance_per_s=0.2, control_per_s=0.5, knockdown=4, takedown=2.5,
                                 min_major_confidence=0.5)
@@ -145,7 +157,8 @@ def expected(events, motion, momentum) -> list[dict]:
 
     for f in checked_frames(events):
         row = {"frame": f, "red_share": float(m.red_share[f]), "red_shown": int(m.red_shown[f]),
-               "insufficient": bool(m.insufficient[f]), "excluded": bool(m.excluded[f])}
+               "insufficient": bool(m.insufficient[f]), "excluded": bool(m.excluded[f]),
+               "unattributed": int(m.unattributed[f])}
         for side in frames.SIDES:
             st = m.stats[side]
             row[side] = {key: val(st[col][f]) for key, col in COLUMNS.items()}

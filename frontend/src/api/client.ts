@@ -2,10 +2,13 @@ import type {
   AutoExclusionEdits,
   BoutConfig,
   BroadcastTimeline,
+  CorrectionList,
+  CorrectionRequest,
   ErrorResponse,
   EventTimeline,
   ExportFileKind,
   ExportRequest,
+  FeatureReport,
   FighterNames,
   FighterSelection,
   HealthResponse,
@@ -156,6 +159,23 @@ export const api = {
     }),
   exports: (jobId: string, signal?: AbortSignal) =>
     request<JobList>(`/jobs/${encodeURIComponent(jobId)}/exports`, { signal }),
+  /** Round features of the whole bout and every round; with `untilFrame` also up to that frame. */
+  features: (jobId: string, untilFrame: number | null, signal?: AbortSignal) =>
+    request<FeatureReport>(`/jobs/${encodeURIComponent(jobId)}/features` +
+      (untilFrame === null ? "" : `?until_frame=${Math.max(0, Math.floor(untilFrame))}`), { signal }),
+  /** The user's corrections of the events, each with the event it applies to now. */
+  corrections: (jobId: string, signal?: AbortSignal) =>
+    request<CorrectionList>(`/jobs/${encodeURIComponent(jobId)}/corrections`, { signal }),
+  /** Store a correction (delete, owner, outcome, add, visible injury); the momentum follows at once. */
+  addCorrection: (jobId: string, body: CorrectionRequest) =>
+    request<Job>(`/jobs/${encodeURIComponent(jobId)}/corrections`, {
+      method: "POST", headers: { ...CLIENT_HEADER, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  /** Undo a correction ("Geri al"). */
+  removeCorrection: (jobId: string, correctionId: string) =>
+    request<Job>(`/jobs/${encodeURIComponent(jobId)}/corrections/${encodeURIComponent(correctionId)}`,
+                 { method: "DELETE", headers: CLIENT_HEADER }),
 };
 
 export const urls = {

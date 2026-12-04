@@ -17,10 +17,12 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from fight_analyzer import corrections as corrections_mod
 from fight_analyzer import nonfight
 from fight_analyzer import rounds as rounds_mod
 from fight_analyzer.config import BroadcastSettings, RulesetSettings
 from fight_analyzer.contracts import (
+    EventCorrection,
     Job,
     JobError,
     JobOutputs,
@@ -34,6 +36,7 @@ from fight_analyzer.contracts import (
     VideoInfo,
 )
 from fight_analyzer.contracts.common import utcnow
+from fight_analyzer.contracts.corrections import EVENT_KINDS
 from fight_analyzer.contracts.fighters import swap_fighter_ids
 from fight_analyzer.export.style import corner_hex_colors
 
@@ -71,6 +74,17 @@ MIGRATIONS: tuple[str, ...] = (
     """
     ALTER TABLE jobs ADD COLUMN outputs_json TEXT;
     ALTER TABLE jobs ADD COLUMN progress_json TEXT;
+    """,
+    # v2 Bölüm 3.6: the user's corrections of the detected events, kept apart from the detection
+    # (one row each; fight_analyzer/corrections.py applies them).
+    """
+    CREATE TABLE corrections (
+        correction_id TEXT PRIMARY KEY,
+        job_id        TEXT NOT NULL,
+        created_at    TEXT NOT NULL,
+        data_json     TEXT NOT NULL
+    );
+    CREATE INDEX idx_corrections_job ON corrections (job_id, created_at);
     """,
 )
 
@@ -296,11 +310,13 @@ class JobStore:
 
     def resubmit(self, job_id: str, *, allowed: tuple[str, ...],
                  params_patch: dict[str, Any] | Callable[[dict[str, Any]], dict[str, Any] | None] | None = None,
-                 clear_outputs: tuple[str, ...] = (), message: str | None = None) -> Job | None:
+                 clear_outputs: tuple[str, ...] = (), message: str | None = None,
+                 also: Callable[[sqlite3.Connection], None] | None = None) -> Job | None:
         """Queue a finished/waiting job again (e.g. after a fighter selection).
         `params_patch` may be a function of the current params, evaluated inside the
-        transaction (returning None aborts). Returns None when the job is not in one of
-        the `allowed` statuses or the patch function refused."""
+        transaction (returning None aborts); `also` runs inside the same transaction once the
+        job is queued (other tables). Returns None when the job is not in one of the
+        `allowed` statuses or the patch function refused."""
         now = _ts(utcnow())
         with self._connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
@@ -323,6 +339,8 @@ class JobStore:
                     " worker_id = NULL, heartbeat_at = NULL, finished_at = NULL, cancel_requested = 0,"
                     " progress_json = NULL, message = ?, updated_at = ? WHERE job_id = ?",
                     (json.dumps(params), outputs.model_dump_json(), message, now, job_id))
+                if also is not None:
+                    also(conn)
                 conn.execute("COMMIT")
             except BaseException:
                 conn.execute("ROLLBACK")
@@ -334,8 +352,8 @@ class JobStore:
         """Exchange red and blue in one transaction: every selection anchor and the names
         swap together and the job is queued again, so all results are derived again from
         the swapped fighter ids. User inputs that belong to a person (finish winner, point
-        deductions) get that person's new fighter id, so they stay with the person.
-        None if not allowed now or nothing was selected yet."""
+        deductions, the corrections of the events) get that person's new fighter id, so they
+        stay with the person. None if not allowed now or nothing was selected yet."""
         def swapped(params: dict[str, Any]) -> dict[str, Any] | None:
             selection = params.get("selection")
             if not selection:
@@ -350,8 +368,49 @@ class JobStore:
                 patch["match"] = swap_fighter_ids(MatchSetup.model_validate(params["match"])).model_dump(mode="json")
             return patch
 
+        def swap_corrections(conn: sqlite3.Connection) -> None:
+            for row in conn.execute("SELECT correction_id, data_json FROM corrections WHERE job_id = ?",
+                                    (job_id,)).fetchall():
+                c = corrections_mod.swapped(EventCorrection.model_validate_json(row["data_json"]))
+                conn.execute("UPDATE corrections SET data_json = ? WHERE correction_id = ?",
+                             (c.model_dump_json(), row["correction_id"]))
+
         return self.resubmit(job_id, allowed=allowed, params_patch=swapped, clear_outputs=clear_outputs,
-                             message=message)
+                             message=message, also=swap_corrections)
+
+    # ---- corrections (v2 Bölüm 3.6) -------------------------------------------
+
+    def list_corrections(self, job_id: str) -> list[EventCorrection]:
+        """The user's corrections of a job in the order they apply (oldest first)."""
+        with self._connect() as conn:
+            rows = conn.execute("SELECT data_json FROM corrections WHERE job_id = ? ORDER BY created_at, rowid",
+                                (job_id,)).fetchall()
+        return [EventCorrection.model_validate_json(r["data_json"]) for r in rows]
+
+    def put_correction(self, job_id: str, correction: EventCorrection) -> None:
+        """Store a correction. One per kind and event: it replaces an earlier one of the same kind
+        for the same detected event."""
+        with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                if correction.kind in EVENT_KINDS and correction.ref is not None:
+                    conn.execute(
+                        "DELETE FROM corrections WHERE job_id = ? AND json_extract(data_json, '$.kind') = ?"
+                        " AND json_extract(data_json, '$.ref.event_id') = ?",
+                        (job_id, correction.kind.value, correction.ref.event_id))
+                conn.execute("INSERT INTO corrections (correction_id, job_id, created_at, data_json) VALUES (?, ?, ?, ?)",
+                             (correction.correction_id, job_id, _ts(correction.created_at),
+                              correction.model_dump_json()))
+                conn.execute("COMMIT")
+            except BaseException:
+                conn.execute("ROLLBACK")
+                raise
+
+    def delete_correction(self, job_id: str, correction_id: str) -> bool:
+        with self._connect() as conn:
+            gone = conn.execute("DELETE FROM corrections WHERE job_id = ? AND correction_id = ?",
+                                (job_id, correction_id)).rowcount
+        return gone > 0
 
     def pause(self, job_id: str, worker_id: str, message: str) -> None:
         """Running job waits for the user (fighter selection); the worker is free."""

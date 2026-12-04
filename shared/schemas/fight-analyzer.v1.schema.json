@@ -4,6 +4,14 @@
       "additionalProperties": false,
       "description": "The JSON file of an export.",
       "properties": {
+        "corrections": {
+          "description": "The user's corrections applied to `events` (schema 1.14.0 on).",
+          "items": {
+            "$ref": "#/$defs/CorrectionState"
+          },
+          "title": "Corrections",
+          "type": "array"
+        },
         "counts": {
           "description": "Whole video, before exclusions.",
           "items": {
@@ -58,6 +66,18 @@
           "title": "Exported At",
           "type": "string"
         },
+        "features": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FeatureReport"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Round features of the whole bout and every round (schema 1.14.0 on)."
+        },
         "fighters": {
           "items": {
             "$ref": "#/$defs/Fighter"
@@ -82,7 +102,7 @@
           "$ref": "#/$defs/MomentumParameters"
         },
         "schema_version": {
-          "default": "1.13.0",
+          "default": "1.14.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -141,7 +161,9 @@
         "exclusions",
         "excluded_event_ids",
         "csv_columns",
-        "scorecards"
+        "scorecards",
+        "corrections",
+        "features"
       ],
       "title": "AnalysisExport",
       "type": "object"
@@ -688,7 +710,7 @@
           "type": "number"
         },
         "schema_version": {
-          "default": "1.13.0",
+          "default": "1.14.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -858,6 +880,244 @@
       "title": "ConfidenceLevel",
       "type": "string"
     },
+    "CorrectionKind": {
+      "enum": [
+        "delete",
+        "owner",
+        "outcome",
+        "add",
+        "visible_injury"
+      ],
+      "title": "CorrectionKind",
+      "type": "string"
+    },
+    "CorrectionList": {
+      "additionalProperties": false,
+      "description": "GET /jobs/{id}/corrections: the user's corrections in the order they apply, each with\nthe event it applies to now.",
+      "properties": {
+        "corrections": {
+          "items": {
+            "$ref": "#/$defs/CorrectionState"
+          },
+          "title": "Corrections",
+          "type": "array"
+        },
+        "job_id": {
+          "pattern": "^[0-9a-f]{32}$",
+          "title": "Job Id",
+          "type": "string"
+        },
+        "key": {
+          "description": "Digest of the corrections ('' when there are none); part of the cache keys.",
+          "title": "Key",
+          "type": "string"
+        },
+        "schema_version": {
+          "default": "1.14.0",
+          "description": "Semantic version of the contract this document follows.",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "job_id",
+        "key",
+        "corrections"
+      ],
+      "title": "CorrectionList",
+      "type": "object"
+    },
+    "CorrectionRequest": {
+      "additionalProperties": false,
+      "description": "Request body of POST /jobs/{id}/corrections. One correction of each kind per event:\na new one of the same kind replaces the previous one.",
+      "properties": {
+        "actor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FighterId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "owner: the fighter it belongs to; add: the fighter who did it."
+        },
+        "end_frame": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "add ground_control: the last frame on top.",
+          "title": "End Frame"
+        },
+        "frame": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "add, visible_injury: the moment (peak frame).",
+          "title": "Frame"
+        },
+        "kind": {
+          "$ref": "#/$defs/CorrectionKind"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "outcome": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StrikeOutcome"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "outcome, add (strikes)."
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EventRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "delete, owner, outcome: the detected event."
+        },
+        "significant": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "add (strikes): a significant strike; None: from the grappling state at the frame.",
+          "title": "Significant"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FighterId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "visible_injury: the injured fighter."
+        },
+        "target_zone": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TargetZone"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "outcome, add (strikes)."
+        },
+        "type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EventType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "add: the event type."
+        }
+      },
+      "required": [
+        "kind",
+        "ref",
+        "type",
+        "actor",
+        "target",
+        "frame",
+        "end_frame",
+        "outcome",
+        "target_zone",
+        "significant",
+        "note"
+      ],
+      "title": "CorrectionRequest",
+      "type": "object"
+    },
+    "CorrectionState": {
+      "additionalProperties": false,
+      "properties": {
+        "correction": {
+          "$ref": "#/$defs/EventCorrection"
+        },
+        "event_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The event it applies to now (added events and injury flags: their own id).",
+          "title": "Event Id"
+        },
+        "status": {
+          "$ref": "#/$defs/CorrectionStatus"
+        }
+      },
+      "required": [
+        "correction",
+        "status",
+        "event_id"
+      ],
+      "title": "CorrectionState",
+      "type": "object"
+    },
+    "CorrectionStatus": {
+      "enum": [
+        "applied",
+        "unmatched"
+      ],
+      "title": "CorrectionStatus",
+      "type": "string"
+    },
     "Criterion": {
       "description": "Unified Rules judging criteria in their order of priority.",
       "enum": [
@@ -895,6 +1155,47 @@
         "decisive"
       ],
       "title": "CriterionMargin",
+      "type": "object"
+    },
+    "DamageFeatures": {
+      "additionalProperties": false,
+      "description": "Damage this fighter caused (signals credited to him).",
+      "properties": {
+        "by_type": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "Signal counts by DamageType.",
+          "title": "By Type",
+          "type": "object"
+        },
+        "cumulative_score": {
+          "description": "The same for the cumulative signals (output drop, visible injury set by the user).",
+          "minimum": 0,
+          "title": "Cumulative Score",
+          "type": "number"
+        },
+        "immediate_score": {
+          "description": "Sum of severity x confidence of the immediate signals (knockdown, heavy head strike, wobble, forced retreat, submission danger). A measurement, not a judging weight.",
+          "minimum": 0,
+          "title": "Immediate Score",
+          "type": "number"
+        },
+        "signal_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Signal Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "immediate_score",
+        "cumulative_score",
+        "by_type",
+        "signal_ids"
+      ],
+      "title": "DamageFeatures",
       "type": "object"
     },
     "DamageKind": {
@@ -937,6 +1238,14 @@
           "minimum": 0,
           "title": "Confidence",
           "type": "number"
+        },
+        "corrections": {
+          "description": "Ids of the user corrections behind it.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Corrections",
+          "type": "array"
         },
         "data_origin": {
           "$ref": "#/$defs/DataOrigin"
@@ -1024,6 +1333,12 @@
         },
         "type": {
           "$ref": "#/$defs/DamageType"
+        },
+        "user_added": {
+          "default": false,
+          "description": "Set by the user (visible injury, or the knockdown of an added knockdown event).",
+          "title": "User Added",
+          "type": "boolean"
         }
       },
       "required": [
@@ -1043,7 +1358,9 @@
         "evidence",
         "measures",
         "data_origin",
-        "note"
+        "note",
+        "user_added",
+        "corrections"
       ],
       "title": "DamageSignal",
       "type": "object"
@@ -1082,6 +1399,110 @@
       ],
       "title": "DecisionType",
       "type": "string"
+    },
+    "DetectedValues": {
+      "additionalProperties": false,
+      "description": "What the detector said before a user correction replaced it (schema 1.14.0 on).",
+      "properties": {
+        "actor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FighterId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "attribution_confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Attribution Confidence"
+        },
+        "attribution_uncertain": {
+          "default": false,
+          "title": "Attribution Uncertain",
+          "type": "boolean"
+        },
+        "outcome": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StrikeOutcome"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "target": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FighterId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "target_zone": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TargetZone"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "actor",
+        "target",
+        "outcome",
+        "target_zone",
+        "attribution_confidence",
+        "attribution_uncertain"
+      ],
+      "title": "DetectedValues",
+      "type": "object"
+    },
+    "DominanceFeatures": {
+      "additionalProperties": false,
+      "description": "Dominance and duration (ABC 2025), from motion/dominance.py.",
+      "properties": {
+        "effective_time_share": {
+          "$ref": "#/$defs/ScoredValue",
+          "description": "Share of fight time with effective techniques imposed."
+        },
+        "offensive_pace": {
+          "$ref": "#/$defs/ScoredValue",
+          "description": "Significant attempts, grappling attempts and combinations per minute."
+        },
+        "one_sided_s": {
+          "$ref": "#/$defs/ScoredValue",
+          "description": "On offense while the measured opponent attempted nothing."
+        }
+      },
+      "required": [
+        "one_sided_s",
+        "offensive_pace",
+        "effective_time_share"
+      ],
+      "title": "DominanceFeatures",
+      "type": "object"
     },
     "EdgeSummary": {
       "additionalProperties": false,
@@ -1122,7 +1543,7 @@
           "type": "string"
         },
         "schema_version": {
-          "default": "1.13.0",
+          "default": "1.14.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -1137,9 +1558,217 @@
       "title": "ErrorResponse",
       "type": "object"
     },
+    "EventCorrection": {
+      "additionalProperties": false,
+      "description": "A stored correction.",
+      "properties": {
+        "actor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FighterId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "owner: the fighter it belongs to; add: the fighter who did it."
+        },
+        "correction_id": {
+          "pattern": "^[0-9a-f]{12,32}$",
+          "title": "Correction Id",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "end_frame": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "add ground_control: the last frame on top.",
+          "title": "End Frame"
+        },
+        "frame": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "add, visible_injury: the moment (peak frame).",
+          "title": "Frame"
+        },
+        "kind": {
+          "$ref": "#/$defs/CorrectionKind"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "outcome": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StrikeOutcome"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "outcome, add (strikes)."
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EventRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "delete, owner, outcome: the detected event."
+        },
+        "significant": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "add (strikes): a significant strike; None: from the grappling state at the frame.",
+          "title": "Significant"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FighterId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "visible_injury: the injured fighter."
+        },
+        "target_zone": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TargetZone"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "outcome, add (strikes)."
+        },
+        "type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EventType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "add: the event type."
+        }
+      },
+      "required": [
+        "kind",
+        "ref",
+        "type",
+        "actor",
+        "target",
+        "frame",
+        "end_frame",
+        "outcome",
+        "target_zone",
+        "significant",
+        "note",
+        "correction_id",
+        "created_at"
+      ],
+      "title": "EventCorrection",
+      "type": "object"
+    },
+    "EventRef": {
+      "additionalProperties": false,
+      "description": "The detected event a correction refers to, as it was detected (not as corrected).",
+      "properties": {
+        "actor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FighterId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "event_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Event Id",
+          "type": "string"
+        },
+        "frame": {
+          "description": "Peak frame (start frame when it has no peak).",
+          "minimum": 0,
+          "title": "Frame",
+          "type": "integer"
+        },
+        "type": {
+          "$ref": "#/$defs/EventType"
+        }
+      },
+      "required": [
+        "event_id",
+        "type",
+        "actor",
+        "frame"
+      ],
+      "title": "EventRef",
+      "type": "object"
+    },
     "EventTimeline": {
       "additionalProperties": false,
       "properties": {
+        "corrections_key": {
+          "default": "",
+          "description": "Digest of the corrections applied ('' when there are none).",
+          "title": "Corrections Key",
+          "type": "string"
+        },
         "damage": {
           "description": "Damage signals (schema 1.11.0 on).",
           "items": {
@@ -1152,6 +1781,7 @@
           "$ref": "#/$defs/DataOrigin"
         },
         "events": {
+          "description": "The events with the user's corrections applied (schema 1.14.0 on): deleted ones are listed with `deleted`, added ones with `user_added`.",
           "items": {
             "$ref": "#/$defs/FightEvent"
           },
@@ -1172,7 +1802,7 @@
           "type": "string"
         },
         "schema_version": {
-          "default": "1.13.0",
+          "default": "1.14.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -1189,7 +1819,8 @@
         "video",
         "fighters",
         "events",
-        "damage"
+        "damage",
+        "corrections_key"
       ],
       "title": "EventTimeline",
       "type": "object"
@@ -1603,6 +2234,59 @@
       "title": "ExportSummary",
       "type": "object"
     },
+    "FeatureReport": {
+      "additionalProperties": false,
+      "description": "GET /jobs/{id}/features: the whole bout, every round in effect, and with `until_frame`\nthe stretch up to the playback moment.",
+      "properties": {
+        "corrections_key": {
+          "title": "Corrections Key",
+          "type": "string"
+        },
+        "data_origin": {
+          "$ref": "#/$defs/DataOrigin"
+        },
+        "features_version": {
+          "minimum": 1,
+          "title": "Features Version",
+          "type": "integer"
+        },
+        "fps": {
+          "exclusiveMinimum": 0,
+          "title": "Fps",
+          "type": "number"
+        },
+        "job_id": {
+          "pattern": "^[0-9a-f]{32}$",
+          "title": "Job Id",
+          "type": "string"
+        },
+        "schema_version": {
+          "default": "1.14.0",
+          "description": "Semantic version of the contract this document follows.",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "scopes": {
+          "items": {
+            "$ref": "#/$defs/RoundFeatures"
+          },
+          "title": "Scopes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "job_id",
+        "data_origin",
+        "features_version",
+        "corrections_key",
+        "fps",
+        "scopes"
+      ],
+      "title": "FeatureReport",
+      "type": "object"
+    },
     "FfmpegInfo": {
       "additionalProperties": false,
       "properties": {
@@ -1692,7 +2376,7 @@
         },
         "attribution_uncertain": {
           "default": false,
-          "description": "Below the attribution threshold: 'Kime ait belirsiz'. Not part of the momentum.",
+          "description": "Below the attribution threshold: 'Kime ait belirsiz'. Counted for nobody (not in the fighters' counts, the round features or the momentum) until the user sets the owner.",
           "title": "Attribution Uncertain",
           "type": "boolean"
         },
@@ -1716,8 +2400,34 @@
           "title": "Confidence",
           "type": "number"
         },
+        "corrections": {
+          "description": "Ids of the user corrections applied to it.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Corrections",
+          "type": "array"
+        },
         "data_origin": {
           "$ref": "#/$defs/DataOrigin"
+        },
+        "deleted": {
+          "default": false,
+          "description": "Removed by the user as not an event ('Silindi'): listed, counted nowhere.",
+          "title": "Deleted",
+          "type": "boolean"
+        },
+        "detected": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DetectedValues"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The detector's values that a correction replaced (owner, outcome, target zone)."
         },
         "end_frame": {
           "minimum": 0,
@@ -1906,6 +2616,12 @@
         },
         "type": {
           "$ref": "#/$defs/EventType"
+        },
+        "user_added": {
+          "default": false,
+          "description": "Added by the user (the detector missed it): not a detection.",
+          "title": "User Added",
+          "type": "boolean"
         }
       },
       "required": [
@@ -1934,7 +2650,11 @@
         "attribution_confidence",
         "attribution_uncertain",
         "data_origin",
-        "note"
+        "note",
+        "deleted",
+        "user_added",
+        "corrections",
+        "detected"
       ],
       "title": "FightEvent",
       "type": "object"
@@ -2168,6 +2888,47 @@
       "title": "FighterEventCounts",
       "type": "object"
     },
+    "FighterFeatures": {
+      "additionalProperties": false,
+      "properties": {
+        "damage": {
+          "$ref": "#/$defs/DamageFeatures"
+        },
+        "dominance": {
+          "$ref": "#/$defs/DominanceFeatures"
+        },
+        "fighter_id": {
+          "$ref": "#/$defs/FighterId"
+        },
+        "grappling": {
+          "$ref": "#/$defs/GrapplingFeatures"
+        },
+        "last_resort": {
+          "$ref": "#/$defs/LastResortFeatures"
+        },
+        "quality": {
+          "$ref": "#/$defs/FighterQuality"
+        },
+        "strikes": {
+          "$ref": "#/$defs/StrikeFeatures"
+        },
+        "visibility": {
+          "$ref": "#/$defs/VisibilityFeatures"
+        }
+      },
+      "required": [
+        "fighter_id",
+        "strikes",
+        "damage",
+        "grappling",
+        "dominance",
+        "last_resort",
+        "visibility",
+        "quality"
+      ],
+      "title": "FighterFeatures",
+      "type": "object"
+    },
     "FighterFrameState": {
       "additionalProperties": false,
       "description": "Identity state of one fighter in one frame.",
@@ -2237,6 +2998,62 @@
         "blue"
       ],
       "title": "FighterNames",
+      "type": "object"
+    },
+    "FighterQuality": {
+      "additionalProperties": false,
+      "properties": {
+        "events": {
+          "description": "His counted events.",
+          "minimum": 0,
+          "title": "Events",
+          "type": "integer"
+        },
+        "mean_event_confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Mean detector confidence of his counted events.",
+          "title": "Mean Event Confidence"
+        },
+        "measured_s": {
+          "description": "Fight time with valid measurements of him.",
+          "minimum": 0,
+          "title": "Measured S",
+          "type": "number"
+        },
+        "measured_share": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "measured_s / fight time; None without fight time.",
+          "title": "Measured Share"
+        },
+        "unattributed_events": {
+          "description": "Events detected as his but of uncertain attribution (counted for nobody).",
+          "minimum": 0,
+          "title": "Unattributed Events",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "measured_s",
+        "measured_share",
+        "mean_event_confidence",
+        "events",
+        "unattributed_events"
+      ],
+      "title": "FighterQuality",
       "type": "object"
     },
     "FighterRoundEvidence": {
@@ -2671,6 +3488,77 @@
       "title": "FrameRecord",
       "type": "object"
     },
+    "GrapplingFeatures": {
+      "additionalProperties": false,
+      "properties": {
+        "active_control_s": {
+          "description": "Control during which he kept striking or held a submission attempt.",
+          "minimum": 0,
+          "title": "Active Control S",
+          "type": "number"
+        },
+        "brief_takedowns": {
+          "minimum": 0,
+          "title": "Brief Takedowns",
+          "type": "integer"
+        },
+        "clinch_control_s": {
+          "description": "Clinch control (low confidence; the cage is not measured).",
+          "minimum": 0,
+          "title": "Clinch Control S",
+          "type": "number"
+        },
+        "control_s": {
+          "description": "On top on the ground (estimated; user spans included).",
+          "minimum": 0,
+          "title": "Control S",
+          "type": "number"
+        },
+        "get_ups": {
+          "minimum": 0,
+          "title": "Get Ups",
+          "type": "integer"
+        },
+        "reversals": {
+          "minimum": 0,
+          "title": "Reversals",
+          "type": "integer"
+        },
+        "submission_attempts": {
+          "description": "Possible submission attempts with their danger.",
+          "items": {
+            "$ref": "#/$defs/SubmissionFeature"
+          },
+          "title": "Submission Attempts",
+          "type": "array"
+        },
+        "takedown_attempts": {
+          "description": "Attempts, landed ones included.",
+          "minimum": 0,
+          "title": "Takedown Attempts",
+          "type": "integer"
+        },
+        "takedowns": {
+          "description": "Landed takedowns (brief ones included).",
+          "minimum": 0,
+          "title": "Takedowns",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "takedowns",
+        "brief_takedowns",
+        "takedown_attempts",
+        "control_s",
+        "clinch_control_s",
+        "active_control_s",
+        "submission_attempts",
+        "reversals",
+        "get_ups"
+      ],
+      "title": "GrapplingFeatures",
+      "type": "object"
+    },
     "GrapplingState": {
       "description": "Where the fight is, frame by frame (motion/grappling.py). An estimate from 2D joints;\na frame on which a fighter is not measured has no state (null), never a guessed one.",
       "enum": [
@@ -2710,7 +3598,7 @@
           "$ref": "#/$defs/PoseModelInfo"
         },
         "schema_version": {
-          "default": "1.13.0",
+          "default": "1.14.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -2913,7 +3801,7 @@
           "type": "array"
         },
         "schema_version": {
-          "default": "1.13.0",
+          "default": "1.14.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -3113,7 +4001,7 @@
           "type": "array"
         },
         "schema_version": {
-          "default": "1.13.0",
+          "default": "1.14.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -3513,6 +4401,42 @@
       ],
       "title": "KeypointName",
       "type": "string"
+    },
+    "LastResortFeatures": {
+      "additionalProperties": false,
+      "description": "The last-resort criteria: aggressiveness and fighting area control (0..1 each).",
+      "properties": {
+        "aggressiveness": {
+          "$ref": "#/$defs/ScoredValue"
+        },
+        "area_control": {
+          "$ref": "#/$defs/ScoredValue"
+        },
+        "components": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "What the dominance and last-resort values are made of.",
+          "title": "Components",
+          "type": "object"
+        },
+        "not_measured": {
+          "description": "Parts that one camera cannot measure (e.g. the octagon centre).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Not Measured",
+          "type": "array"
+        }
+      },
+      "required": [
+        "aggressiveness",
+        "area_control",
+        "components",
+        "not_measured"
+      ],
+      "title": "LastResortFeatures",
+      "type": "object"
     },
     "Limb": {
       "enum": [
@@ -4049,7 +4973,7 @@
           "type": "array"
         },
         "schema_version": {
-          "default": "1.13.0",
+          "default": "1.14.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -4168,7 +5092,7 @@
           "type": "array"
         },
         "schema_version": {
-          "default": "1.13.0",
+          "default": "1.14.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -4344,7 +5268,7 @@
     },
     "PhaseTimes": {
       "additionalProperties": false,
-      "description": "Seconds of the video in each grappling state (whole video, before exclusions).",
+      "description": "Seconds in each grappling state: of the whole video before exclusions (EventsSummary), or of\nthe fight time of a stretch (RoundFeatures).",
       "properties": {
         "clinch_s": {
           "minimum": 0,
@@ -4593,7 +5517,7 @@
           "title": "Processing S"
         },
         "schema_version": {
-          "default": "1.13.0",
+          "default": "1.14.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -4657,7 +5581,7 @@
           "type": "array"
         },
         "schema_version": {
-          "default": "1.13.0",
+          "default": "1.14.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -4722,7 +5646,7 @@
           "type": "string"
         },
         "schema_version": {
-          "default": "1.13.0",
+          "default": "1.14.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -4782,7 +5706,7 @@
           "$ref": "#/$defs/ModelInfo"
         },
         "schema_version": {
-          "default": "1.13.0",
+          "default": "1.14.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -5183,6 +6107,108 @@
       "title": "RoundEdits",
       "type": "object"
     },
+    "RoundFeatures": {
+      "additionalProperties": false,
+      "properties": {
+        "cache_hit": {
+          "title": "Cache Hit",
+          "type": "boolean"
+        },
+        "compute_ms": {
+          "minimum": 0,
+          "title": "Compute Ms",
+          "type": "number"
+        },
+        "corrections": {
+          "description": "User corrections that apply inside the stretch.",
+          "minimum": 0,
+          "title": "Corrections",
+          "type": "integer"
+        },
+        "end_frame": {
+          "description": "Inclusive.",
+          "minimum": 0,
+          "title": "End Frame",
+          "type": "integer"
+        },
+        "excluded_s": {
+          "minimum": 0,
+          "title": "Excluded S",
+          "type": "number"
+        },
+        "fight_s": {
+          "description": "Seconds of the stretch outside excluded parts.",
+          "minimum": 0,
+          "title": "Fight S",
+          "type": "number"
+        },
+        "fighters": {
+          "description": "Red first.",
+          "items": {
+            "$ref": "#/$defs/FighterFeatures"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "title": "Fighters",
+          "type": "array"
+        },
+        "phases": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PhaseTimes"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Fight time in each grappling state (None: analysed before events version 5)."
+        },
+        "quality": {
+          "$ref": "#/$defs/ScopeQuality"
+        },
+        "round": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Round number (scope 'round').",
+          "title": "Round"
+        },
+        "scope": {
+          "$ref": "#/$defs/ScopeKind"
+        },
+        "start_frame": {
+          "minimum": 0,
+          "title": "Start Frame",
+          "type": "integer"
+        },
+        "unattributed": {
+          "$ref": "#/$defs/UnattributedFeatures"
+        }
+      },
+      "required": [
+        "scope",
+        "round",
+        "start_frame",
+        "end_frame",
+        "fight_s",
+        "excluded_s",
+        "phases",
+        "fighters",
+        "unattributed",
+        "quality",
+        "corrections",
+        "cache_hit",
+        "compute_ms"
+      ],
+      "title": "RoundFeatures",
+      "type": "object"
+    },
     "RoundMark": {
       "additionalProperties": false,
       "description": "A round in the analysis video, marked by the user.",
@@ -5442,6 +6468,62 @@
       "title": "Ruleset",
       "type": "string"
     },
+    "ScopeKind": {
+      "enum": [
+        "round",
+        "bout",
+        "until"
+      ],
+      "title": "ScopeKind",
+      "type": "string"
+    },
+    "ScopeQuality": {
+      "additionalProperties": false,
+      "properties": {
+        "mean_event_confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Mean Event Confidence"
+        },
+        "measured_share": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Fight time with both fighters measured, share.",
+          "title": "Measured Share"
+        },
+        "unattributed_share": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Share of the events with an actor whose attribution is uncertain.",
+          "title": "Unattributed Share"
+        }
+      },
+      "required": [
+        "measured_share",
+        "mean_event_confidence",
+        "unattributed_share"
+      ],
+      "title": "ScopeQuality",
+      "type": "object"
+    },
     "ScorebugRegion": {
       "additionalProperties": false,
       "description": "Request body of PUT /jobs/{id}/scorebug: the user's clock rectangle; null = automatic.",
@@ -5547,7 +6629,7 @@
           "type": "array"
         },
         "schema_version": {
-          "default": "1.13.0",
+          "default": "1.14.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -5585,6 +6667,35 @@
       "title": "Scorecards",
       "type": "object"
     },
+    "ScoredValue": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "None: not measurable in the stretch.",
+          "title": "Value"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "title": "ScoredValue",
+      "type": "object"
+    },
     "ScoringSummary": {
       "additionalProperties": false,
       "properties": {
@@ -5600,6 +6711,19 @@
           "minimum": 0,
           "title": "Contributions",
           "type": "integer"
+        },
+        "corrections": {
+          "default": 0,
+          "description": "Number of user corrections applied.",
+          "minimum": 0,
+          "title": "Corrections",
+          "type": "integer"
+        },
+        "corrections_key": {
+          "default": "",
+          "description": "Digest of the user corrections applied to the events ('' when there are none).",
+          "title": "Corrections Key",
+          "type": "string"
         },
         "exclusions": {
           "description": "Excluded parts applied: the user's and the automatic ones in effect, merged.",
@@ -5632,6 +6756,8 @@
         "parameters",
         "exclusions",
         "unattributed_events",
+        "corrections_key",
+        "corrections",
         "contributions",
         "final_red_share"
       ],
@@ -5754,7 +6880,7 @@
           "type": "string"
         },
         "schema_version": {
-          "default": "1.13.0",
+          "default": "1.14.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -6040,6 +7166,101 @@
       "title": "StageProgress",
       "type": "object"
     },
+    "StrikeFeatures": {
+      "additionalProperties": false,
+      "properties": {
+        "accuracy": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "landed / attempts; None without attempts.",
+          "title": "Accuracy"
+        },
+        "attempts": {
+          "description": "Strike attempts of every kind (punch, kick, knee, elbow, ground strike).",
+          "minimum": 0,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "blocked": {
+          "minimum": 0,
+          "title": "Blocked",
+          "type": "integer"
+        },
+        "knockdowns": {
+          "description": "Knockdowns scored (possible ones included).",
+          "minimum": 0,
+          "title": "Knockdowns",
+          "type": "integer"
+        },
+        "landed": {
+          "description": "Estimated as landed.",
+          "minimum": 0,
+          "title": "Landed",
+          "type": "integer"
+        },
+        "missed": {
+          "minimum": 0,
+          "title": "Missed",
+          "type": "integer"
+        },
+        "significant_accuracy": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Significant Accuracy"
+        },
+        "significant_attempts": {
+          "minimum": 0,
+          "title": "Significant Attempts",
+          "type": "integer"
+        },
+        "significant_by_zone": {
+          "description": "Significant strikes by target zone (head, body, leg).",
+          "items": {
+            "$ref": "#/$defs/ZoneStrikes"
+          },
+          "title": "Significant By Zone",
+          "type": "array"
+        },
+        "significant_landed": {
+          "minimum": 0,
+          "title": "Significant Landed",
+          "type": "integer"
+        },
+        "unknown": {
+          "description": "Outcome not told (not 'missed'); analyses before 1.11.0 count here too.",
+          "minimum": 0,
+          "title": "Unknown",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "attempts",
+        "landed",
+        "blocked",
+        "missed",
+        "unknown",
+        "accuracy",
+        "significant_attempts",
+        "significant_landed",
+        "significant_accuracy",
+        "significant_by_zone",
+        "knockdowns"
+      ],
+      "title": "StrikeFeatures",
+      "type": "object"
+    },
     "StrikeOutcome": {
       "enum": [
         "landed",
@@ -6049,6 +7270,49 @@
       ],
       "title": "StrikeOutcome",
       "type": "string"
+    },
+    "SubmissionFeature": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "danger": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Severity of its submission-danger signal (None: none was found).",
+          "title": "Danger"
+        },
+        "event_id": {
+          "title": "Event Id",
+          "type": "string"
+        },
+        "time_s": {
+          "minimum": 0,
+          "title": "Time S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "event_id",
+        "time_s",
+        "confidence",
+        "danger"
+      ],
+      "title": "SubmissionFeature",
+      "type": "object"
     },
     "TargetZone": {
       "description": "Where a strike was aimed: the opponent's zone the striking limb came closest to.",
@@ -6139,7 +7403,7 @@
           "type": "string"
         },
         "schema_version": {
-          "default": "1.13.0",
+          "default": "1.14.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -6397,7 +7661,7 @@
           "type": "string"
         },
         "schema_version": {
-          "default": "1.13.0",
+          "default": "1.14.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -6468,6 +7732,41 @@
         "ffmpeg_version"
       ],
       "title": "TranscodeInfo",
+      "type": "object"
+    },
+    "UnattributedFeatures": {
+      "additionalProperties": false,
+      "description": "'Kime ait belirsiz': events below the attribution threshold, counted for nobody.",
+      "properties": {
+        "events": {
+          "minimum": 0,
+          "title": "Events",
+          "type": "integer"
+        },
+        "inferred_only": {
+          "description": "Of these, seen only by inferring the opponent's identity.",
+          "minimum": 0,
+          "title": "Inferred Only",
+          "type": "integer"
+        },
+        "landed": {
+          "minimum": 0,
+          "title": "Landed",
+          "type": "integer"
+        },
+        "strikes": {
+          "minimum": 0,
+          "title": "Strikes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "events",
+        "strikes",
+        "landed",
+        "inferred_only"
+      ],
+      "title": "UnattributedFeatures",
       "type": "object"
     },
     "UncertainReason": {
@@ -6552,7 +7851,7 @@
           "type": "integer"
         },
         "schema_version": {
-          "default": "1.13.0",
+          "default": "1.14.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -6690,6 +7989,42 @@
       "title": "VideoInfo",
       "type": "object"
     },
+    "VisibilityFeatures": {
+      "additionalProperties": false,
+      "description": "How well the camera saw this fighter's strikes: a fighter seen from behind loses attempts.",
+      "properties": {
+        "facing_away_share": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Share of his measured samples with his back to the camera.",
+          "title": "Facing Away Share"
+        },
+        "wrists_measured_share": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Mean share of frames with his wrists measured.",
+          "title": "Wrists Measured Share"
+        }
+      },
+      "required": [
+        "facing_away_share",
+        "wrists_measured_share"
+      ],
+      "title": "VisibilityFeatures",
+      "type": "object"
+    },
     "WorkerInfo": {
       "additionalProperties": false,
       "properties": {
@@ -6754,11 +8089,44 @@
       ],
       "title": "WorkerInfo",
       "type": "object"
+    },
+    "ZoneStrikes": {
+      "additionalProperties": false,
+      "properties": {
+        "attempts": {
+          "minimum": 0,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "landed": {
+          "minimum": 0,
+          "title": "Landed",
+          "type": "integer"
+        },
+        "zone": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TargetZone"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "None: the target zone could not be measured."
+        }
+      },
+      "required": [
+        "zone",
+        "attempts",
+        "landed"
+      ],
+      "title": "ZoneStrikes",
+      "type": "object"
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "MMA Fight Analyzer data contracts, schema version 1.13.0.",
+  "description": "MMA Fight Analyzer data contracts, schema version 1.14.0.",
   "properties": {
     "AnalysisExport": {
       "$ref": "#/$defs/AnalysisExport"
@@ -6772,6 +8140,12 @@
     "BroadcastTimeline": {
       "$ref": "#/$defs/BroadcastTimeline"
     },
+    "CorrectionList": {
+      "$ref": "#/$defs/CorrectionList"
+    },
+    "CorrectionRequest": {
+      "$ref": "#/$defs/CorrectionRequest"
+    },
     "ErrorResponse": {
       "$ref": "#/$defs/ErrorResponse"
     },
@@ -6780,6 +8154,9 @@
     },
     "ExportRequest": {
       "$ref": "#/$defs/ExportRequest"
+    },
+    "FeatureReport": {
+      "$ref": "#/$defs/FeatureReport"
     },
     "FighterNames": {
       "$ref": "#/$defs/FighterNames"
@@ -6863,5 +8240,5 @@
     "left_ankle",
     "right_ankle"
   ],
-  "x-schema-version": "1.13.0"
+  "x-schema-version": "1.14.0"
 }

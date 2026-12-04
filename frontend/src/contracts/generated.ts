@@ -8,6 +8,51 @@
  */
 export type FighterId = "fighter_a" | "fighter_b";
 /**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "CorrectionKind".
+ */
+export type CorrectionKind = "delete" | "owner" | "outcome" | "add" | "visible_injury";
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "StrikeOutcome".
+ */
+export type StrikeOutcome = "landed" | "blocked" | "missed" | "unknown";
+/**
+ * Event categories. Adding a member is a minor schema version bump.
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "EventType".
+ */
+export type EventType =
+  | "punch"
+  | "kick"
+  | "knee"
+  | "elbow"
+  | "ground_strike"
+  | "clinch"
+  | "takedown"
+  | "takedown_attempt"
+  | "ground_control"
+  | "reversal"
+  | "get_up"
+  | "submission_attempt"
+  | "hidden_grappling"
+  | "knockdown"
+  | "stance_change"
+  | "other";
+/**
+ * Where a strike was aimed: the opponent's zone the striking limb came closest to.
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "TargetZone".
+ */
+export type TargetZone = "head" | "body" | "leg";
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "CorrectionStatus".
+ */
+export type CorrectionStatus = "applied" | "unmatched";
+/**
  * Where analysis values come from. Demo data must never be shown as measured.
  *
  * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
@@ -73,44 +118,9 @@ export type Limb =
   "left_hand" | "right_hand" | "left_foot" | "right_foot" | "left_knee" | "right_knee";
 /**
  * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
- * via the `definition` "StrikeOutcome".
- */
-export type StrikeOutcome = "landed" | "blocked" | "missed" | "unknown";
-/**
- * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
  * via the `definition` "FightPhase".
  */
 export type FightPhase = "distance" | "clinch" | "ground";
-/**
- * Where a strike was aimed: the opponent's zone the striking limb came closest to.
- *
- * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
- * via the `definition` "TargetZone".
- */
-export type TargetZone = "head" | "body" | "leg";
-/**
- * Event categories. Adding a member is a minor schema version bump.
- *
- * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
- * via the `definition` "EventType".
- */
-export type EventType =
-  | "punch"
-  | "kick"
-  | "knee"
-  | "elbow"
-  | "ground_strike"
-  | "clinch"
-  | "takedown"
-  | "takedown_attempt"
-  | "ground_control"
-  | "reversal"
-  | "get_up"
-  | "submission_attempt"
-  | "hidden_grappling"
-  | "knockdown"
-  | "stance_change"
-  | "other";
 /**
  * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
  * via the `definition` "ExclusionReason".
@@ -130,6 +140,11 @@ export type ExclusionSignal =
  * via the `definition` "ExclusionSource".
  */
 export type ExclusionSource = "manual" | "auto";
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "ScopeKind".
+ */
+export type ScopeKind = "round" | "bout" | "until";
 /**
  * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
  * via the `definition` "MomentumSource".
@@ -327,16 +342,19 @@ export type SkeletonFormat = "coco17";
 export type QualityCause = "no_footage" | "camera" | "overlap" | "image";
 
 /**
- * MMA Fight Analyzer data contracts, schema version 1.13.0.
+ * MMA Fight Analyzer data contracts, schema version 1.14.0.
  */
 export interface FightAnalyzerContracts {
   AnalysisExport?: AnalysisExport;
   AutoExclusionEdits?: AutoExclusionEdits;
   BoutConfig?: BoutConfig;
   BroadcastTimeline?: BroadcastTimeline;
+  CorrectionList?: CorrectionList;
+  CorrectionRequest?: CorrectionRequest;
   ErrorResponse?: ErrorResponse;
   EventTimeline?: EventTimeline;
   ExportRequest?: ExportRequest;
+  FeatureReport?: FeatureReport;
   FighterNames?: FighterNames;
   FighterSelection?: FighterSelection;
   HealthResponse?: HealthResponse;
@@ -366,6 +384,10 @@ export interface FightAnalyzerContracts {
  */
 export interface AnalysisExport {
   /**
+   * The user's corrections applied to `events` (schema 1.14.0 on).
+   */
+  corrections: CorrectionState[];
+  /**
    * Whole video, before exclusions.
    */
   counts: FighterEventCounts[];
@@ -387,6 +409,10 @@ export interface AnalysisExport {
   excluded_event_ids: string[];
   exclusions: ExcludedSegment[];
   exported_at: string;
+  /**
+   * Round features of the whole bout and every round (schema 1.14.0 on).
+   */
+  features: FeatureReport | null;
   fighters: Fighter[];
   /**
    * The analysis this was exported from.
@@ -411,6 +437,81 @@ export interface AnalysisExport {
   };
   source_keys: SourceKeys;
   video: VideoInfo;
+}
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "CorrectionState".
+ */
+export interface CorrectionState {
+  correction: EventCorrection;
+  /**
+   * The event it applies to now (added events and injury flags: their own id).
+   */
+  event_id: string | null;
+  status: CorrectionStatus;
+}
+/**
+ * A stored correction.
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "EventCorrection".
+ */
+export interface EventCorrection {
+  /**
+   * owner: the fighter it belongs to; add: the fighter who did it.
+   */
+  actor: FighterId | null;
+  correction_id: string;
+  created_at: string;
+  /**
+   * add ground_control: the last frame on top.
+   */
+  end_frame: number | null;
+  /**
+   * add, visible_injury: the moment (peak frame).
+   */
+  frame: number | null;
+  kind: CorrectionKind;
+  note: string | null;
+  /**
+   * outcome, add (strikes).
+   */
+  outcome: StrikeOutcome | null;
+  /**
+   * delete, owner, outcome: the detected event.
+   */
+  ref: EventRef | null;
+  /**
+   * add (strikes): a significant strike; None: from the grappling state at the frame.
+   */
+  significant: boolean | null;
+  /**
+   * visible_injury: the injured fighter.
+   */
+  target: FighterId | null;
+  /**
+   * outcome, add (strikes).
+   */
+  target_zone: TargetZone | null;
+  /**
+   * add: the event type.
+   */
+  type: EventType | null;
+}
+/**
+ * The detected event a correction refers to, as it was detected (not as corrected).
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "EventRef".
+ */
+export interface EventRef {
+  actor: FighterId | null;
+  event_id: string;
+  /**
+   * Peak frame (start frame when it has no peak).
+   */
+  frame: number;
+  type: EventType;
 }
 /**
  * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
@@ -485,6 +586,10 @@ export interface DamageSignal {
   attribution_uncertain: boolean;
   by_fighter: FighterId;
   confidence: number;
+  /**
+   * Ids of the user corrections behind it.
+   */
+  corrections: string[];
   data_origin: DataOrigin;
   /**
    * Signals that last (retreat, output drop).
@@ -506,6 +611,10 @@ export interface DamageSignal {
   target_fighter: FighterId;
   time_ms: number;
   type: DamageType;
+  /**
+   * Set by the user (visible injury, or the knockdown of an added knockdown event).
+   */
+  user_added: boolean;
 }
 /**
  * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
@@ -521,7 +630,7 @@ export interface FightEvent {
    */
   attribution_confidence: number | null;
   /**
-   * Below the attribution threshold: 'Kime ait belirsiz'. Not part of the momentum.
+   * Below the attribution threshold: 'Kime ait belirsiz'. Counted for nobody (not in the fighters' counts, the round features or the momentum) until the user sets the owner.
    */
   attribution_uncertain: boolean;
   /**
@@ -532,7 +641,19 @@ export interface FightEvent {
    * Detector confidence, not ground truth.
    */
   confidence: number;
+  /**
+   * Ids of the user corrections applied to it.
+   */
+  corrections: string[];
   data_origin: DataOrigin;
+  /**
+   * Removed by the user as not an event ('Silindi'): listed, counted nowhere.
+   */
+  deleted: boolean;
+  /**
+   * The detector's values that a correction replaced (owner, outcome, target zone).
+   */
+  detected: DetectedValues | null;
   end_frame: number;
   end_ms: number;
   event_id: string;
@@ -588,6 +709,24 @@ export interface FightEvent {
    */
   target_zone: TargetZone | null;
   type: EventType;
+  /**
+   * Added by the user (the detector missed it): not a detection.
+   */
+  user_added: boolean;
+}
+/**
+ * What the detector said before a user correction replaced it (schema 1.14.0 on).
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "DetectedValues".
+ */
+export interface DetectedValues {
+  actor: FighterId | null;
+  attribution_confidence: number | null;
+  attribution_uncertain: boolean;
+  outcome: StrikeOutcome | null;
+  target: FighterId | null;
+  target_zone: TargetZone | null;
 }
 /**
  * A point in analysis-video pixels.
@@ -632,6 +771,333 @@ export interface ExcludedSegment {
   signals: ExclusionSignal[];
   source: ExclusionSource;
   start_frame: number;
+}
+/**
+ * GET /jobs/{id}/features: the whole bout, every round in effect, and with `until_frame`
+ * the stretch up to the playback moment.
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "FeatureReport".
+ */
+export interface FeatureReport {
+  corrections_key: string;
+  data_origin: DataOrigin;
+  features_version: number;
+  fps: number;
+  job_id: string;
+  /**
+   * Semantic version of the contract this document follows.
+   */
+  schema_version: string;
+  scopes: RoundFeatures[];
+}
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "RoundFeatures".
+ */
+export interface RoundFeatures {
+  cache_hit: boolean;
+  compute_ms: number;
+  /**
+   * User corrections that apply inside the stretch.
+   */
+  corrections: number;
+  /**
+   * Inclusive.
+   */
+  end_frame: number;
+  excluded_s: number;
+  /**
+   * Seconds of the stretch outside excluded parts.
+   */
+  fight_s: number;
+  /**
+   * Red first.
+   *
+   * @minItems 2
+   * @maxItems 2
+   */
+  fighters: FighterFeatures[];
+  /**
+   * Fight time in each grappling state (None: analysed before events version 5).
+   */
+  phases: PhaseTimes | null;
+  quality: ScopeQuality;
+  /**
+   * Round number (scope 'round').
+   */
+  round: number | null;
+  scope: ScopeKind;
+  start_frame: number;
+  unattributed: UnattributedFeatures;
+}
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "FighterFeatures".
+ */
+export interface FighterFeatures {
+  damage: DamageFeatures;
+  dominance: DominanceFeatures;
+  fighter_id: FighterId;
+  grappling: GrapplingFeatures;
+  last_resort: LastResortFeatures;
+  quality: FighterQuality;
+  strikes: StrikeFeatures;
+  visibility: VisibilityFeatures;
+}
+/**
+ * Damage this fighter caused (signals credited to him).
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "DamageFeatures".
+ */
+export interface DamageFeatures {
+  /**
+   * Signal counts by DamageType.
+   */
+  by_type: {
+    [k: string]: number;
+  };
+  /**
+   * The same for the cumulative signals (output drop, visible injury set by the user).
+   */
+  cumulative_score: number;
+  /**
+   * Sum of severity x confidence of the immediate signals (knockdown, heavy head strike, wobble, forced retreat, submission danger). A measurement, not a judging weight.
+   */
+  immediate_score: number;
+  signal_ids: string[];
+}
+/**
+ * Dominance and duration (ABC 2025), from motion/dominance.py.
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "DominanceFeatures".
+ */
+export interface DominanceFeatures {
+  effective_time_share: ScoredValue;
+  offensive_pace: ScoredValue;
+  one_sided_s: ScoredValue;
+}
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "ScoredValue".
+ */
+export interface ScoredValue {
+  confidence: number;
+  /**
+   * None: not measurable in the stretch.
+   */
+  value: number | null;
+}
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "GrapplingFeatures".
+ */
+export interface GrapplingFeatures {
+  /**
+   * Control during which he kept striking or held a submission attempt.
+   */
+  active_control_s: number;
+  brief_takedowns: number;
+  /**
+   * Clinch control (low confidence; the cage is not measured).
+   */
+  clinch_control_s: number;
+  /**
+   * On top on the ground (estimated; user spans included).
+   */
+  control_s: number;
+  get_ups: number;
+  reversals: number;
+  /**
+   * Possible submission attempts with their danger.
+   */
+  submission_attempts: SubmissionFeature[];
+  /**
+   * Attempts, landed ones included.
+   */
+  takedown_attempts: number;
+  /**
+   * Landed takedowns (brief ones included).
+   */
+  takedowns: number;
+}
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "SubmissionFeature".
+ */
+export interface SubmissionFeature {
+  confidence: number;
+  /**
+   * Severity of its submission-danger signal (None: none was found).
+   */
+  danger: number | null;
+  event_id: string;
+  time_s: number;
+}
+/**
+ * The last-resort criteria: aggressiveness and fighting area control (0..1 each).
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "LastResortFeatures".
+ */
+export interface LastResortFeatures {
+  aggressiveness: ScoredValue;
+  area_control: ScoredValue;
+  /**
+   * What the dominance and last-resort values are made of.
+   */
+  components: {
+    [k: string]: number;
+  };
+  /**
+   * Parts that one camera cannot measure (e.g. the octagon centre).
+   */
+  not_measured: string[];
+}
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "FighterQuality".
+ */
+export interface FighterQuality {
+  /**
+   * His counted events.
+   */
+  events: number;
+  /**
+   * Mean detector confidence of his counted events.
+   */
+  mean_event_confidence: number | null;
+  /**
+   * Fight time with valid measurements of him.
+   */
+  measured_s: number;
+  /**
+   * measured_s / fight time; None without fight time.
+   */
+  measured_share: number | null;
+  /**
+   * Events detected as his but of uncertain attribution (counted for nobody).
+   */
+  unattributed_events: number;
+}
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "StrikeFeatures".
+ */
+export interface StrikeFeatures {
+  /**
+   * landed / attempts; None without attempts.
+   */
+  accuracy: number | null;
+  /**
+   * Strike attempts of every kind (punch, kick, knee, elbow, ground strike).
+   */
+  attempts: number;
+  blocked: number;
+  /**
+   * Knockdowns scored (possible ones included).
+   */
+  knockdowns: number;
+  /**
+   * Estimated as landed.
+   */
+  landed: number;
+  missed: number;
+  significant_accuracy: number | null;
+  significant_attempts: number;
+  /**
+   * Significant strikes by target zone (head, body, leg).
+   */
+  significant_by_zone: ZoneStrikes[];
+  significant_landed: number;
+  /**
+   * Outcome not told (not 'missed'); analyses before 1.11.0 count here too.
+   */
+  unknown: number;
+}
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "ZoneStrikes".
+ */
+export interface ZoneStrikes {
+  attempts: number;
+  landed: number;
+  /**
+   * None: the target zone could not be measured.
+   */
+  zone: TargetZone | null;
+}
+/**
+ * How well the camera saw this fighter's strikes: a fighter seen from behind loses attempts.
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "VisibilityFeatures".
+ */
+export interface VisibilityFeatures {
+  /**
+   * Share of his measured samples with his back to the camera.
+   */
+  facing_away_share: number | null;
+  /**
+   * Mean share of frames with his wrists measured.
+   */
+  wrists_measured_share: number | null;
+}
+/**
+ * Seconds in each grappling state: of the whole video before exclusions (EventsSummary), or of
+ * the fight time of a stretch (RoundFeatures).
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "PhaseTimes".
+ */
+export interface PhaseTimes {
+  clinch_s: number;
+  distance_s: number;
+  /**
+   * On the ground with a clear top.
+   */
+  ground_s: number;
+  /**
+   * Part of unknown_s estimated as tied up while one fighter was not measured (gizli rakip çıkarımı; an inference, events version 6 on).
+   */
+  hidden_s: number;
+  scramble_s: number;
+  /**
+   * A fighter was not measured.
+   */
+  unknown_s: number;
+}
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "ScopeQuality".
+ */
+export interface ScopeQuality {
+  mean_event_confidence: number | null;
+  /**
+   * Fight time with both fighters measured, share.
+   */
+  measured_share: number | null;
+  /**
+   * Share of the events with an actor whose attribution is uncertain.
+   */
+  unattributed_share: number | null;
+}
+/**
+ * 'Kime ait belirsiz': events below the attribution threshold, counted for nobody.
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "UnattributedFeatures".
+ */
+export interface UnattributedFeatures {
+  events: number;
+  /**
+   * Of these, seen only by inferring the opponent's identity.
+   */
+  inferred_only: number;
+  landed: number;
+  strikes: number;
 }
 /**
  * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
@@ -1233,6 +1699,72 @@ export interface RoundSegment {
   video_start_s: number;
 }
 /**
+ * GET /jobs/{id}/corrections: the user's corrections in the order they apply, each with
+ * the event it applies to now.
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "CorrectionList".
+ */
+export interface CorrectionList {
+  corrections: CorrectionState[];
+  job_id: string;
+  /**
+   * Digest of the corrections ('' when there are none); part of the cache keys.
+   */
+  key: string;
+  /**
+   * Semantic version of the contract this document follows.
+   */
+  schema_version: string;
+}
+/**
+ * Request body of POST /jobs/{id}/corrections. One correction of each kind per event:
+ * a new one of the same kind replaces the previous one.
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "CorrectionRequest".
+ */
+export interface CorrectionRequest {
+  /**
+   * owner: the fighter it belongs to; add: the fighter who did it.
+   */
+  actor: FighterId | null;
+  /**
+   * add ground_control: the last frame on top.
+   */
+  end_frame: number | null;
+  /**
+   * add, visible_injury: the moment (peak frame).
+   */
+  frame: number | null;
+  kind: CorrectionKind;
+  note: string | null;
+  /**
+   * outcome, add (strikes).
+   */
+  outcome: StrikeOutcome | null;
+  /**
+   * delete, owner, outcome: the detected event.
+   */
+  ref: EventRef | null;
+  /**
+   * add (strikes): a significant strike; None: from the grappling state at the frame.
+   */
+  significant: boolean | null;
+  /**
+   * visible_injury: the injured fighter.
+   */
+  target: FighterId | null;
+  /**
+   * outcome, add (strikes).
+   */
+  target_zone: TargetZone | null;
+  /**
+   * add: the event type.
+   */
+  type: EventType | null;
+}
+/**
  * Body of every 4xx/5xx response produced by the API itself.
  *
  * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
@@ -1252,10 +1784,17 @@ export interface ErrorResponse {
  */
 export interface EventTimeline {
   /**
+   * Digest of the corrections applied ('' when there are none).
+   */
+  corrections_key: string;
+  /**
    * Damage signals (schema 1.11.0 on).
    */
   damage: DamageSignal[];
   data_origin: DataOrigin;
+  /**
+   * The events with the user's corrections applied (schema 1.14.0 on): deleted ones are listed with `deleted`, added ones with `user_added`.
+   */
   events: FightEvent[];
   /**
    * @maxItems 2
@@ -1639,29 +2178,6 @@ export interface EventsSummary {
   version: number;
 }
 /**
- * Seconds of the video in each grappling state (whole video, before exclusions).
- *
- * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
- * via the `definition` "PhaseTimes".
- */
-export interface PhaseTimes {
-  clinch_s: number;
-  distance_s: number;
-  /**
-   * On the ground with a clear top.
-   */
-  ground_s: number;
-  /**
-   * Part of unknown_s estimated as tied up while one fighter was not measured (gizli rakip çıkarımı; an inference, events version 6 on).
-   */
-  hidden_s: number;
-  scramble_s: number;
-  /**
-   * A fighter was not measured.
-   */
-  unknown_s: number;
-}
-/**
  * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
  * via the `definition` "ExportSummary".
  */
@@ -1767,6 +2283,14 @@ export interface ScoringSummary {
   cache_hit: boolean;
   cache_key: string;
   contributions: number;
+  /**
+   * Number of user corrections applied.
+   */
+  corrections: number;
+  /**
+   * Digest of the user corrections applied to the events ('' when there are none).
+   */
+  corrections_key: string;
   /**
    * Excluded parts applied: the user's and the automatic ones in effect, merged.
    */
@@ -2520,4 +3044,4 @@ export interface UploadLimits {
 }
 
 /** Contract version this UI was built against. */
-export const SCHEMA_VERSION = "1.13.0";
+export const SCHEMA_VERSION = "1.14.0";

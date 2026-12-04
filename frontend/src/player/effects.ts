@@ -20,13 +20,13 @@ export interface Effects { flashes: StrikeFlash[]; rings: ContactRing[]; warning
 
 export const eventPeakS = (e: FightEvent): number => (e.peak_ms ?? e.start_ms) / 1000;
 
-/** Events in excluded parts (`excludedIds`) get no effect. */
+/** Events in excluded parts (`excludedIds`) and events the user deleted get no effect. */
 export function effectsAt(events: readonly FightEvent[], tS: number,
                           excludedIds: ReadonlySet<string> = new Set()): Effects {
   const { strike_flash: flash, contact_ring: ring, major_warning: major } = OVERLAY_STYLE;
   const out: Effects = { flashes: [], rings: [], warnings: [] };
   for (const e of events) {
-    if (excludedIds.has(e.event_id)) continue;
+    if (excludedIds.has(e.event_id) || e.deleted) continue;
     const age = tS - eventPeakS(e);
     if (STRIKES.has(e.type)) {
       if (age >= -flash.before_s && age <= flash.after_s) {

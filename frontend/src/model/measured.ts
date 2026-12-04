@@ -17,6 +17,10 @@
  * are not fight time: their events are listed but not counted, their samples are
  * not measurements, and the momentum decays on fight time, so it holds its value
  * through them. The ledger from the API already leaves their points out.
+ *
+ * Events of uncertain attribution ("Kime ait belirsiz") are counted for nobody: they
+ * have a count of their own (unattributedUpTo). Events the user deleted are listed
+ * (struck through) but counted nowhere and get no effect (v2 Bölüm 3c).
  */
 import type {
   DamageSignal,
@@ -187,6 +191,19 @@ export const HAND_STRIKES: ReadonlySet<string> = new Set(["punch", "knee", "elbo
 export const inferredOnly = (e: FightEvent): boolean =>
   e.attribution_uncertain && (e.evidence ?? []).includes("identity_inferred");
 
+/** Counted for its fighter: not deleted by the user and not of uncertain attribution ("Kime ait
+ * belirsiz", inferred-only events included). The export counts the same (frames.py, counted). */
+export const isCounted = (e: FightEvent): boolean => !e.deleted && !e.attribution_uncertain;
+
+/** Events of uncertain attribution with their moment in frames fromFrame..frame, outside excluded parts:
+ * counted for nobody, shown as a count of their own (unattributed_counts of frames.py). */
+export function unattributedUpTo(events: readonly FightEvent[], frame: number,
+                                 segments: readonly ExcludedSegment[] = [], fromFrame = 0): number {
+  return events.filter((e) => e.actor !== null && e.attribution_uncertain && !e.deleted &&
+    e.type !== "hidden_grappling" && eventFrame(e) <= frame && eventFrame(e) >= fromFrame &&
+    !isFrameExcluded(eventFrame(e), segments)).length;
+}
+
 /** Stretches rather than moments: drawn as spans, timed by their end. */
 export const SPAN_TYPES: ReadonlySet<string> = new Set(["clinch", "ground_control", "hidden_grappling"]);
 
@@ -218,6 +235,7 @@ export function eventTags(e: FightEvent, scored: Set<string> | null, timeline: T
                           segments: readonly ExcludedSegment[] = [],
                           unattributed?: (confidencePct: number) => EventTag): EventTag[] {
   const tags: EventTag[] = [];
+  if (e.deleted) return tags;  // "Silindi" (the event list shows it): nothing else applies to it
   if (isFrameExcluded(eventFrame(e), segments)) {
     tags.push({ label: "Dışlandı", tone: "muted",
                 title: "Dışlanan bölümde (ör. tekrar): sayılmaz ve momentuma puan eklemez." });
@@ -244,7 +262,7 @@ export function eventTags(e: FightEvent, scored: Set<string> | null, timeline: T
     tags.push({ label: "Kimlik örtüşmede", tone: "muted",
                 title: "Olay anında dövüşçüler üst üsteydi; kimlik önceki karelerden taşındı." });
   }
-  if (scored && !scored.has(e.event_id)) {
+  if (scored && !scored.has(e.event_id) && !e.user_added) {
     tags.push({ label: "Puan yok", tone: "muted",
                 title: "Bu olay momentuma puan eklemiyor (puanlanmayan tür ya da eşik altı güven)." });
   }
@@ -274,6 +292,12 @@ export function toTimelineEvents(events: FightEvent[], contributions: MomentumCo
     inferred: inferredOnly(e),
     hidden: e.type === "hidden_grappling",
     brief: e.brief ?? null,
+    deleted: e.deleted ?? false,
+    userAdded: e.user_added ?? false,
+    detected: e.detected ? {
+      side: sideOfFighter(e.detected.actor), unattributed: e.detected.attribution_uncertain,
+      outcome: e.detected.outcome, zone: e.detected.target_zone,
+    } : null,
   }));
 }
 
@@ -293,6 +317,8 @@ export function toDamageViews(signals: readonly DamageSignal[], segments: readon
     uncertain: d.attribution_uncertain,
     excluded: isFrameExcluded(d.frame, segments),
     note: d.note,
+    userAdded: d.user_added ?? false,
+    corrections: d.corrections ?? [],
   }));
 }
 
@@ -353,7 +379,7 @@ export function measuredStats(side: Side, frame: number, tMs: number, events: Fi
   const upto = samplesUpTo(tMs, sums);
   const from = fromFrame > 0 ? Math.min(upto, samplesBefore(fromMs, sums)) : 0;
   const mine = events.filter((e) => e.actor === fighter && eventFrame(e) <= frame && eventFrame(e) >= fromFrame &&
-    !isFrameExcluded(eventFrame(e), segments) && !inferredOnly(e));
+    !isFrameExcluded(eventFrame(e), segments) && isCounted(e));
   const enough = (samples: number) => samples / sums.hz >= MIN_SHARE_SAMPLES_S;
   const actN = sums.actN[side][upto]! - sums.actN[side][from]!;
   const moveN = sums.moveN[side][upto]! - sums.moveN[side][from]!;
@@ -362,7 +388,8 @@ export function measuredStats(side: Side, frame: number, tMs: number, events: Fi
   const moving = adv + ret;
   let control = 0;
   for (const e of events) {  // a control stretch that began before the range counts for its part inside
-    if (e.type !== "ground_control" || e.actor !== fighter || isFrameExcluded(eventFrame(e), segments)) continue;
+    if (e.type !== "ground_control" || e.actor !== fighter || !isCounted(e) ||
+        isFrameExcluded(eventFrame(e), segments)) continue;
     if (eventFrame(e) > frame) continue;
     control += outsideMs(Math.max(e.start_ms, fromMs), Math.min(e.end_ms, tMs), iv) / 1000;
   }

@@ -1825,3 +1825,142 @@
 }
 .outdated > svg { flex: none; color: var(--warning); }
 .outdated__text { display: grid; gap: 2px; flex: 1 1 260px; }
+
+/* ---------- corrections of the events (v2 Bölüm 3.6) ---------- */
+.evtrow {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.evtrow > .evt {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 0;
+}
+
+.evt__edit {
+  flex: none;
+  min-width: 64px;
+  margin-right: var(--space-2);
+}
+
+.evt.is-deleted { opacity: 0.6; }
+.evt.is-deleted .evt__name { text-decoration: line-through; text-decoration-color: var(--text-3); }
+
+.events__edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.cfix {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+.cfix__title { margin: 0; color: var(--text-2); font-size: var(--fs-13); }
+.cfix__list { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.cfix__list li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--fs-13); }
+
+.cfix__unmatched {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--warning);
+}
+
+.medit__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
+  font-size: var(--fs-13);
+}
+
+.medit__field--wide { flex: 1 1 100%; }
+.medit__field--wide input { width: 100%; }
+
+.btn--warn { color: var(--danger); }
+
+.scopebar__unattributed {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--warning);
+  font-size: var(--fs-12);
+}
+
+/* ---------- round features: the "İstatistikler" tab (v2 Bölüm 3.5) ---------- */
+.features {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.features__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.features__head h2 { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; }
+
+.features__scope {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-3);
+  font-size: var(--fs-13);
+}
+
+.features__scope select {
+  height: var(--control-h-sm);
+  padding: 0 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text-1);
+}
+
+.features__range { color: var(--text-2); font-size: var(--fs-13); }
+.features__busy { color: var(--text-3); font-size: var(--fs-12); }
+.features__none { padding: var(--space-4) var(--space-3); color: var(--text-3); }
+
+.features__body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: var(--space-3) var(--space-6);
+  padding: var(--space-3);
+}
+
+.fgroup__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-1);
+  color: var(--text-2);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-semibold);
+}
+
+.features__body .statpair__value { font-size: var(--fs-16); }
+
+.features__notes {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-1);
+  color: var(--text-2);
+  font-size: var(--fs-13);
+}
+
+.features__notes p { margin: 0; }
+.features__warn { color: var(--warning); }
+.features__timing { color: var(--text-3); font-size: var(--fs-12); }

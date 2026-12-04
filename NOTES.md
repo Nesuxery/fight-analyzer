@@ -1,7 +1,7 @@
 # Proje notları: önemli kararlar ve kalan işler
 
-Son güncelleme: 27 Kasım 2026 (v2 Bölüm 3b kararları uygulandı: gizli rakip çıkarımı, raunt başının
-saatten geriye hesaplanması, büyük poz modeli denemesi, Bölüm 4 notu plana işlendi). Ayrıntılı
+Son güncelleme: 4 Aralık 2026 (v2 Bölüm 3c: raunt özellikleri, olay düzeltme katmanı, "Kime ait
+belirsiz" olayların sayımlardan ayrılması). Ayrıntılı
 teknik açıklama [README.md](README.md), kullanım [docs/KULLANIM.md](docs/KULLANIM.md).
 v2 kuralları kökteki [CLAUDE.md](CLAUDE.md) dosyasında; bu notlarla çeliştiği yerde
 CLAUDE.md geçerlidir.
@@ -25,7 +25,7 @@ CLAUDE.md geçerlidir.
   fight_analyzer.jobs`), Vite/React arayüzü. Hepsi `127.0.0.1`; `start.cmd` tek komut.
 - İş kaydı SQLite (WAL); işçi kalp atışı, 30 sn sonra yarım iş yeniden kuyruğa,
   2 denemeden sonra `worker_lost`.
-- Sürümlü Pydantic sözleşmeleri tek doğruluk kaynağı (şema şu an **1.13.0**);
+- Sürümlü Pydantic sözleşmeleri tek doğruluk kaynağı (şema şu an **1.14.0**);
   JSON Schema ve TS tipleri bundan üretilir, `check.cmd` güncelliğini denetler.
   Üretilen dosyalar (şema, TS tipleri, overlay dosyaları) `.gitattributes` ile her
   checkout'ta LF; denetim bayt bayt karşılaştırır ve gevşetilmedi.
@@ -811,6 +811,91 @@ formülü aynı.
   `local/bolum3b/tools/big_pose_test.py` aynı karşılaştırmayı tekrarlar (`local/` Bölüm 3 sonunda
   silinirse ızgaralar ve model dosyası da gider; sonuçlar bu notta).
 
+### Raunt özellikleri ve düzeltme katmanı (v2 Bölüm 3c, 4 Aralık 2026)
+Bölüm 3'ün (c) aşaması (plan 3.5–3.6; 16 Kasım planı ve 17 Kasım yanıtları). Kod:
+`fight_analyzer/corrections.py` (düzeltmelerin tek uygulandığı yer), `fight_analyzer/features.py` (raunt özellikleri
+ve raunt tablosu), `contracts/corrections.py`, `contracts/features.py`, `jobs/store.py` (tablo, takas),
+`api/routes/jobs.py` (uçlar), `pipeline/scoring.py`, `pipeline/export.py`, `export/frames.py` / `files.py`; ön yüzde
+`model/corrections.ts`, `model/features.ts`, `features/result/CorrectionDialog.tsx`, `FeaturesPanel.tsx`.
+Şema 1.14.0, `FEATURES_VERSION` 1, iş veritabanı göçü 3 (`corrections` tablosu, API ya da raunt tablosu açılınca
+kendiliğinden). Poz, takip hazırlığı, kimlik, kamera, olay (`EVENTS_VERSION` 6), yayın ve momentum
+(`MOMENTUM_VERSION` 4) önbellekleri değişmedi: yeniden işleme gerekmez. Momentum anahtarına düzeltme özeti yalnızca
+düzeltme varsa girer (düzeltmesiz analizlerin anahtarı aynı kaldı). Planın tablosundaki "MOMENTUM_VERSION 5"e gerek
+olmadı: formül aynı, girdi farkı anahtarda.
+- **Düzeltme katmanı:** türler: sil ("olay değil"), sahibini değiştir (ya da "Kime ait belirsiz" bir olayın sahibini
+  onayla), sonuç ve hedef bölge (vuruşlar), eksik olay ekle (vuruşlar, knockdown, takedown ve denemesi, ters çevirme,
+  ayağa kalkma, submission girişimi, süresiyle yer kontrolü), görünür hasar işareti. Ayrı tabloda saklanır; önbellekteki
+  tespit hiç değişmez. Her olay için her türden bir düzeltme: aynı türden yenisi eskisinin yerine geçer; "Geri al"
+  düzeltmeyi siler. Düzeltme olayı kimliğiyle, bulamazsa aynı tür ve aynı (tespit edilen) dövüşçüyle ±0,35 sn içinde
+  bulur (yeniden işlemeden sonra kimlikler değişebilir); bulamazsa silinmez, "karşılığı bulunamayan" olarak listede
+  kalır ve hiçbir şeyi değiştirmez. API referansı her zaman tespit edilen olaydan yeniden kurar.
+  - *Etkin olay listesi tek yerde:* `corrections.apply` → `features.prepare` (ardından raunt çıktı düşüşleri). Yan
+    panel ve MP4/CSV sayımları, raunt özellikleri, AI kartları (`/scorecards`), momentum ve dışa aktarma aynı listeyi
+    kullanır (17 Kasım yanıtı 2). `GET /events` silinenleri `deleted` ile listeler (üstü çizili, sayılmaz, efekt yok),
+    eklenenler `user_added`, değişenler `detected` (tespit edilen sahip, sonuç, bölge) taşır.
+  - *Hasar sinyalleri olayı izler:* silinen olayın sinyali gider; isabeti kaldırılan vuruşun isabet isteyen sinyalleri
+    (ağır kafa vuruşu, sarsılma, zorunlu geri çekilme) gider; isabet yapılan vuruşa sinyal uydurulmaz (ölçülmüş tepki
+    yok); sahibi değişen olayın sinyali yeni sahibe geçer. Eklenen knockdown kendi knockdown sinyalini getirir
+    (şiddet 0,8, güven 1). Görünür hasar kümülatif sinyaldir (şiddet 0,5 sabit, güven 1; Bölüm 6 ağırlıklarla
+    birlikte ayarlanır). Yer kontrolü düzeltmeleri kare bazlı grappling durumuna da işlenir (silinen bölüm
+    "bilinmiyor", sahibi değişen öbür dövüşçü üstte, eklenen bölüm o dövüşçü üstte): baskınlık, alan ve aktif kontrol
+    bunu okur.
+  - *Uçlar:* `GET/POST /jobs/{id}/corrections`, `DELETE /jobs/{id}/corrections/{cid}`. Analiz işlenirken 409; POST ve
+    DELETE momentumu aynı istekte yeniden hesaplar (`_refresh_momentum`, düzeltme özeti değişince de çalışır).
+    İşçinin momentum aşaması düzeltmeleri depodan okur. Dışa aktarma isteği düzeltmeleri anlık görüntüye kopyalar; JSON
+    `corrections` ve `features` (tüm maç + rauntlar) içerir.
+  - *Taraf değiştirme:* düzeltmeler `swap_corners` ile aynı işlemde kişiyle taşınır (dövüşçü kimlikleri ve
+    referanstaki `-a-`/`-b-` harfi). Test: iki kez takas başa döner.
+- **"Kime ait belirsiz" ayrımı (16 Kasım kararı):** bu olaylar artık yan panel sayımlarına, MP4/CSV sayaçlarına ve
+  raunt özelliklerine girmez; kendi sayısı var (kapsam satırında "Kime ait belirsiz: N olay — sayımlara girmedi",
+  CSV'de `unattributed_events`, özelliklerde `unattributed`). Ortak `frame-metrics.json` bir belirsiz ve bir silinmiş
+  olayla yeniden üretildi; iki taraf da aynı sayıyı veriyor. Sonuç: belirsiz bir yer kontrolü de kimsenin sayılmaz.
+  Khabib–Poirier'de Khabib'in yer kontrolü 4,47 → 1,27 sn (3,2 sn'lik bölümde kimlik güveni 0,48). Örnek yayında R2'de
+  3 belirsiz olay (Topuria'nın nakavt öncesi "kimlik çıkarımı" vuruşları; zaten sayılmıyordu). **Bilinen tutarsızlık:**
+  Aşama 9 hakem motoru belirsiz (çıkarım dışı) olayları hâlâ sahibine sayıyor; Bölüm 4'te yeni motorla kalkar.
+- **Raunt özellikleri (`RoundFeatures`):** dövüşçü başına vuruş (deneme / isabet / blok / ıska / belirsiz, isabet
+  oranı, önemli vuruşlar ve hedef bölgeye göre, knockdown), verdiği hasar (anlık ve kümülatif skor = şiddet × güven
+  toplamı, türlere göre sayı, sinyal kimlikleri; hakem ağırlığı değildir), grappling (takedown ve deneme, kısa
+  takedown, yer / klinç / aktif kontrol, tehlikesiyle submission girişimleri, ters çevirme, kalkma), baskınlık ve süre
+  ile son çare kriterleri (`dominance.measure`, güvenleriyle), görünürlük (sırtı dönük pay, bilek ölçülme payı;
+  25 Kasım Bölüm 4 notu), veri kalitesi (ölçülebilir süre payı, ortalama olay güveni, belirsiz olay sayısı); kapsam
+  başına faz dağılımı (gizli rakip tahmini dahil), belirsiz grup, kapsamdaki düzeltme sayısı. Kapsamlar: raunt, tüm
+  maç, oynatma anına kadar (`until_frame`). Dışlanan bölümler hiçbirinde dövüş süresi değil. Oynatma anı kapsamında
+  süren sinyal (çıktı düşüşü) ancak bittiyse sayılır.
+  - *Önbellek:* kapsamın girdilerinin (dokunan olaylar, sinyaller, dışlanan bölümler, ayarlar, olay anahtarı) özeti
+    anahtardır; API sürecinde bellekte (256 kayıt). Bir düzeltmeden sonra yalnızca o raunt ve tüm maç yeniden
+    hesaplanır (testle ve Khabib–Poirier'de denendi: R2'ye işaret → R1 ve R3 önbellekten).
+  - *Arayüz:* "İstatistikler" sekmesi (StatPair; R1…Rn, Tüm maç, Şu ana kadar). Şu ana kadar kapsamı API'den
+    (17 Kasım yanıtı 4): oynarken saniyede en çok bir istek, durunca ya da sarınca tam kare; yeni istek eskisini iptal
+    eder, yalnızca son yanıt gösterilir. Güveni 0,5'in altındaki değerler "belirsiz" işaretli; hasar, klinç kontrolü ve
+    submission satırları hep işaretli.
+- **Olay listesi (asgari; Bölüm 5 yeniden kuracak):** her olayın yanında "Düzelt" (sahibi, sonuç, hedef, "Olay değil
+  (sil)", uygulanan düzeltmeler ve "Geri al"); başlıkta "Olay ekle" ve "Görünür hasar" (oynatma anına). Etiketler
+  "Düzeltildi" (açıklamada tespit edilen değerler), "Kullanıcı ekledi", "Silindi". Karşılığı bulunamayan düzeltmeler
+  listenin altında. Demo modunda düzeltme yok. İki temada denetlendi.
+- **Raunt tablosu (`python -m fight_analyzer.features <iş>`, FA_DATA_DIR):** önemli vuruş isabet / deneme, KD,
+  takedown isabet / deneme, yer kontrolü, belirsiz olay sayısı (karalama kopyası; ayar seti, doğruluk değildir;
+  Bölüm 6'da resmi istatistikle karşılaştırılacak):
+
+  | Kayıt | Kapsam | Kırmızı önemli vuruş | Mavi önemli vuruş | KD (K/M) | TD (K/M) | Kontrol (K/M) | Belirsiz |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | Volkanovski–Topuria | R1 | 2/45 | 1/21 | 0/0 | 0/0, 0/0 | 0/0 | 0 |
+  | | R2 | 1/34 | 2/23 | 0/1 | 0/0, 0/0 | 0/0 | 3 |
+  | Khabib–Poirier | R1 | 0/9 | 0/12 | 0/0 | 0/0, 0/0 | 1,3 sn / 0 | 2 |
+  | | R2 | 1/21 | 0/16 | 0/0 | 0/0, 0/1 | 0/0 | 2 |
+  | | R3 | 1/11 | 0/5 | 0/0 | 0/0, 0/0 | 0/0 | 0 |
+
+  Resmi istatistiklerle (ör. Khabib–Poirier'de çok sayıda takedown ve dakikalarca kontrol) büyük fark beklenir:
+  grappling'in çoğu ölçülemiyor (3b) ve vuruşların ≈ %35–50'si yakalanıyor (3a).
+- **Süre (bu makinede, karalama sunucusu):** raunt başına özellik 0,3–4 ms, tüm maç 2–8 ms (önbellekten < 2 ms);
+  `GET /features` uçtan uca 35–50 ms (ilk), 15–25 ms (sonra); düzeltme POST / DELETE (momentum dahil) 0,09–0,10 sn.
+  Analiz süresine etkisi yok: işçide yalnızca momentum aşaması düzeltme tablosunu okuyor; özellikler istek anında.
+- **Karalama verisi:** Volkanovski–Topuria karalama kopyası (80b67cce, `local/fa-data`) olay sürümü 6 ile yeniden
+  işlendi (önceden 5'teydi); denemedeki düzeltmeler geri alındı (iki işte de düzeltme yok).
+- **Bilinen sınırlar:** görünür hasar şiddeti sabit; eklenen vuruşa hasar sinyali eklenmez; klinç, duruş değişimi ve
+  gizli rakip tahmini düzeltilemez (sayılmıyorlar); görünür hasar işareti olay listesinden (raunt kartı Bölüm 5'te);
+  bir düzeltmeyle tüm maç kapsamı da yeniden hesaplanır (birkaç ms).
+
 ### Sonraki oturumlar için başlangıç notu (27 Kasım 2026)
 (b) onaylandı; 3b kararları uygulandı (yukarıda) ve onaylandı (27 Kasım 2026); gizli rakip tahmini
 sayımlara, kontrol süresine ve momentuma girmez, Bölüm 4'te yalnızca "grappling ölçülemedi"
@@ -1021,7 +1106,8 @@ Yukarıdaki iki bölümle çeliştiği yerde bunlar geçerlidir:
   iskelet); Khabib–Poirier kaydında videonun %77'si "bilinmiyor" (v2 3b). 27 Kasım 2026: gizli
   rakip çıkarımı eklendi (raunt içi bilinmeyenin %13–55'i "sarılı" tahmini; ayakta / yerde
   ayrılmıyor); büyük poz modeli denendi (ikinci dövüşçü ≈ 1/3 karede, 6,6 kat süre; entegre
-  edilmedi). Kalan: kullanıcı düzeltmesi ((c)); büyük model GPU ile ya da ileride yeniden değerlendirilebilir.
+  edilmedi). Kullanıcı düzeltmesi (sahip, silme, eksik olay, süresiyle yer kontrolü) Bölüm 3c'de eklendi; büyük
+  model GPU ile ya da ileride yeniden değerlendirilebilir.
 - [x] Raunt başı saatin ilk okumasından geriye hesaplanıyor (27 Kasım 2026; işaretli, güveni
   × 0,85; Khabib–Poirier R3 elle düzeltmeye 0,47 sn).
 - [ ] Hakem profili ağırlıkları ve 10-8 eşikleri gerçek resmi skor kartlarıyla

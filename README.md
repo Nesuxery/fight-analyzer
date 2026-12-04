@@ -24,7 +24,12 @@ runs on your own machine; no video leaves it.
 - **Events:** camera motion is removed (optical flow + RANSAC), joints are smoothed and measured
   in torso lengths, so nothing depends on resolution or frame rate. Strike attempts get a target
   zone and an estimated outcome; a per-frame state machine tracks distance, clinch and ground
-  positions with takedowns, reversals and possible submissions.
+  positions with takedowns, reversals and possible submissions. Per-round features (significant
+  strikes by target, damage signals, control, dominance, the last-resort criteria, data quality)
+  feed the judging engine.
+- **Corrections:** the user can delete a false detection, set the owner, outcome or target of an
+  event, add a missed one or flag a visible injury. Corrections are stored apart from the
+  detection, survive reprocessing and flow into every count, card and the momentum.
 - **Scoring:** an explainable momentum ledger and three virtual judges (10-Point Must). Every
   value carries a confidence and is labelled as an AI estimate, never as an official result.
 - **Exports:** an MP4 with skeletons and effects, per-frame CSV and a JSON of all events.
@@ -38,7 +43,7 @@ runs on your own machine; no video leaves it.
 - Content-addressed caches with their own version numbers, so a logic change recomputes only the
   stages it affects (a 15-minute fight takes ~1.5 h of CPU pose estimation once; the rest reruns in
   seconds to minutes).
-- Tests: 325 pytest tests (synthetic skeleton scenes for every detection rule), 96 frontend unit
+- Tests: 342 pytest tests (synthetic skeleton scenes for every detection rule), 102 frontend unit
   tests, shared fixtures that keep browser and export numbers identical.
 - Offline by design: models come from pinned official sources with SHA-256 checks, the app makes
   no network requests while analysing.
@@ -936,6 +941,33 @@ geri alınır.
   raunt bazlı kalite özeti yok (Bölüm 4'te `JudgingResult.data_quality` ile
   gelecek).
 
+## Raunt özellikleri ve olay düzeltmeleri (v2 Bölüm 3c)
+
+Hakem motorunun (Bölüm 4) okuyacağı ölçümler ve kullanıcının olay düzeltmeleri.
+Ayrıntılı kararlar NOTES.md "Raunt özellikleri ve düzeltme katmanı" başlığında.
+
+- **Raunt özellikleri** (`fight_analyzer/features.py`, `GET /jobs/{id}/features`):
+  dövüşçü başına vuruş (önemli vuruşlar hedef bölgeye göre, isabet / blok / ıska /
+  belirsiz, knockdown), verdiği hasar (anlık ve kümülatif skor), grappling (takedown,
+  yer / klinç / aktif kontrol, submission girişimleri tehlikesiyle), baskınlık ve süre,
+  saldırganlık ve alan kontrolü, görünürlük ve veri kalitesi; kapsam başına faz dağılımı
+  ve "Kime ait belirsiz" olaylar. Kapsam: raunt, tüm maç ya da `until_frame` ile oynatma
+  anına kadar. Ölçümdür, puan değildir; tahmine dayananlar güveniyle gelir. Bir kapsam
+  girdileri (olaylar, hasar sinyalleri, dışlanan bölümler) değişmedikçe bellekten gelir.
+- **Raunt tablosu:** `python -m fight_analyzer.features <iş_no>` (veri klasörü
+  `FA_DATA_DIR`) önemli vuruş isabet / deneme, knockdown, takedown ve kontrol süresini
+  raunt raunt yazar.
+- **Düzeltme katmanı** (`fight_analyzer/corrections.py`, `GET/POST
+  /jobs/{id}/corrections`, `DELETE /jobs/{id}/corrections/{no}`): sil, sahibini
+  değiştir, sonuç ve hedef, eksik olay ekle, görünür hasar. Ayrı SQLite tablosunda
+  durur; önbellekteki tespit değişmez. Etkin olay listesi tek yerde kurulur ve sayımlar,
+  raunt özellikleri, AI kartları, momentum ve dışa aktarma onu kullanır. Yeniden
+  işlemeden sonra olay aynı tür ve dövüşçüyle yakın karede yeniden bulunur; bulunamayan
+  düzeltme silinmez, "karşılığı bulunamadı" olarak gösterilir. "Tarafları değiştir"
+  düzeltmeleri kişiyle birlikte taşır.
+- **"Kime ait belirsiz" olaylar** hiçbir dövüşçünün sayımına (yan panel, MP4/CSV,
+  raunt özellikleri) ve momentuma girmez; ayrı sayılır. Sahibi düzeltilince sayılır.
+
 ## AI hakemlik (Aşama 9)
 
 `backend/fight_analyzer/judging/`, `GET /jobs/{id}/scorecards`, sonuç ekranında
@@ -1133,7 +1165,16 @@ başlat" düğmesi eklendi (önceden yalnızca API'de vardı); hareket analizi s
 önizleme alanı "Video analiz kopyasına dönüştürülüyor" yerine çalışan aşamayı
 yazıyor; CUDA uyarısı Türkçe.
 
-## Veri sözleşmeleri (şema v1.10.0)
+## Veri sözleşmeleri (şema v1.14.0)
+
+1.14.0 (v2 Bölüm 3c): `CorrectionRequest`, `EventCorrection`, `EventRef`,
+`CorrectionKind`, `CorrectionState`, `CorrectionList`; `FightEvent` + `deleted`,
+`user_added`, `corrections`, `detected` (`DetectedValues`); `DamageSignal` +
+`user_added`, `corrections`; `EventTimeline.corrections_key`;
+`ScoringSummary.corrections_key`, `.corrections`; `RoundFeatures` ve parçaları,
+`FeatureReport`; `AnalysisExport.corrections`, `.features`. 1.11.0–1.13.0 (v2 Bölüm
+3a, 3b: vuruş sonucu, hasar sinyalleri, grappling durumları, gizli rakip çıkarımı):
+NOTES.md. Yeni alanların hepsi varsayılanlı: eski analizler açılır.
 
 1.10.0 (v2 Bölüm 2c): `TrackingSummary` + `version`, `appearance`
 (`AppearanceSummary`), `extra_cuts`; `FighterTimeline` + `quality`
@@ -1182,6 +1223,8 @@ Kaynak: `backend/fight_analyzer/contracts/`. JSON Schema
 | `MatchSetup` → `RoundMark`, `MatchEnding`, `PointDeduction`; `Scorecards` → `RoundAssessment`, `FighterRoundEvidence`, `KeyMoment`, `JudgeScorecard`, `JudgeRoundScore`, `RoundSummary`, `MatchVerdict` | maç bilgileri (kullanıcı girdisi) ve AI hakem kartları: raund kanıtı, üç hakem, raund özetleri, karar/bitiş, güven, uyarılar (`ai_estimate: true`) |
 | `SegmentExclusions`, `AutoExclusionEdits` → `ExcludedSegment`, `AutoExclusion` | dışlanan bölümler (başlangıç/bitiş karesi, neden, kaynak elle/otomatik, güven, sinyaller); kullanıcınınkiler `Job.exclusions`, otomatikler `Job.auto_exclusions` (geri alınanlar dahil), uygulanan liste `ScoringSummary.exclusions` ve `MomentumTimeline.exclusions` |
 | `ExportRequest` → `ExportOptions`, `ExportSummary`, `ExportFile`, `SourceKeys`, `AnalysisExport` | videoya işlenecek göstergeler (iskelet, efektler, momentum, sayaçlar, mesafe, diğer kişiler); dışa aktarma işinin çıktısı (kare sayısı, ses, dosyalar, kaynak önbellek anahtarları); dışa aktarılan JSON |
+| `CorrectionRequest`, `EventCorrection`, `CorrectionList` | kullanıcının olay düzeltmeleri (tür, tespit edilen olaya referans, yeni değerler) ve şu an hangi olaya uygulandıkları |
+| `FeatureReport` → `RoundFeatures`, `FighterFeatures` | raunt özellikleri: kapsam (raunt / tüm maç / oynatma anına kadar), dövüşçü başına vuruş, hasar, grappling, baskınlık, son çare kriterleri, görünürlük, veri kalitesi; faz dağılımı, belirsiz olaylar |
 | `HealthResponse` | veritabanı, işçi, işlem birimi, FFmpeg, poz modeli, iş sayıları |
 
 - Üst düzey belgelerin hepsinde `schema_version` bulunur. Kural: yeni opsiyonel

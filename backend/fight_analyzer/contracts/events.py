@@ -22,6 +22,10 @@ Since schema 1.13.0 a `hidden_grappling` event marks a stretch in which one
 fighter was not measured and the two were estimated to be tied up
 ("gizli rakip çıkarımı"): an inference, not a measurement. It is listed, but
 never counted, credited as control or given momentum points.
+
+Since schema 1.14.0 the served events carry the user's corrections (contracts/
+corrections.py): a deleted event stays listed with `deleted`, an added one has
+`user_added`, and `detected` keeps what a correction replaced.
 """
 
 from __future__ import annotations
@@ -127,6 +131,17 @@ class ImagePoint(Contract):
     y: float
 
 
+class DetectedValues(Contract):
+    """What the detector said before a user correction replaced it (schema 1.14.0 on)."""
+
+    actor: FighterId | None = None
+    target: FighterId | None = None
+    outcome: StrikeOutcome | None = None
+    target_zone: TargetZone | None = None
+    attribution_confidence: float | None = Field(default=None, ge=0, le=1)
+    attribution_uncertain: bool = False
+
+
 class FightEvent(Contract):
     event_id: str = Field(min_length=1)
     type: EventType
@@ -166,9 +181,19 @@ class FightEvent(Contract):
             "How sure the identity of the fighter(s) is over the event's frames (the actor; both for an event "
             "without one). None: analysed before identities carried it."))
     attribution_uncertain: bool = Field(
-        default=False, description="Below the attribution threshold: 'Kime ait belirsiz'. Not part of the momentum.")
+        default=False, description=(
+            "Below the attribution threshold: 'Kime ait belirsiz'. Counted for nobody (not in the fighters' counts, "
+            "the round features or the momentum) until the user sets the owner."))
     data_origin: DataOrigin
     note: str | None = None
+    # User corrections (schema 1.14.0 on; fight_analyzer/corrections.py). The detection itself is never changed:
+    # these describe the effective event served after the corrections were applied.
+    deleted: bool = Field(
+        default=False, description="Removed by the user as not an event ('Silindi'): listed, counted nowhere.")
+    user_added: bool = Field(default=False, description="Added by the user (the detector missed it): not a detection.")
+    corrections: list[str] = Field(default_factory=list, description="Ids of the user corrections applied to it.")
+    detected: DetectedValues | None = Field(
+        default=None, description="The detector's values that a correction replaced (owner, outcome, target zone).")
 
     @model_validator(mode="after")
     def _ordered(self) -> FightEvent:
@@ -216,6 +241,9 @@ class DamageSignal(Contract):
     measures: dict[str, float] = Field(default_factory=dict)
     data_origin: DataOrigin
     note: str | None = None
+    user_added: bool = Field(
+        default=False, description="Set by the user (visible injury, or the knockdown of an added knockdown event).")
+    corrections: list[str] = Field(default_factory=list, description="Ids of the user corrections behind it.")
 
 
 class EventTimeline(VersionedContract):
@@ -223,5 +251,10 @@ class EventTimeline(VersionedContract):
     data_origin: DataOrigin
     video: VideoInfo
     fighters: list[Fighter] = Field(max_length=2)
-    events: list[FightEvent] = Field(default_factory=list)
+    events: list[FightEvent] = Field(
+        default_factory=list, description=(
+            "The events with the user's corrections applied (schema 1.14.0 on): deleted ones are listed with "
+            "`deleted`, added ones with `user_added`."))
     damage: list[DamageSignal] = Field(default_factory=list, description="Damage signals (schema 1.11.0 on).")
+    corrections_key: str = Field(
+        default="", description="Digest of the corrections applied ('' when there are none).")

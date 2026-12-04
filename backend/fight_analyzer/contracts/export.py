@@ -22,7 +22,10 @@ from . import (
     ScorebugRegion,
     ErrorResponse,
     AnalysisExport,
+    CorrectionList,
+    CorrectionRequest,
     EventTimeline,
+    FeatureReport,
     ExportRequest,
     MatchSetup,
     Scorecards,
@@ -50,7 +53,8 @@ TOP_LEVEL_MODELS = (HealthResponse, Job, JobList, PoseSequence, PoseChunk, PoseP
                     SelectionCandidates, FighterSelection, FighterNames, TrackingTimeline,
                     MotionTimeline, MomentumTimeline, ExportRequest, AnalysisExport,
                     SegmentExclusions, MatchSetup, Scorecards, BoutConfig, RoundEdits, ScorebugRegion,
-                    BroadcastTimeline, AutoExclusionEdits, TrackQualityReport)
+                    BroadcastTimeline, AutoExclusionEdits, TrackQualityReport, CorrectionRequest,
+                    CorrectionList, FeatureReport)
 
 SCHEMA_PATH = (
     Path(__file__).resolve().parents[3]

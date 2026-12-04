@@ -10,13 +10,15 @@ const L = SCOPE_LABELS;
  * playhead, one round, or the whole bout. One control for both panels, so the
  * two sides are always compared over the same time.
  */
-export function ScopeBar({ scope, onScope, rounds, frame, range }: {
+export function ScopeBar({ scope, onScope, rounds, frame, range, unattributed = 0 }: {
   scope: Scope;
   onScope: (scope: Scope) => void;
   rounds: readonly RoundSpan[];
   frame: number;
   /** The range in effect as text (e.g. "00:10 – 05:10"); null when the scope has no frames. */
   range: string | null;
+  /** Events of uncertain attribution in the range: counted for neither panel. */
+  unattributed?: number;
 }) {
   const hasRounds = rounds.length > 0;
   const options = [
@@ -47,6 +49,12 @@ export function ScopeBar({ scope, onScope, rounds, frame, range }: {
       )}
       {range && <span className="scopebar__range num">{range}</span>}
       {!hasRounds && <span className="scopebar__hint">{L.noRounds}</span>}
+      {unattributed > 0 && (
+        <span className="scopebar__unattributed" role="note">
+          {L.unattributed(unattributed)}
+          <HelpTip label={UI_LABELS.help(L.unattributed(unattributed))} align="end">{L.unattributedHelp}</HelpTip>
+        </span>
+      )}
     </div>
   );
 }

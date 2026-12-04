@@ -5,12 +5,16 @@ while the result screen stays usable. When it is requested, the cache keys and
 summaries the browser is showing are copied into the export's parameters; the
 export then reads exactly those cache entries, through the same functions the
 API serves the browser with, so the MP4/CSV numbers are the browser's numbers.
+The user's corrections of the events are copied too and applied the same way
+(features.prepare): counters, effects, the JSON events and the scorecards use the
+corrected events; the JSON also lists the corrections and the round features.
 """
 
 from __future__ import annotations
 
 import json
 import time
+from collections.abc import Sequence
 from pathlib import Path
 
 from pydantic import Field
@@ -23,6 +27,7 @@ from fight_analyzer.contracts import (
     ExportFile,
     ExportFileKind,
     ExportOptions,
+    EventCorrection,
     ExportSummary,
     Fighter,
     FighterSelection,
@@ -32,6 +37,7 @@ from fight_analyzer.contracts import (
     ScoringSummary,
     SourceKeys,
 )
+from fight_analyzer import features as features_mod
 from fight_analyzer import judging
 from fight_analyzer import rounds as rounds_mod
 from fight_analyzer.contracts import MatchSetup
@@ -41,7 +47,6 @@ from fight_analyzer.export.style import STYLE_PATH, load_style
 from fight_analyzer.jobs.store import CORNER_COLORS, DEFAULT_NAMES
 from fight_analyzer.jobs.worker import JobContext, JobFailed
 from fight_analyzer.media.analysis_video import video_path
-from fight_analyzer.motion import damage as damage_mod
 from fight_analyzer.motion import exclusions as excl
 from fight_analyzer.motion import store as motion_store
 from fight_analyzer.pose.cache import CacheCorrupt, load_arrays, read_manifest
@@ -69,15 +74,17 @@ class ExportSnapshot(Contract):
     events: EventsSummary
     scoring: ScoringSummary
     names: dict[str, str] = Field(description="Display names: red, blue.")
+    corrections: list[EventCorrection] = Field(default_factory=list, description="The user's corrections of the events.")
 
 
-def snapshot_params(job: Job, options: ExportOptions) -> dict:
+def snapshot_params(job: Job, options: ExportOptions, corrections: Sequence[EventCorrection] = ()) -> dict:
     """Parameters of a new export job for a finished analysis."""
     o = job.outputs
     names = {"red": job.fighters[0].display_name, "blue": job.fighters[1].display_name} if job.fighters \
         else dict(DEFAULT_NAMES)
     snap = ExportSnapshot(source_job_id=job.job_id, analysis_video=o.analysis_video, pose_key=o.pose.cache_key,
-                          tracking_key=o.tracking.cache_key, events=o.events, scoring=o.scoring, names=names)
+                          tracking_key=o.tracking.cache_key, events=o.events, scoring=o.scoring, names=names,
+                          corrections=list(corrections))
     return {"source_job_id": job.job_id, "options": options.model_dump(mode="json"), "names": names,
             "selection": job.selection.model_dump(mode="json") if job.selection else None,
             "source": job.source.model_dump(mode="json") if job.source else None,
@@ -129,12 +136,14 @@ def run_export(ctx: JobContext) -> None:
     motion = motion_store.motion_timeline(job_id, data, ctx.settings.motion)
     momentum = motion_store.momentum_timeline(job_id, snap.scoring.parameters, mom, ctx.settings.motion.sample_hz,
                                               snap.scoring.exclusions)
-    events = data.events
-    # the same damage signals as the result screen: output drops for the rounds the judges use
+    # the same corrected events and damage signals as the result screen: output drops for the rounds the judges use
     match = MatchSetup.model_validate(params.get("match") or {})
-    damage = damage_mod.with_output_drop(events, data.damage, data.signals, ctx.settings.motion.sample_hz,
-                                         [(r.number, r.start_frame, r.end_frame) for r in match.rounds],
-                                         momentum.exclusions, vid.fps, ctx.settings.features)
+    windows = [(r.number, r.start_frame, r.end_frame) for r in match.rounds]
+    inp = features_mod.prepare(data, snap.corrections, fps=vid.fps, frame_count=vid.frame_count,
+                               segments=momentum.exclusions, windows=windows,
+                               sample_hz=ctx.settings.motion.sample_hz, f=ctx.settings.features,
+                               events_key=snap.events.cache_key)
+    events, damage = inp.events, inp.damage
     frame_count = min(vid.frame_count, poses.frame_count)
     metrics = frames.compute(frame_count, vid.fps, events, motion, momentum)
     excluded_ids = excl.excluded_event_ids(events, momentum.exclusions)
@@ -162,10 +171,11 @@ def run_export(ctx: JobContext) -> None:
                 "overlay_style": json.loads(STYLE_PATH.read_text(encoding="utf-8")),
                 "export_options": options.model_dump(mode="json"),
             },
-            events=events, damage=damage, momentum_parameters=snap.scoring.parameters,
+            events=inp.listed, damage=damage, momentum_parameters=snap.scoring.parameters,
             momentum_contributions=mom.contributions,
             counts=snap.events.fighters, exclusions=momentum.exclusions,
-            excluded_event_ids=sorted(excluded_ids), csv_columns=files.CSV_COLUMNS)
+            excluded_event_ids=sorted(excluded_ids), csv_columns=files.CSV_COLUMNS, corrections=inp.states,
+            features=features_mod.report(job_id, inp, windows, ctx.settings.features, ctx.settings.motion))
         fighters = bundle.fighters
         inputs = judging.AnalysisInputs(
             events=events, runs=data.runs, signals=data.signals, sample_hz=ctx.settings.motion.sample_hz,

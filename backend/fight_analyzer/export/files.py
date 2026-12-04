@@ -53,6 +53,8 @@ _SIDE_COLUMNS: dict[str, str] = {
 for _side, _label in (("red", "Kırmızı"), ("blue", "Mavi")):
     for _name, _meaning in _SIDE_COLUMNS.items():
         CSV_COLUMNS[f"{_side}_{_name}"] = f"{_label} köşe: {_meaning}"
+CSV_COLUMNS["unattributed_events"] = ("Bu kareye kadar kime ait olduğu belirsiz olaylar (hiçbir köşenin sayımına "
+                                      "girmez)")
 CSV_COLUMNS["events"] = "Tepe anı bu karede olan olaylar: tür:köşe:olay_kimliği (; ile ayrılmış)"
 
 
@@ -75,7 +77,7 @@ def _flag(v) -> str:
 def write_csv(path: Path, metrics: FrameMetrics, motion: MotionTimeline, events: Sequence[FightEvent],
               ident_state: np.ndarray | None) -> None:
     at_frame: dict[int, list[str]] = defaultdict(list)
-    for e in events:
+    for e in events:  # the counted ones (deleted events are not passed in)
         side = "red" if e.actor == FighterId.fighter_a else "blue" if e.actor == FighterId.fighter_b else "-"
         at_frame[event_frame(e)].append(f"{e.type.value}:{side}:{e.event_id}")
     signals = {("red" if f.fighter_id == FighterId.fighter_a else "blue"): f for f in motion.fighters}
@@ -104,6 +106,7 @@ def write_csv(path: Path, metrics: FrameMetrics, motion: MotionTimeline, events:
                         _num(sig.hand_speed[j], 3) if sample else "", _num(sig.foot_speed[j], 3) if sample else "",
                         _num(sig.approach_speed[j], 3) if sample else "",
                         (sig.movement[j] or "") if sample else "", (sig.posture[j] or "") if sample else ""]
+            row.append(int(metrics.unattributed[k]))
             row.append(";".join(at_frame.get(frame, [])))
             out.writerow(row)
 

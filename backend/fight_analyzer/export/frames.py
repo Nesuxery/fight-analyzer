@@ -12,6 +12,10 @@ an event counts from its peak frame (start frame when it has no peak) on.
 Excluded parts (motion/exclusions.py, taken from the momentum timeline so they
 are the ones the ledger used) are not fight time: their events are not counted,
 their samples are not measurements and the momentum decays on fight time.
+
+Events of uncertain attribution ("Kime ait belirsiz") are counted for nobody: they
+have a count of their own (`unattributed`, v2 Bölüm 3c). Events the user deleted
+are counted nowhere and get no effect.
 """
 
 from __future__ import annotations
@@ -25,7 +29,6 @@ import numpy as np
 
 from fight_analyzer.contracts import (
     EventType,
-    EvidenceSignal,
     ExcludedSegment,
     FightEvent,
     FighterId,
@@ -145,14 +148,29 @@ STAT_COLUMNS = ("strike_attempts", "kick_attempts", "possible_contacts", "knockd
                 "activity", "pressure", "advance", "retreat", "control_s", "measured_s")
 
 
+def counted(e: FightEvent) -> bool:
+    """Counted for its fighter (isCounted of measured.ts): not deleted by the user and not of uncertain
+    attribution ("Kime ait belirsiz", which includes the events seen only by inferring the opponent)."""
+    return not e.deleted and not e.attribution_uncertain
+
+
+def unattributed_counts(frames: np.ndarray, events: Sequence[FightEvent],
+                        segments: Sequence[ExcludedSegment] = ()) -> np.ndarray:
+    """Events of uncertain attribution up to each frame (unattributedUpTo of measured.ts)."""
+    at = np.sort(np.array([event_frame(e) for e in events
+                           if e.actor is not None and e.attribution_uncertain and not e.deleted
+                           and e.type != EventType.hidden_grappling
+                           and not excl.frame_excluded(event_frame(e), segments)], dtype=np.int64))
+    return np.searchsorted(at, frames, side="right").astype(np.int64)
+
+
 def side_stats(side: str, frames: np.ndarray, t_ms: np.ndarray, events: Sequence[FightEvent],
                sums: MotionSums, segments: Sequence[ExcludedSegment] = (),
                iv: excl.Intervals = ()) -> dict[str, np.ndarray]:
     """measuredStats/measuredSeconds of measured.ts for every frame; NaN = not enough data ("—")."""
     fighter = FIGHTER[side]
-    # events seen only by inferring the opponent's identity are listed, not counted (as in measured.ts)
     mine = [e for e in events if e.actor == fighter and not excl.frame_excluded(event_frame(e), segments)
-            and not (e.attribution_uncertain and EvidenceSignal.identity_inferred in e.evidence)]
+            and counted(e)]
 
     def count(pred) -> np.ndarray:
         at = np.sort(np.array([event_frame(e) for e in mine if pred(e)], dtype=np.int64))
@@ -174,7 +192,7 @@ def side_stats(side: str, frames: np.ndarray, t_ms: np.ndarray, events: Sequence
         advance = np.where(enough(move_n), np.where(moving > 0, js_round((adv / moving) * 100), 0), np.nan)
         retreat = np.where(enough(move_n), np.where(moving > 0, js_round((ret / moving) * 100), 0), np.nan)
     control = np.zeros(frames.size)
-    for e in mine:  # list order, as the browser sums them
+    for e in mine:  # list order, as the browser sums them (a control stretch of uncertain attribution: nobody's)
         if e.type != EventType.ground_control:
             continue
         part = _outside_ms(e.start_ms, np.minimum(e.end_ms, t_ms), list(iv)) / 1000
@@ -213,6 +231,7 @@ class FrameMetrics:
     motion_sample: np.ndarray  # [F] index into the motion samples (-1 = none)
     excluded: np.ndarray  # [F] frame lies in an excluded part
     stats: dict[str, dict[str, np.ndarray]]  # side -> STAT_COLUMNS
+    unattributed: np.ndarray  # [F] events of uncertain attribution up to the frame (counted for nobody)
 
 
 def compute(frame_count: int, fps: float, events: Sequence[FightEvent], motion: MotionTimeline,
@@ -233,7 +252,8 @@ def compute(frame_count: int, fps: float, events: Sequence[FightEvent], motion: 
         excluded[x.start_frame:x.end_frame + 1] = True
     return FrameMetrics(frames=frames, t_ms=t_ms, m=m, red_share=share, red_shown=js_round(share).astype(np.int64),
                         insufficient=insufficient, motion_sample=motion_sample, excluded=excluded,
-                        stats={side: side_stats(side, frames, t_ms, events, sums, segments, iv) for side in SIDES})
+                        stats={side: side_stats(side, frames, t_ms, events, sums, segments, iv) for side in SIDES},
+                        unattributed=unattributed_counts(frames, events, segments))
 
 
 # ---- effects -----------------------------------------------------------------
@@ -272,10 +292,10 @@ def effects_at(events: Sequence[FightEvent], t_s: float, style: OverlayStyle,
                excluded_ids: frozenset[str] | set[str] = frozenset()) -> Effects:
     """Effects visible at video time t_s (effectsAt of effects.ts). Durations are video
     time, so pausing freezes an effect and seeking back shows it again. Events in
-    excluded parts get no effect."""
+    excluded parts and events the user deleted get no effect."""
     flashes, rings, warnings = [], [], []
     for e in events:
-        if e.event_id in excluded_ids:
+        if e.event_id in excluded_ids or e.deleted:
             continue
         age = t_s - event_peak_s(e)
         if e.type in STRIKES:

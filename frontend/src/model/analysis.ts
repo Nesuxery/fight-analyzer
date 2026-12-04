@@ -76,6 +76,19 @@ export interface TimelineEvent {
   hidden?: boolean;
   /** Takedowns (schema 1.12.0 on): the opponent got up or came out on top at once. */
   brief?: boolean | null;
+  /** User corrections (schema 1.14.0 on): deleted ("Silindi": listed, counted nowhere), added by the user,
+   * or changed (owner, outcome, target zone) with what was detected. */
+  deleted?: boolean;
+  userAdded?: boolean;
+  detected?: DetectedView | null;
+}
+
+/** What the detector said before the user corrected an event. */
+export interface DetectedView {
+  side: Side | null;
+  unattributed: boolean;
+  outcome: StrikeOutcome | null;
+  zone: TargetZone | null;
 }
 
 /** A damage signal in the event list (an estimate; v2 Bölüm 3a). */
@@ -96,6 +109,9 @@ export interface DamageView {
   uncertain: boolean;
   excluded: boolean;
   note: string | null;
+  /** Set by the user (visible injury, the knockdown of an added knockdown); its correction ids. */
+  userAdded: boolean;
+  corrections: string[];
 }
 
 /** Ids of people visible in a frame (tracker ids in real data). */

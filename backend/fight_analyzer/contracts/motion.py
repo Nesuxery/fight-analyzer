@@ -241,7 +241,8 @@ class FighterEventCounts(Contract):
 
 
 class PhaseTimes(Contract):
-    """Seconds of the video in each grappling state (whole video, before exclusions)."""
+    """Seconds in each grappling state: of the whole video before exclusions (EventsSummary), or of
+    the fight time of a stretch (RoundFeatures)."""
 
     distance_s: float = Field(ge=0)
     clinch_s: float = Field(ge=0)
@@ -274,5 +275,8 @@ class ScoringSummary(Contract):
         default_factory=list, description="Excluded parts applied: the user's and the automatic ones in effect, merged.")
     unattributed_events: int = Field(
         default=0, ge=0, description="Events left out because it is uncertain whose they are ('Kime ait belirsiz').")
+    corrections_key: str = Field(
+        default="", description="Digest of the user corrections applied to the events ('' when there are none).")
+    corrections: int = Field(default=0, ge=0, description="Number of user corrections applied.")
     contributions: int = Field(ge=0)
     final_red_share: float = Field(ge=0, le=100)

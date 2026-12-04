@@ -288,9 +288,13 @@ def motion_timeline(job_id: str, data: EventsData, s: MotionSettings) -> MotionT
 # ---- momentum ----------------------------------------------------------------
 
 def momentum_key(events: str, s: MomentumSettings, segments: list[ExcludedSegment] = (),
-                 fps: float = 30.0) -> tuple[str, dict]:
+                 fps: float = 30.0, corrections: str = "") -> tuple[str, dict]:
+    """`corrections`: digest of the user's corrections applied to the events (fight_analyzer/
+    corrections.py); left out of the inputs when there are none, so earlier entries keep their key."""
     inputs = {"kind": "momentum", "version": MOMENTUM_VERSION, "events_key": events, "settings": asdict(s),
               "exclusions": [[x.start_frame, x.end_frame] for x in segments], "fps": fps}
+    if corrections:
+        inputs["corrections"] = corrections
     return cache_key(inputs), inputs
 
 

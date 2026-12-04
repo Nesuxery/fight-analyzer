@@ -15,7 +15,9 @@ from typing import Any
 from pydantic import Field
 
 from .common import JOB_ID_PATTERN, Contract, DataOrigin, VersionedContract
+from .corrections import CorrectionState
 from .events import DamageSignal, FightEvent
+from .features import FeatureReport
 from .fighters import Fighter
 from .judging import Scorecards
 from .motion import ExcludedSegment, FighterEventCounts, MomentumContribution, MomentumParameters
@@ -91,3 +93,7 @@ class AnalysisExport(VersionedContract):
     excluded_event_ids: list[str] = Field(default_factory=list, description="Listed but not counted or scored.")
     csv_columns: dict[str, str] = Field(description="Meaning of each column of the CSV file.")
     scorecards: Scorecards | None = Field(default=None, description="AI round scoring (estimate, not official).")
+    corrections: list[CorrectionState] = Field(
+        default_factory=list, description="The user's corrections applied to `events` (schema 1.14.0 on).")
+    features: FeatureReport | None = Field(
+        default=None, description="Round features of the whole bout and every round (schema 1.14.0 on).")

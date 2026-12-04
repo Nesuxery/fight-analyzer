@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, urls } from "../../api/client";
 import { navigate } from "../../app/router";
 import type {
+  CorrectionList,
   EventTimeline,
   Scorecards,
   Job,
@@ -12,6 +13,7 @@ import type {
 } from "../../contracts/generated";
 import { usePoseFrames } from "../../hooks/usePoseFrames";
 import {
+  CORRECTION_LABELS,
   EVENT_TAG_LABELS,
   EXCLUSION_LABELS,
   OUTDATED_LABELS,
@@ -40,7 +42,9 @@ import {
   toDamageViews,
   toTimelineEvents,
   totals,
+  unattributedUpTo,
 } from "../../model/measured";
+import { unmatchedCorrections } from "../../model/corrections";
 import { qualityIn, qualityIndex } from "../../model/quality";
 import { scopeRange, validScope } from "../../model/scope";
 import type { Scope } from "../../model/scope";
@@ -51,9 +55,13 @@ import { frameAt } from "../../player/geometry";
 import { OverlayCanvas } from "../../player/OverlayCanvas";
 import { bodyCenter } from "../../player/overlay";
 import type { OverlayFlash, OverlayPerson, OverlayRing, OverlayScene } from "../../player/overlay";
+import { CorrectionDialog } from "./CorrectionDialog";
+import type { CorrectionTarget } from "./CorrectionDialog";
 import { EventList } from "./EventList";
+import type { EventEditing } from "./EventList";
 import { ExclusionEditor } from "./ExclusionEditor";
 import { ExportPanel } from "./ExportPanel";
+import { FeaturesPanel } from "./FeaturesPanel";
 import { JudgingPanel } from "./JudgingPanel";
 import { FighterHeader } from "./FighterHeader";
 import { MomentumPanel } from "./MomentumPanel";
@@ -78,7 +86,7 @@ function isTyping(target: EventTarget | null): boolean {
     target.isContentEditable || target.getAttribute("role") === "slider";
 }
 
-type Tab = "events" | "tracking" | "judging" | "export";
+type Tab = "events" | "stats" | "tracking" | "judging" | "export";
 
 /** Fullscreen on the stage (video + overlay together), not on the bare <video>. */
 function toggleFullscreen(el: HTMLElement | null) {
@@ -125,6 +133,11 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
   }), [job.fighters]);
   const eventsKey = job.outputs.events?.cache_key;
   const scoringKey = job.outputs.scoring?.cache_key;
+  // the user's corrections of the events: the served events, counts and momentum follow them
+  const correctionsKey = job.outputs.scoring?.corrections_key ?? "";
+  const [corrections, setCorrections] = useState<CorrectionList | null>(null);
+  const [correcting, setCorrecting] = useState<CorrectionTarget | null>(null);
+  const [fixProblem, setFixProblem] = useState<string | null>(null);
 
   const { ensure } = poses;
   useEffect(() => ensure(frame), [ensure, frame]);
@@ -137,10 +150,17 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
     if (!eventsKey) return;
     const c = new AbortController();
     const fail = (e: unknown) => { if (!c.signal.aborted) setProblem(e instanceof Error ? e.message : String(e)); };
-    api.events(job.job_id, c.signal).then(setEvents, fail);
     api.motion(job.job_id, c.signal).then(setMotion, fail);
     return () => c.abort();
   }, [job.job_id, eventsKey]);
+  useEffect(() => {
+    if (!eventsKey) return;
+    const c = new AbortController();
+    const fail = (e: unknown) => { if (!c.signal.aborted) setProblem(e instanceof Error ? e.message : String(e)); };
+    api.events(job.job_id, c.signal).then(setEvents, fail);
+    api.corrections(job.job_id, c.signal).then(setCorrections, fail);
+    return () => c.abort();
+  }, [job.job_id, eventsKey, correctionsKey]);
   useEffect(() => {
     if (!scoringKey) return;
     const c = new AbortController();
@@ -227,6 +247,28 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
                       range.start, frameMs(range.start, video.fps))
       : EMPTY_STATS);
   const excludedNow = isFrameExcluded(frame, segments);
+  // "Kime ait belirsiz" events of the scope: counted for nobody, one line under the panels
+  const unattributed = events && range ? unattributedUpTo(events.events, range.end, segments, range.start) : 0;
+  const shownEvents = useMemo(() => tEvents.filter((e) => !e.deleted), [tEvents]);
+  const savedCorrection = (updated: Job) => {
+    setFresh(updated);
+    setScVersion((n) => n + 1);
+  };
+  const editing: EventEditing = {
+    onEdit: (id) => {
+      const e = events?.events.find((x) => x.event_id === id);
+      if (e) setCorrecting({ mode: "edit", event: e });
+    },
+    onAdd: () => setCorrecting({ mode: "add", frame,
+                                 phase: motion?.phase[sampleAt(motion.sample_ms, frameMs(frame, video.fps))] ?? null }),
+    onInjury: () => setCorrecting({ mode: "injury", frame }),
+    onUndo: (id) => {
+      setFixProblem(null);
+      api.removeCorrection(job.job_id, id).then(savedCorrection,
+                                                (e: unknown) => setFixProblem(e instanceof Error ? e.message : String(e)));
+    },
+  };
+  const unmatched = unmatchedCorrections(corrections);
   const selected = events?.events.find((e) => e.event_id === selectedId) ?? null;
   const warnings = events && layers.strikes ? effectsAt(events.events, snap.time, excludedIds).warnings : [];
 
@@ -380,7 +422,8 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
             })}
           </div>
         </div>
-        <ScopeBar scope={scope} onScope={setScope} rounds={job.rounds} frame={frame} range={rangeText} />
+        <ScopeBar scope={scope} onScope={setScope} rounds={job.rounds} frame={frame} range={rangeText}
+                  unattributed={unattributed} />
         {!eventsKey && (
           <div className="inline-note">
             {R.noMotionNote}{" "}
@@ -406,7 +449,7 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
                                  onClick={() => toggleFullscreen(stageRef.current)}>{R.fullscreen}</button>
                        </>
                      } />
-        <Timeline clock={clock} time={snap.time} events={tEvents} momentum={series} names={names} disabled={false}
+        <Timeline clock={clock} time={snap.time} events={shownEvents} momentum={series} names={names} disabled={false}
                   excluded={segments.map((x) => [x.start_frame / video.fps, (x.end_frame + 1) / video.fps,
                                                  EXCLUSION_LABELS.reasons[x.reason]])}
                   rounds={job.rounds.map((r) => ({ index: r.index, startS: r.video_start_s, endS: r.video_end_s,
@@ -429,6 +472,8 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
         <div className="rtabs" role="tablist" aria-label={R.tabsLabel}>
           <button type="button" role="tab" aria-selected={tab === "events"} className="rtabs__tab"
                   onClick={() => setTab("events")}>{R.tabs.events}</button>
+          <button type="button" role="tab" aria-selected={tab === "stats"} className="rtabs__tab"
+                  onClick={() => setTab("stats")}>{R.tabs.stats}</button>
           <button type="button" role="tab" aria-selected={tab === "tracking"} className="rtabs__tab"
                   onClick={() => setTab("tracking")}>{R.tabs.tracking}</button>
           <button type="button" role="tab" aria-selected={tab === "judging"} className="rtabs__tab"
@@ -440,13 +485,36 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
           <div className="evmom">
             <EventList events={tEvents} damage={damage} clock={clock} time={snap.time} names={names} demo={false}
                        selectedId={selectedId} onSelect={setSelectedId}
-                       emptyText={eventsKey ? R.noEvents : R.noMotion} />
+                       emptyText={eventsKey ? R.noEvents : R.noMotion}
+                       editing={events ? editing : undefined}
+                       foot={(unmatched.length > 0 || fixProblem) && (
+                         <div className="events__foot">
+                           {fixProblem && <p className="inline-warn" role="alert">{fixProblem}</p>}
+                           {unmatched.length > 0 && (
+                             <p className="cfix__unmatched" title={CORRECTION_LABELS.unmatchedHelp}>
+                               {CORRECTION_LABELS.unmatched(unmatched.length)}
+                               {unmatched.map((c) => (
+                                 <button key={c.correction.correction_id} type="button" className="btn btn--sm btn--ghost"
+                                         aria-label={CORRECTION_LABELS.undoAria(CORRECTION_LABELS.kinds[c.correction.kind])}
+                                         onClick={() => editing.onUndo(c.correction.correction_id)}>
+                                   {CORRECTION_LABELS.kinds[c.correction.kind]} · {CORRECTION_LABELS.undo}
+                                 </button>
+                               ))}
+                             </p>
+                           )}
+                         </div>
+                       )} />
             {momentum && (
               <MomentumPanel contribs={momentum.contributions} params={momentum.parameters} tMs={tMs} iv={iv}
                              names={names} selected={selected}
                              unattributed={momentum.unattributed_event_ids.length} />
             )}
           </div>
+        ) : tab === "stats" ? (
+          eventsKey ? (
+            <FeaturesPanel jobId={job.job_id} fps={video.fps} frame={frame} playing={snap.playing} rounds={job.rounds}
+                           dataKey={`${eventsKey}|${scoringKey ?? ""}|${matchKey}`} />
+          ) : <p className="inline-note">{R.noMotion}</p>
         ) : tab === "tracking" ? (
           <div className="tracktab">
             <TrackingLanes clock={clock} time={snap.time} timeline={timeline} names={names}
@@ -462,6 +530,10 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
           <ExportPanel job={job} />
         )}
       </div>
+      {correcting && (
+        <CorrectionDialog target={correcting} jobId={job.job_id} fps={video.fps} names={names} corrections={corrections}
+                          onClose={() => setCorrecting(null)} onJob={savedCorrection} />
+      )}
     </div>
   );
 }

@@ -762,8 +762,9 @@ formülü aynı.
     `PhaseTimes.hidden_s`. Güven ≤ 0,35 × görünen dövüşçünün kimlik güveni. Sayımlara, kontrol
     süresine, momentuma, hakem kanıtına, 3.4 ölçümlerine girmez (tüketiciler olay türünü açık
     listelerle süzüyor; testler bunu sabitliyor). Ölçülen durum dizisi hiç değişmez. **Kullanıcı
-    kararı bekliyor:** sayımlara / kontrol süresine / momentuma girsin mi (şimdilik girmiyor, 3a'daki
-    kimlik çıkarımıyla aynı).
+    kararı (4 Aralık 2026):** sayımlara, kontrol süresine ve momentuma girmez; Bölüm 4'te yalnızca
+    "grappling ölçülemedi" bayrağı ve hakem güveni için kullanılır (3a'daki kimlik çıkarımıyla aynı
+    yaklaşım).
   - *Arayüz (asgari):* olay listesinde "Görünmeyen grappling (tahmini)" ve "Gizli rakip çıkarımı"
     etiketi (açıklamalı), zaman çizelgesinde iki şeritte kesikli çerçeve ve açıklaması.
   - *Khabib–Poirier (karalama işi 931d7565, yeniden hesap):* raunt içindeki "bilinmiyor" süresinin
@@ -804,14 +805,17 @@ formülü aynı.
   sn/kare (6,6 kat). *Değerlendirme:* yalnızca bilinmeyen karelerde çalıştırmak Khabib–Poirier'de
   ≈ 15 200 kare × 1,09 sn ≈ 4,6 saat, yalnızca gizli rakip tahmini karelerinde ≈ 5 700 kare ≈ 1,7 saat
   ekler (tüm poz geçişi 1,5 saat); kazanç tahmin edilen karelerin ≈ üçte biri, kimlik katmanının o
-  kısmi iskeletleri Poirier olarak tanıyıp tanımayacağı ayrıca belirsiz. **Önerim:** şimdi entegre
-  edilmesin; GPU'lu bir makinede (x maliyeti küçük) ya da daha ucuz `yolo26l-pose` (58 MB) ile ikinci
-  bir denemede yeniden bakılsın.
+  kısmi iskeletleri Poirier olarak tanıyıp tanımayacağı ayrıca belirsiz. **Kullanıcı kararı (4 Aralık
+  2026):** büyük model şimdi entegre edilmez; `yolo26l` denemesi de yapılmayacak. GPU'lu bir makinede
+  (orada x'in ek süresi küçük) ya da ileride yeniden değerlendirilebilir; o zaman bu 50 kare ve
+  `local/bolum3b/tools/big_pose_test.py` aynı karşılaştırmayı tekrarlar (`local/` Bölüm 3 sonunda
+  silinirse ızgaralar ve model dosyası da gider; sonuçlar bu notta).
 
 ### Sonraki oturumlar için başlangıç notu (27 Kasım 2026)
 (b) onaylandı; 3b kararları uygulandı (yukarıda) ve onaylandı (27 Kasım 2026); gizli rakip tahmini
-şimdilik sayımlara, kontrol süresine ve momentuma girmiyor (kullanıcı ayrıca karar verirse
-değişir); büyük poz modeli entegre edilmedi. Bölüm 3 (a, b ve 3b kararları) main'e birleştirildi;
+sayımlara, kontrol süresine ve momentuma girmez, Bölüm 4'te yalnızca "grappling ölçülemedi"
+bayrağı ve güven için kullanılır; büyük poz modeli entegre edilmedi, GPU ile ya da ileride yeniden
+değerlendirilebilir (kullanıcı kararları, 4 Aralık 2026). Bölüm 3 (a, b ve 3b kararları) main'e birleştirildi;
 repo aynı gün kullanıcının isteğiyle public yapıldı (AGPL-3.0, README başında İngilizce tanıtım,
 Demo ekran görüntüleri `docs/images/`). (c) ayrıca başlar
 (Bölüm 3.5–3.6: `RoundFeatures`, düzeltme katmanı, `python -m fight_analyzer.features` raunt
@@ -1017,7 +1021,7 @@ Yukarıdaki iki bölümle çeliştiği yerde bunlar geçerlidir:
   iskelet); Khabib–Poirier kaydında videonun %77'si "bilinmiyor" (v2 3b). 27 Kasım 2026: gizli
   rakip çıkarımı eklendi (raunt içi bilinmeyenin %13–55'i "sarılı" tahmini; ayakta / yerde
   ayrılmıyor); büyük poz modeli denendi (ikinci dövüşçü ≈ 1/3 karede, 6,6 kat süre; entegre
-  edilmedi). Kalan: kullanıcı düzeltmesi ((c)); GPU'lu makinede ya da `yolo26l` ile yeniden deneme.
+  edilmedi). Kalan: kullanıcı düzeltmesi ((c)); büyük model GPU ile ya da ileride yeniden değerlendirilebilir.
 - [x] Raunt başı saatin ilk okumasından geriye hesaplanıyor (27 Kasım 2026; işaretli, güveni
   × 0,85; Khabib–Poirier R3 elle düzeltmeye 0,47 sn).
 - [ ] Hakem profili ağırlıkları ve 10-8 eşikleri gerçek resmi skor kartlarıyla

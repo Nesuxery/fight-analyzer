@@ -169,7 +169,11 @@ export function RoundCard({ live, problem, unavailable = null, result, reading, 
       {live?.phase === "round" && live.ongoing && live.judged && (
         <Live live={live} names={names} index={index} clock={clock} demo={demo} />
       )}
-      {stopped ? (
+      {finished && !result ? (
+        // the cards of a round that ended wait for the judging result: it alone says whether a
+        // stoppage the user entered ended the bout in this round (then it is not scored)
+        <p className="rcard__note">{L.loading}</p>
+      ) : stopped ? (
         <div className="rcard__cards">
           <p className="rcard__scores">{L.stopped(stopText(stopped))}</p>
           <p className="rcard__note">{J.stoppedHelp}</p>

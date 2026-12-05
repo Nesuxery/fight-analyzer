@@ -1,25 +1,30 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { navigate } from "../../app/router";
 import { EmptyState, TabPanel, Tabs } from "../../ui";
 import { demoEvents, demoMomentum, demoMomentumSeries, demoStats } from "../../demo/analysis";
 import { useDemo } from "../../demo/DemoContext";
 import type { DemoState } from "../../demo/DemoContext";
-import { DEMO_ROUNDS, demoJudging, demoLive } from "../../demo/judging";
+import { DEMO_ROUNDS, demoJudging, demoLive, demoMirror } from "../../demo/judging";
 import { renderDemo } from "../../demo/render";
 import { DEMO_DURATION_S, DEMO_FPS, DEMO_FRAME } from "../../demo/script";
 import { useJob } from "../../hooks/useJob";
-import { JOB_STATUS_LABELS, RESULT_LABELS } from "../../labels";
+import { useReveal } from "../../hooks/useReveal";
+import { JOB_STATUS_LABELS, RESULT_LABELS, REVEAL_LABELS } from "../../labels";
+import { endFrame, gateCells, revealSteps, roundShown } from "../../model/reveal";
 import { roundClockAt } from "../../model/roundClock";
 import { roundAt, stripCells, stripTotals } from "../../model/strip";
 import { PlaybackClock, formatClock, useClock, useDisposeClock } from "../../player/clock";
 import { DEFAULT_LAYERS } from "../../player/draw";
 import type { Layers } from "../../player/draw";
 import { VideoStage } from "../../player/VideoStage";
+import { DecisionCard } from "./DecisionCard";
 import { EventList } from "./EventList";
 import { DemoStats } from "./FeaturesPanel";
 import { JudgingPanel } from "./JudgingPanel";
+import type { RevealView } from "./JudgingPanel";
 import { DecisionLine, evidenceFromTimeline } from "./judgingParts";
+import type { Evidence } from "./judgingParts";
 import { MomentumBar } from "./MomentumBar";
 import { PlaybackBar, SKIP_S } from "./PlaybackBar";
 import { RoundCard } from "./RoundCard";
@@ -30,6 +35,22 @@ import { TrackingResult } from "./TrackingResult";
 import type { FighterActions, ResultData } from "./types";
 
 const R = RESULT_LABELS.screen;
+const DEMO_LAST = DEMO_DURATION_S * DEMO_FPS - 1;
+const THUMB_W = 320;
+
+/** A key moment of the Demo: the synthetic scene drawn small at that time (there is no video file). */
+function DemoThumb({ draw, time }: { draw: (ctx: CanvasRenderingContext2D, t: number) => void; time: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const ctx = ref.current?.getContext("2d");
+    if (!ctx) return;
+    ctx.save();
+    ctx.scale(THUMB_W / DEMO_FRAME.width, THUMB_W / DEMO_FRAME.width);
+    draw(ctx, time);
+    ctx.restore();
+  }, [draw, time]);
+  return <canvas ref={ref} width={THUMB_W} height={Math.round((THUMB_W * DEMO_FRAME.height) / DEMO_FRAME.width)} />;
+}
 
 export function ResultScreen({ demo, jobId }: { demo: boolean; jobId?: string }) {
   return demo ? <DemoResult /> : <JobResult jobId={jobId!} />;
@@ -167,9 +188,45 @@ function DemoView({ data, state, clock, actions }: {
   const reading = current ? roundClockAt(snap.time, DEMO_ROUNDS[0], DEMO_DURATION_S, []) : null;
   const red = Math.round(data.momentumAt(snap.time) * 100);
 
+  // "Sonucu gizle" and the decision card, as on a real analysis (the Demo's own preference)
+  const end = useMemo(() => endFrame(judged, DEMO_ROUNDS, DEMO_LAST, Math.round(DEMO_FPS / 2)), [judged]);
+  const steps = useMemo(() => revealSteps(DEMO_ROUNDS, end), [end]);
+  const { reveal, whole, show: showResult, hide: hideResult } = useReveal("demo", frame, steps, end);
+  const revealView: RevealView = { whole, round: (n) => roundShown(n, DEMO_ROUNDS, reveal, end), onShow: showResult };
+  const [cardOpen, setCardOpen] = useState(false);
+  const cardOpenRef = useRef(false);
+  cardOpenRef.current = cardOpen;
+  const passed = useRef({ frame, playing: snap.playing });
+  useEffect(() => {
+    const before = passed.current;
+    // a pause that comes with the end (before the last frame is presented) is still the playback
+    passed.current = { frame, playing: snap.playing || (before.playing && frame === before.frame) };
+    if (judged && (before.playing || snap.playing) && before.frame < end && frame >= end) setCardOpen(true);
+  }, [frame, snap.playing, end, judged]);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const toTab = (t: DemoTab) => {
+    setCardOpen(false);
+    setTab(t);
+    requestAnimationFrame(() => {
+      tabsRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+      document.getElementById(`demo-tabs-tab-${t}`)?.focus({ preventScroll: true });
+    });
+  };
+  useEffect(() => {
+    document.title = REVEAL_LABELS.title(data.names.red, data.names.blue);
+    return () => { document.title = REVEAL_LABELS.appTitle; };
+  }, [data.names.red, data.names.blue]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === "Escape") {
+        if (cardOpenRef.current && !e.defaultPrevented && !document.querySelector("dialog[open]")) {
+          e.preventDefault();
+          setCardOpen(false);
+        }
+        return;
+      }
       if (e.key === " " && !isTyping(e.target)) {
         e.preventDefault();
         clock.toggle();
@@ -192,6 +249,8 @@ function DemoView({ data, state, clock, actions }: {
   }, [clock]);
 
   const draw = useCallback((ctx: CanvasRenderingContext2D, t: number) => data.draw(ctx, t, layers), [data, layers]);
+  const thumb = (e: Evidence) => <DemoThumb draw={draw} time={e.time} />;
+  const mirror = () => demoMirror(data.statsAt("red", DEMO_DURATION_S), data.statsAt("blue", DEMO_DURATION_S));
   const getTime = useCallback(() => clock.time, [clock]);
   const series = useMemo(() => {
     const shares = data.momentumSeries;
@@ -201,11 +260,24 @@ function DemoView({ data, state, clock, actions }: {
 
   return (
     <div className="result">
-      <ScoreStrip names={data.names} cells={stripCells(judged, 1)} totals={stripTotals(judged)} current={current}
+      <ScoreStrip names={data.names} cells={gateCells(stripCells(judged, 1), DEMO_ROUNDS, reveal, end)}
+                  totals={stripTotals(judged)} totalsHidden={!whole} current={current}
                   demo actions={actions} onRound={() => clock.seek(0)} />
-      {judged && <DecisionLine result={judged} names={data.names} demo />}
+      {judged && <DecisionLine result={judged} names={data.names} demo
+                               reveal={{ whole, onShow: showResult, onHide: () => { setCardOpen(false); hideResult(); } }}
+                               onCard={() => setCardOpen(true)} />}
       <div className="result__stage">
-        <VideoStage frame={data.frame} getTime={getTime} draw={draw} label={R.demoStage} />
+        <VideoStage frame={data.frame} getTime={getTime} draw={draw} label={R.demoStage}>
+          {cardOpen && judged && (
+            <DecisionCard result={judged} names={data.names} demo onClose={() => setCardOpen(false)}
+                          onReview={() => toTab("judging")}
+                          onReplay={() => {
+                            setCardOpen(false);
+                            clock.seek(0);
+                            clock.play();
+                          }} />
+          )}
+        </VideoStage>
       </div>
       <RoundCard live={live} problem={null} result={judged} reading={reading} names={data.names} demo index={index}
                  clock={clock} />
@@ -216,14 +288,14 @@ function DemoView({ data, state, clock, actions }: {
                   rounds={DEMO_ROUNDS.map((r) => ({ index: r.index, startS: r.video_start_s, endS: r.video_end_s,
                                                     source: "manual" as const }))} />
       </div>
-      <div className="result__tabs">
+      <div ref={tabsRef} className="result__tabs">
         <Tabs id="demo-tabs" label={R.demoTabs} tabs={DEMO_TABS} value={tab} onChange={setTab} className="rtabs" />
         <TabPanel id="demo-tabs" tab={tab} className="result__panel">
           {tab === "summary" ? (
-            <SummaryTab result={judged} problem={null} names={data.names} index={index} clock={clock} demo />
+            <SummaryTab result={judged} problem={null} names={data.names} index={index} clock={clock} demo reveal={revealView} />
           ) : tab === "judging" ? (
             <JudgingPanel result={judged} problem={null} names={data.names} index={index} clock={clock} demo
-                          noRounds={false} />
+                          noRounds={false} mirror={mirror} thumb={thumb} reveal={revealView} />
           ) : tab === "stats" ? (
             <DemoStats red={data.statsAt("red", snap.time)} blue={data.statsAt("blue", snap.time)}
                        until={`${formatClock(0)} – ${formatClock(snap.time)}`} />

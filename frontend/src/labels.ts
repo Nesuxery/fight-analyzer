@@ -185,6 +185,11 @@ export const HISTORY_LABELS = {
   demoName: "Örnek maç",
   demoMeta: "Sentetik sahne",
   demoRunning: "Demo işleniyor",
+  /** The AI result of a completed analysis (v2 Bölüm 5.3): hidden while "Sonucu gizle" is on. */
+  resultHidden: "Sonuç gizli",
+  resultHiddenTitle: "“Sonucu gizle” açık: sonuç maçı sonuna kadar izleyince ya da “Sonucu göster” ile görünür.",
+  resultTitle: (text: string) => `AI tahmini: ${text}`,
+  demoResultTitle: (text: string) => `Demo verisi (gerçek sonuç değil): ${text}`,
 } as const;
 
 export const PROCESSING_LABELS = {
@@ -1451,6 +1456,39 @@ export const JUDGING_LABELS = {
   stoppedHelp: "Maç bu rauntta bitti: bitişin olduğu raunt puanlanmaz, toplamlar önceki rauntlardan.",
   stoppedDetails: "Maç bu rauntta bitti; raunt puanlanmadı. Aşağıdakiler bitişe kadar olanlar.",
   stoppedLine: "maç bitti · raunt puanlanmaz",
+  /** The rebuilt "Hakem kartları (AI)" tab (v2 Bölüm 5.5). */
+  tab: {
+    rounds: "Raunt raunt",
+    phases: "Faz dağılımı",
+    phase: { distance: "Mesafe", clinch: "Klinç", ground: "Yer", scramble: "Geçiş", unknown: "Bilinmiyor" },
+    phaseValue: (label: string, time: string, pct: number) => `${label} ${time} (%${pct})`,
+    phasesHelp: "Dövüş süresinin mesafe, klinç ve yer durumlarına dağılımı (dışlanan bölümler yok). “Bilinmiyor”: grappling durumu ölçülemedi.",
+    phasesNone: "Faz dağılımı bu analizde yok (olay sürümü 5'ten önce işlendi).",
+    mirror: "Karşılaştırma",
+    mirrorHelp: "Raundun ölçümleri: kırmızı solda, mavi sağda. Sayılar AI tespitidir; resmi istatistik değildir.",
+    mirrorLoading: "İstatistikler yükleniyor…",
+    mirrorNone: "Bu raunt için istatistik yok.",
+    judges: "Üç hakem",
+    reasons: "Gerekçeler",
+    moments: "Önemli anlar",
+    momentsHelp: "Raundu en çok etkileyen saldırılar (Hakem A'nın hesabıyla). Tıklayınca video o ana gider.",
+    momentsNone: "Öne çıkan saldırı yok.",
+    moment: (label: string, who: string, time: string) => `${label} · ${who} · ${time}`,
+    seekMoment: (time: string) => `Videoda ${time} anına git`,
+    grade: { good: "İyi", fair: "Orta", poor: "Düşük" } as Record<string, string>,
+    gradeLabel: (grade: string) => `Veri kalitesi: ${grade}`,
+    gradeHelp: "Raundun ölçümlerine ne kadar güvenilebileceği: iki dövüşçünün de ölçüldüğü süre, takip sorunları ve grappling durumu. Puana girmez; güven düzeyi ayrıca düşer.",
+    issue: {
+      unmeasured_time: (pct: number) => `ölçülemeyen süre %${pct}`,
+      no_footage: (pct: number) => `eksik görüntü %${pct}`,
+      camera: (pct: number) => `kamera açısı %${pct}`,
+      overlap: (pct: number) => `örtüşme %${pct}`,
+      image: (pct: number) => `düşük görüntü kalitesi %${pct}`,
+      grappling_unknown: (pct: number) => `grappling ölçülemedi (%${pct})`,
+    } as Record<string, (pct: number) => string>,
+    noIssues: "belirgin bir sorun yok",
+    goTo: (n: number) => `Ayrıntı: R${n}`,
+  },
   notFought: "Yapılmadı",
   notFoughtHelp: "Maç daha önce bitti: bu raunt yapılmadı.",
   levels: { very_close: "Çok yakın", low: "Düşük", medium: "Orta", high: "Yüksek" } satisfies Record<ConfidenceBand, string>,
@@ -1577,6 +1615,7 @@ export const DECISION_LABELS = {
   region: "Karar",
   won: (who: string) => `${who} kazandı`,
   suggested: (round: number, clock: string, method: string) => `Bitiş önerisi: R${round} ${clock} · ${method}`,
+  suggestedShort: (round: number, clock: string) => `Bitiş önerisi: R${round} ${clock}`,
   awaiting: "onay bekliyor",
   confirm: "Özette onayla",
   technical: "Teknik karar",
@@ -1625,6 +1664,52 @@ export const SUMMARY_LABELS = {
   rounds: "Rauntlar",
   roundLine: (n: number) => `R${n}`,
   noResult: "Hakem sonucu henüz yok.",
+};
+
+/** "Sonucu gizle" (v2 Bölüm 5.3). */
+export const REVEAL_LABELS = {
+  hidden: "Sonuç gizli",
+  hiddenHelp: "Raunt kartları raunt bittikçe, maçın sonucu sonuna gelince açılır.",
+  show: "Sonucu göster",
+  hide: "Sonucu gizle",
+  hideTitle: "Sonucu yeniden gizle: izlenen kısım sıfırlanır, kartlar oynattıkça yeniden açılır.",
+  cell: "Sonuç gizli: raundun sonunu izleyince görünür.",
+  totals: "Sonuç gizli: toplamlar maçın sonunda görünür.",
+  round: "İzleyince görünür",
+  ending: "Maçın nasıl bittiği sonuç gizliyken gösterilmez.",
+  tab: "Sonuç gizli: izlediğin rauntların kartları görünür; maçın sonucu ve toplamlar sonuna gelince ya da “Sonucu göster” ile açılır.",
+  /** Browser tab title on the result screen: at most the names, never the result. */
+  title: (red: string, blue: string) => `${red} – ${blue} · Fight Analyzer`,
+  appTitle: "Fight Analyzer",
+};
+
+/** The decision card over the video (v2 Bölüm 5.4). */
+export const VERDICT_LABELS = {
+  region: "Karar kartı",
+  kicker: "KAZANAN",
+  result: "SONUÇ",
+  suggestion: "Bitiş önerisi",
+  draw: "Beraberlik",
+  noContest: "Sonuçsuz",
+  dq: "Diskalifiye",
+  technical: "Teknik karar",
+  at: (round: number, clock: string | null) => (clock ? `R${round} ${clock}` : `R${round}`),
+  cards: "Hakem kartları",
+  cardsThrough: (n: number) => `Hakem kartları (R${n} sonuna kadar)`,
+  why: "Neden kazandı?",
+  whyNeutral: "Neden?",
+  confidence: (level: string, pct: number) => `Güven: ${level} · %${pct}`,
+  estimate: "AI tahmini — resmi sonuç değildir",
+  demo: "Demo verisi — gerçek bir sonuç değildir",
+  review: "Kartları incele",
+  replay: "Tekrar izle",
+  replayTitle: (stop: boolean) => (stop ? "Bitişi biraz öncesinden yeniden oynat" : "Maçı ilk rauntun başından yeniden oynat"),
+  export: "Dışa aktar",
+  close: "Kapat",
+  closeAria: "Karar kartını kapat (Esc)",
+  open: "Karar kartı",
+  openTitle: "Karar kartını videonun üstünde aç",
+  confirm: "Özette onayla",
 };
 
 /** The "Veri kalitesi" tab (the identity tracking of the earlier "Kimlik takibi" tab, v2 Bölüm 5.7). */

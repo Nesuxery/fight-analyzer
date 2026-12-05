@@ -233,7 +233,20 @@ data/                   çalışma verisi (git dışı):
   "Dövüşçüleri yeniden seç".
 - **Klavye (Sonuç)**: Boşluk oynat/duraklat · ←/→ 5 sn (Shift ile 1 sn) ·
   `,` / `.` bir kare · S iskelet · E olay efektleri · D mesafe ·
-  O diğer kişiler · F tam ekran (gerçek analiz; videoya çift tıklama da).
+  O diğer kişiler · F tam ekran (gerçek analiz; videoya çift tıklama da) · Esc karar kartını kapatır.
+- **Sonucu gizle** (v2 Bölüm 5.3, varsayılan açık, analiz başına): skor şeridi yalnızca sonu
+  izlenen rauntların kartlarını gösterir; toplamlar, karar satırı, Özet'teki sonuç, bitiş önerisi
+  ve girilmiş bitiş, durduğu raunt ve "yapılmadı" rauntlar, Maç ayarlarındaki "kısmi" / "bitişte
+  kalan süre" ve geçmiş listesindeki sonuç, sonucun anına (onaylı durdurmanın raunt sonu, yoksa
+  videonun sonu) gelince açılır. "İzlenen" gösterilen en ileri karedir (oynatma ya da atlama).
+  Zaman çizelgesi, olaylar, momentum ve istatistikler bütün kalır. Karar satırında "Sonucu göster"
+  / "Sonucu gizle"; sayfa başlığında yalnızca adlar.
+- **Karar kartı** (v2 Bölüm 5.4): oynatma sonucun anına gelince videonun üstünde açılır (onaylı
+  durdurmada video orada durur): kazanan, yöntem ve süre, üç hakemin toplamı (sayarak gelir;
+  durdurmada "R1 sonuna kadar"), "Neden kazandı?", güven ve "AI tahmini — resmi sonuç değildir".
+  Beraberlik, sonuçsuz, eksik kayıt ve onaylanmamış öneri için nötr kart. "Kartları incele",
+  "Tekrar izle", "Dışa aktar"; Esc, "Kapat" ya da kartın dışına tıklama kapatır; karar satırındaki
+  "Karar kartı" yeniden açar. Her iki temada beyaz (`--stage-card*`).
 - **Görsel dil (v2, Bölüm 1)**: aydınlık sayfa üzerinde siyah-beyaz-kırmızı
   kimlik; tek kaynak `frontend/src/styles/tokens.css` (renk, yazı, boşluk, köşe
   yarıçapı, gölge, hareket). Siyah (`#0e0e10`): üst bar, koyu bantlar, ana
@@ -328,6 +341,9 @@ yok) · `GET /jobs/{id}/momentum` (puan defteri, parametreler, paylar) ·
 `PUT /jobs/{id}/match` (raundlar, bitiş, kesintiler) · `GET /jobs/{id}/judging`
 (ABC 2025 hakem motoru: raunt skorları, güven, bitiş önerisi, maç sonucu) ·
 `GET /jobs/{id}/judging/live?frame=N` (canlı raunt kartı: oynatma anına kadar olanlardan raundun tahmini) ·
+`GET /jobs/{id}/judging/outcome` (yalnızca maç sonucu; geçmiş listesi) ·
+`GET /jobs/{id}/frames/{n}.jpg` (bir karenin 320 px görüntüsü, Hakem kartları sekmesinin önemli anları
+için; iş klasöründe `frames/` altında saklanır, en fazla 200 dosya) ·
 `POST /jobs/{id}/exports` (dışa aktarma işi başlatır; gövde: `ExportRequest`; analiz
 başına aynı anda bir tane) ·
 `GET /jobs/{id}/exports` (analizin dışa aktarmaları) ·
@@ -975,7 +991,8 @@ Ayrıntılı kararlar NOTES.md "Raunt özellikleri ve düzeltme katmanı" başl�
 ## AI hakemlik: ABC 2025 hakem motoru (v2 Bölüm 4)
 
 `backend/fight_analyzer/judging/`, `GET /jobs/{id}/judging` (`JudgingResult`), canlı raunt kartı için
-`GET /jobs/{id}/judging/live` (`LiveRound`), sonuç ekranında skor şeridi, karar satırı, "Özet" ve
+`GET /jobs/{id}/judging/live` (`LiveRound`), geçmiş listesi için `GET /jobs/{id}/judging/outcome`
+(`JudgingOutcome`), sonuç ekranında skor şeridi, karar satırı, karar kartı, "Özet" ve
 "Hakem kartları (AI)" sekmeleri, komut satırında `python -m fight_analyzer.judging <iş_no>
 [--json]` (veri klasörü `FA_DATA_DIR`). Kurallar ve kararlar NOTES.md "Hakem motoru: ABC 2025"
 başlığında, kullanım [docs/KULLANIM.md](docs/KULLANIM.md) bölüm 4a'da. Her çıktı
@@ -997,6 +1014,16 @@ bölümde kaldırıldı.
   baskınlık + bir miktar hasar + rakibin ofansı neredeyse yok); hasarsız baskınlık 10-8 olmaz.
   Hakemin puan kesintileri o raunttan düşülür. Tüm ağırlık ve eşikler sürümlü dosyada:
   `judging/weights/abc_2025_v1.json`.
+- **Veri kalitesi rozeti** (motor sürümü 3): puanlanan her raundun `data_quality.grade`
+  değeri İyi / Orta / Düşük, `issues` nedenleri (ölçülemeyen süre, eksik görüntü, kamera açısı,
+  örtüşme, düşük görüntü kalitesi, grappling ölçülemedi; payı en büyük olan önce). Düşük: iki
+  dövüşçünün birlikte ölçüldüğü süre %60'ın altında, veri yetersiz ya da raunt "Ölçülemedi";
+  Orta: %85'in altında ya da grappling'in çoğu bilinmiyor. Eşikler `data_quality` bloğunda; puana
+  girmez. Canlı kartta izleme özeti olmadığından nedenlerinde izleme nedenleri yoktur.
+- **Hakem kartları (AI) sekmesi** (v2 Bölüm 5.5): üstte raunt tablosu, altında raunt başına
+  bölüm: faz dağılımı çubuğu, ayna istatistikler (`GET /features`'ın raunt kapsamı), kararı veren
+  kriter, üç hakem ve gerekçeleri, hasar ve güreş üstünlüğü, önemli anlar (küçük kare görüntüsü,
+  tıklayınca videoya gider) ve veri kalitesi rozeti. Durduğu raunt puansız, bitişe kadar olanlarla.
 - **Durumlar:** kayıtta olmayan, tamamı dışlanan ya da hiçbir ölçümün ayırmadığı raunt
   "Puanlanamadı"; grappling'in çoğu görülemediyse (bilinmeyen pay ≥ %50) "Ölçülemedi", en olası
   skor ayrıntıda. Raunt sınırı yoksa her raunt "Puanlanamadı" (tüm video bir raunt sayılmaz).

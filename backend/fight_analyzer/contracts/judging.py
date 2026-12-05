@@ -341,6 +341,32 @@ class RoundConfidence(Contract):
     caps: list[ConfidenceCap]
 
 
+class DataGrade(StrEnum):
+    """The data quality badge of a round (v2 Bölüm 5.5): how far its measurements can be trusted.
+    Shown next to the cards, never part of the score (weights file, data_quality)."""
+
+    good = "good"  # "İyi"
+    fair = "fair"  # "Orta"
+    poor = "poor"  # "Düşük"
+
+
+class DataIssueCode(StrEnum):
+    """Why a round's data quality is lower (the badge's reasons)."""
+
+    unmeasured_time = "unmeasured_time"  # fight time without both fighters measured ("Raundun %40'ı ölçülemedi")
+    no_footage = "no_footage"  # a fighter is not in the picture (eksik görüntü)
+    camera = "camera"  # far camera or a view after a cut in which he cannot be told apart (kamera açısı)
+    overlap = "overlap"  # the fighters overlap and could not be verified by appearance (örtüşme)
+    image = "image"  # low image quality: resolution, blur, low keypoint confidence
+    grappling_unknown = "grappling_unknown"  # the grappling state is mostly unknown (grappling ölçülemedi)
+
+
+class DataIssue(Contract):
+    code: DataIssueCode
+    share: float = Field(ge=0, le=1, description=(
+        "Share of the round's fight time it concerns (a tracking cause: the worse of the two fighters)."))
+
+
 class RoundDataQuality(Contract):
     recorded_s: float = Field(ge=0, description="Video seconds of the round, excluded parts included.")
     fight_s: float = Field(ge=0, description="Fight time: excluded parts removed.")
@@ -361,6 +387,9 @@ class RoundDataQuality(Contract):
     volume_uncertainty_blue: float = Field(ge=0)
     track: list[TrackQuality] = Field(default_factory=list, max_length=2,
                                       description="Tracking quality of both fighters in the round.")
+    grade: DataGrade | None = Field(default=None, description=(
+        "'İyi' / 'Orta' / 'Düşük' (engine 3, schema 2.2.0; data_quality.py); None only in older results."))
+    issues: list[DataIssue] = Field(default_factory=list, description="Its reasons, largest share first.")
 
 
 class JudgedRound(Contract):
@@ -456,6 +485,18 @@ class JudgingResult(VersionedContract):
     rounds: list[JudgedRound] = Field(max_length=5)
     outcome: MatchOutcome
     finish_suggestion: FinishSuggestion | None
+
+
+class JudgingOutcome(VersionedContract):
+    """GET /jobs/{id}/judging/outcome: only the match outcome of GET /judging (the same cached
+    result), for the history list. An AI estimate, never an official result."""
+
+    job_id: str = Field(pattern=JOB_ID_PATTERN)
+    data_origin: DataOrigin
+    ai_estimate: bool = Field(default=True, description="Always true: not an official result.")
+    disclaimer: str = DISCLAIMER
+    engine_version: int = Field(ge=1)
+    outcome: MatchOutcome
 
 
 # ---- the live round card (v2 Bölüm 5) ---------------------------------------------------------------------------

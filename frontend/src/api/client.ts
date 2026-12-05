@@ -14,6 +14,7 @@ import type {
   HealthResponse,
   Job,
   JobList,
+  JudgingOutcome,
   JudgingResult,
   LiveRound,
   MatchSetup,
@@ -143,6 +144,9 @@ export const api = {
     request<JudgingResult>(`/jobs/${encodeURIComponent(jobId)}/judging`, { signal }),
   /** The round at the playback moment `frame` as the cards would score it from what is known by then
    *  (the live round card; between rounds without a card). */
+  /** Only the match outcome of the AI judging (the history list). */
+  judgingOutcome: (jobId: string, signal?: AbortSignal) =>
+    request<JudgingOutcome>(`/jobs/${encodeURIComponent(jobId)}/judging/outcome`, { signal }),
   judgingLive: (jobId: string, frame: number, signal?: AbortSignal) =>
     request<LiveRound>(`/jobs/${encodeURIComponent(jobId)}/judging/live?frame=${Math.max(0, Math.floor(frame))}`, { signal }),
   /** Replace the user's excluded parts (replays etc.); the momentum follows at once. */
@@ -191,6 +195,9 @@ export const urls = {
   /** Small 16:9 frame for the history list; `version` changes with the analysis copy and the selection. */
   thumbnail: (jobId: string, version: string) =>
     `${BASE}/jobs/${encodeURIComponent(jobId)}/thumbnail.jpg?v=${encodeURIComponent(version)}`,
+  /** A small still of one frame (the key moments of the judging tab); `version`: the analysis copy. */
+  frame: (jobId: string, frame: number, version: string) =>
+    `${BASE}/jobs/${encodeURIComponent(jobId)}/frames/${Math.max(0, Math.floor(frame))}.jpg?v=${encodeURIComponent(version.slice(0, 16))}`,
   exportFile: (exportId: string, kind: ExportFileKind) =>
     `${BASE}/jobs/${encodeURIComponent(exportId)}/files/${kind}`,
 };

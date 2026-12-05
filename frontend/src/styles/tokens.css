@@ -104,6 +104,13 @@
   /* dark text and icons on the bright overlay fills (major-event warning, Demo watermark) */
   --stage-on-bright: #0e0e10;
   --stage-shadow: 0 8px 24px rgba(17, 17, 17, 0.08);
+  /* the decision card over the video (v2 Bölüm 5.4): a white card, the same in both themes */
+  --stage-card: #ffffff;
+  --stage-card-text: #0e0e10;
+  --stage-card-text-2: #52524c;
+  --stage-card-line: rgba(14, 14, 16, 0.14);
+  --stage-card-hover: #f1f1ee;
+  --stage-card-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
 
   /* floating layers (menus, dialogs, toasts) */
   --scrim: rgba(17, 17, 17, 0.32);

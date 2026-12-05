@@ -100,6 +100,16 @@ saklanır. Video ve üzerindeki iskelet ve efekt renkleri iki temada aynıdır.
    kararı veren kriter görünür, "Neden?" gerekçeleri açar (bir zamana tıklayınca video
    oraya gider). Videonun altında zaman çizelgesi, en altta sekmeler: Özet · Hakem
    kartları (AI) · İstatistikler · Olaylar ve momentum · Veri kalitesi · Dışa aktar.
+   **Sonucu gizle** varsayılan olarak açıktır: maçı izlerken sonuç önceden görünmez. Bir
+   raundun kartları o raundun sonunu gösterdiğinizde, maçın sonucu ve toplamlar sonucun
+   anına (onaylı bitişin raunt sonu, yoksa videonun sonu) geldiğinizde açılır; o ana kadar
+   karar satırında "Sonuç gizli" yazar. "Sonucu göster" hepsini hemen açar, "Sonucu gizle"
+   yeniden gizler (izlenen kısım sıfırlanır). Tercih analiz başına hatırlanır; geçmiş
+   listesinde de sonuç ancak açıldıysa görünür. Zaman çizelgesi, olaylar ve istatistikler
+   her zaman bütündür. Sonucun anına gelince videonun üstünde **karar kartı** açılır:
+   kazanan, yöntem ve süre, üç hakemin toplamı, kısa gerekçe ve güven; "Kartları incele",
+   "Tekrar izle", "Dışa aktar". Esc ya da "Kapat" kapatır, karar satırındaki "Karar kartı"
+   yeniden açar.
    Olay listesinde bir olaya tıklayınca video olaydan 1 sn önceye gider. Kısayollar:
    Boşluk oynat/duraklat, ←/→ 5 sn (Shift ile 1 sn), `,` `.` bir kare, S iskelet,
    E olay efektleri, D mesafe, F tam ekran. Deneysel momentum "Olaylar ve momentum"
@@ -184,6 +194,12 @@ değiştirdiğini gösterir. Dövüşçülerden biri ölçülemediğinde "Veri y
 yazar ve yeni olay üretilmez.
 
 ## 4a. Hakem kartları (AI tahmini)
+
+"Hakem kartları (AI)" sekmesinde her raundun bölümünde faz dağılımı (mesafe, klinç, yer),
+kırmızı ve mavinin karşılaştırmalı istatistikleri, üç hakem ve gerekçeleri, hasar ve güreş
+üstünlüğü, önemli anlar (küçük görüntü; tıklayınca video o ana gider) ve **veri kalitesi
+rozeti** (İyi / Orta / Düşük ve nedeni, ör. "ölçülemeyen süre %40") vardır. Rozet puana
+girmez; düşük veride güven düzeyi ayrıca düşer.
 
 Sonuç ekranındaki skor şeridi, **"Özet"** ve **"Hakem kartları (AI)"** sekmeleri her rauntu ABC'nin 2025 puanlama
 kriterlerine (hasar, baskınlık, süre) ve 10-Point Must sistemine göre üç sanal hakemle

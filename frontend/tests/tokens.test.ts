@@ -129,6 +129,9 @@ const TEXT_PAIRS: [string, string][] = [
   ["--text-1", "--warning-soft"], ["--text-1", "--danger-soft"], ["--text-1", "--success-soft"],
   ["--text-2", "--warning-soft"], ["--text-2", "--danger-soft"],
   ["--stage-text", "--stage"], ["--stage-text-2", "--stage"],
+  // the decision card over the video: its text, its dark button and the hover of its light buttons
+  ["--stage-card-text", "--stage-card"], ["--stage-card-text-2", "--stage-card"], ["--stage-card", "--stage-card-text"],
+  ["--stage-card-text", "--stage-card-hover"], ["--stage-card-text-2", "--stage-card-hover"],
   // the theme menu's panel and the system panel
   ["--text-1", "--surface-raised"], ["--text-3", "--surface-raised"],
 ];
@@ -182,6 +185,9 @@ for (const theme of THEMES) {
         ["--surface", "--surface-muted", "--border"].map((bg) => [fg, bg] as [string, string])),
       // selected candidate frames over the video
       ["--red", "--stage"], ["--blue", "--stage"],
+      // the decision card: the winner's corner line and dot, its focus ring, the card against the video
+      ["--red", "--stage-card"], ["--blue", "--stage-card"], ["--stage-card-text", "--stage-card"],
+      ["--stage-card", "--stage"],
     ];
     const failing = marks.map(([fg, bg]) => [fg, bg, tokenContrast(theme, fg, bg)] as const)
       .filter(([, , ratio]) => ratio < 3)

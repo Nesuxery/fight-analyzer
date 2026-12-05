@@ -276,6 +276,22 @@ export type OutcomeType =
  */
 export type EdgeStrength = "none" | "slight" | "clear" | "large" | "unmeasured";
 /**
+ * The data quality badge of a round (v2 Bölüm 5.5): how far its measurements can be trusted.
+ * Shown next to the cards, never part of the score (weights file, data_quality).
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "DataGrade".
+ */
+export type DataGrade = "good" | "fair" | "poor";
+/**
+ * Why a round's data quality is lower (the badge's reasons).
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "DataIssueCode".
+ */
+export type DataIssueCode =
+  "unmeasured_time" | "no_footage" | "camera" | "overlap" | "image" | "grappling_unknown";
+/**
  * What lowers the confidence of a fighter's data on a frame.
  *
  * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
@@ -467,7 +483,7 @@ export type TrackState = "tracked" | "occluded" | "uncertain";
 export type SkeletonFormat = "coco17";
 
 /**
- * MMA Fight Analyzer data contracts, schema version 2.1.0.
+ * MMA Fight Analyzer data contracts, schema version 2.2.0.
  */
 export interface FightAnalyzerContracts {
   AnalysisExport?: AnalysisExport;
@@ -485,6 +501,7 @@ export interface FightAnalyzerContracts {
   HealthResponse?: HealthResponse;
   Job?: Job;
   JobList?: JobList;
+  JudgingOutcome?: JudgingOutcome;
   JudgingResult?: JudgingResult;
   LiveRound?: LiveRound;
   MatchSetup?: MatchSetup;
@@ -1486,12 +1503,20 @@ export interface RoundDataQuality {
    * Fight time: excluded parts removed.
    */
   fight_s: number;
+  /**
+   * 'İyi' / 'Orta' / 'Düşük' (engine 3, schema 2.2.0; data_quality.py); None only in older results.
+   */
+  grade: DataGrade | null;
   grappling_unmeasured: boolean;
   /**
    * Part of the unknown time estimated as tied up (gizli rakip çıkarımı): evidence, not a measurement.
    */
   hidden_share: number | null;
   insufficient_data: boolean;
+  /**
+   * Its reasons, largest share first.
+   */
+  issues: DataIssue[];
   /**
    * Analysed before strike outcomes existed (schema 1.11.0).
    */
@@ -1524,6 +1549,17 @@ export interface RoundDataQuality {
    * Relative uncertainty of red's unseen strike volume used by the Monte Carlo.
    */
   volume_uncertainty_red: number;
+}
+/**
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "DataIssue".
+ */
+export interface DataIssue {
+  code: DataIssueCode;
+  /**
+   * Share of the round's fight time it concerns (a tracking cause: the worse of the two fighters).
+   */
+  share: number;
 }
 /**
  * Data quality of one fighter in a frame range (excluded parts are not fight time).
@@ -2803,6 +2839,28 @@ export interface JobList {
   total: number;
 }
 /**
+ * GET /jobs/{id}/judging/outcome: only the match outcome of GET /judging (the same cached
+ * result), for the history list. An AI estimate, never an official result.
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "JudgingOutcome".
+ */
+export interface JudgingOutcome {
+  /**
+   * Always true: not an official result.
+   */
+  ai_estimate: boolean;
+  data_origin: DataOrigin;
+  disclaimer: string;
+  engine_version: number;
+  job_id: string;
+  outcome: MatchOutcome;
+  /**
+   * Semantic version of the contract this document follows.
+   */
+  schema_version: string;
+}
+/**
  * GET /jobs/{id}/judging/live?frame=N: the round at the playback moment as the cards would
  * score it from what is known by then (the live round card). Inside a round it is scored as a
  * round still going on ('partial') from the events and damage signals that ended by the frame;
@@ -3360,4 +3418,4 @@ export interface UploadLimits {
 }
 
 /** Contract version this UI was built against. */
-export const SCHEMA_VERSION = "2.1.0";
+export const SCHEMA_VERSION = "2.2.0";

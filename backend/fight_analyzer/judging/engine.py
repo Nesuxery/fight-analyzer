@@ -57,6 +57,7 @@ from fight_analyzer.contracts import (
     TrackQuality,
 )
 
+from . import data_quality
 from . import finish as finish_mod
 from . import levels, outcome, rules
 from . import round_input as round_input_mod
@@ -64,7 +65,8 @@ from .montecarlo import EVEN, SPLIT, RoundDraws, draw_round, unseen_sigma
 from .round_input import ItemKind, RoundInput
 from .weights import Weights
 
-ENGINE_VERSION = 2  # 2: a stoppage's round is left off the totals (5 Dec 2026)
+# 2: a stoppage's round is left off the totals; 3: the data quality badge (both 5 Dec 2026)
+ENGINE_VERSION = 3
 FIGHTERS = (FighterId.fighter_a, FighterId.fighter_b)
 CORNERS = (Corner.red, Corner.blue)
 KEY_REASONS = (ReasonCode.ten_seven, ReasonCode.ten_eight_damage, ReasonCode.ten_eight_dominance, ReasonCode.damage,
@@ -137,11 +139,12 @@ def _edge(e: rules.Edge) -> JudgingEdge:
     return JudgingEdge(side=_corner(e.side), strength=e.strength, red=e.red, blue=e.blue)
 
 
-def _quality(case: Case, slot: RoundSlot, ri: RoundInput, t: rules.Table, w: Weights) -> RoundDataQuality:
+def _quality(case: Case, slot: RoundSlot, ri: RoundInput, t: rules.Table, w: Weights,
+             unmeasured: bool) -> RoundDataQuality:
     seg, rf = slot.segment, slot.features
     sigma = unseen_sigma(ri, t, w)
     catch = [rules.catch_estimate(m, w) for m in ri.fighters]
-    return RoundDataQuality(
+    return data_quality.graded(RoundDataQuality(
         recorded_s=round((seg.end_frame + 1 - seg.start_frame) / case.inp.fps, 2), fight_s=round(rf.fight_s, 2),
         measured_share=ri.measured_share, unknown_share=ri.unknown_share, hidden_share=ri.hidden_share,
         grappling_unmeasured=ri.grappling_unmeasured, insufficient_data=ri.insufficient_data,
@@ -149,7 +152,7 @@ def _quality(case: Case, slot: RoundSlot, ri: RoundInput, t: rules.Table, w: Wei
         unknown_outcome_strikes=sum(1 for it in ri.items if it.kind == ItemKind.strike and it.unknown),
         legacy_outcomes=ri.legacy_outcomes, catch_red=None if catch[0] is None else round(catch[0], 3),
         catch_blue=None if catch[1] is None else round(catch[1], 3), volume_uncertainty_red=round(sigma[0], 3),
-        volume_uncertainty_blue=round(sigma[1], 3), track=list(case.track.get(seg.index, [])))
+        volume_uncertainty_blue=round(sigma[1], 3), track=list(case.track.get(seg.index, []))), unmeasured, w)
 
 
 def _confidence(ri: RoundInput, raw: Sequence[rules.Call], sens: Sequence[frozenset[Sensitivity]],
@@ -229,7 +232,7 @@ def _round(case: Case, slot: RoundSlot, status: RoundStatus, w: Weights, f: Feat
         decided_by=lead.decided_by, margin=round(lead.margin, 4), fighters=fighters, damage_edge=_edge(damage),
         grappling_edge=_edge(grappling),
         top_attacks=[TopAttack(event_id=eid, corner=CORNERS[i], contribution=v) for eid, i, v in rules.top_attacks(ri, a, w)],
-        judges=judges, reasons=reasons, confidence=conf, data_quality=_quality(case, slot, ri, t, w))
+        judges=judges, reasons=reasons, confidence=conf, data_quality=_quality(case, slot, ri, t, w, unmeasured))
     card = outcome.CardRound(index=n, partial=ri.partial, cards=tuple((c.red, c.blue) for c in calls),
                              deducted=(taken[0], taken[1]), draws=draws, unmeasured=unmeasured, level=conf.level,
                              winner=winner if has else None, margin=lead.margin, key_reason=_key_reason(lead))

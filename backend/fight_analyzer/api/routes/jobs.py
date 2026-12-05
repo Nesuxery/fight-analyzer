@@ -30,6 +30,7 @@ from fight_analyzer.contracts import (
     JobList,
     JobStatus,
     JobType,
+    JudgingOutcome,
     JudgingResult,
     LiveRound,
     MatchSetup,
@@ -49,6 +50,7 @@ from fight_analyzer.contracts import (
 from fight_analyzer.contracts.common import JOB_ID_PATTERN, utcnow
 from fight_analyzer.contracts.corrections import EVENT_KINDS
 from fight_analyzer.media.analysis_video import video_path
+from fight_analyzer.media.frames import ensure_frame
 from fight_analyzer.media.thumbnail import ensure_thumbnail, thumbnail_frame
 from fight_analyzer import corrections as corrections_mod
 from fight_analyzer import features as features_mod
@@ -149,6 +151,24 @@ def job_thumbnail(store: StoreDep, settings: SettingsDep, job_id: JobId) -> File
     if path is None:
         raise ApiProblem(404, "thumbnail_unavailable", "Önizleme karesi okunamadı.")
     # revalidated each time: a new selection changes the frame
+    return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "no-cache"})
+
+
+@router.get("/{job_id}/frames/{frame}.jpg", response_class=FileResponse)
+def job_frame(store: StoreDep, settings: SettingsDep, job_id: JobId, frame: Annotated[int, Path(ge=0)]) -> FileResponse:
+    """A small still of one frame of the analysis copy (the key moments of the judging tab,
+    v2 Bölüm 5.5), made once and kept on disk."""
+    job = _job(store, job_id)
+    av = job.outputs.analysis_video
+    video = video_path(settings.cache_dir, av.cache_key) if av else None
+    if av is None or video is None or not video.is_file():
+        raise ApiProblem(404, "frame_unavailable", "Bu analiz için video karesi yok.")
+    if frame >= av.video.frame_count:
+        raise ApiProblem(404, "frame_unavailable", "Bu kare videoda yok.")
+    path = ensure_frame(settings.jobs_dir / job_id, video, av.cache_key, frame)
+    if path is None:
+        raise ApiProblem(404, "frame_unavailable", "Video karesi okunamadı.")
+    # revalidated: a new analysis copy changes the picture behind the same frame number
     return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "no-cache"})
 
 
@@ -591,12 +611,24 @@ def judging_result(store: StoreDep, settings: SettingsDep, job_id: JobId) -> Jud
     never an official result. Computed from the effective analysis (the user's corrections, the
     excluded parts and rounds in effect, the ending and deductions entered), in well under a
     second; a result none of whose inputs changed comes from memory."""
-    job = _job(store, job_id)
+    return _judged(store, settings, _job(store, job_id))
+
+
+def _judged(store, settings, job: Job) -> JudgingResult:
     inp = _inputs(store, settings, job)
     tr = job.outputs.tracking
     return judging.judge_analysis(
-        job_id, inp, job.rounds, job.bout, job.match, settings, tracking_key=tr.cache_key if tr else None,
+        job.job_id, inp, job.rounds, job.bout, job.match, settings, tracking_key=tr.cache_key if tr else None,
         ident=lambda: identity_results.read_arrays(settings.cache_dir, tr.cache_key) if tr else None)
+
+
+@router.get("/{job_id}/judging/outcome", response_model=JudgingOutcome)
+def judging_outcome(store: StoreDep, settings: SettingsDep, job_id: JobId) -> JudgingOutcome:
+    """Only the match outcome of GET /judging (the same result, from memory when nothing changed),
+    for the history list. An AI estimate, never an official result."""
+    res = _judged(store, settings, _job(store, job_id))
+    return JudgingOutcome(job_id=res.job_id, data_origin=res.data_origin, engine_version=res.engine_version,
+                          outcome=res.outcome)
 
 
 @router.get("/{job_id}/judging/live", response_model=LiveRound)

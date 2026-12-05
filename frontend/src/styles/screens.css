@@ -502,6 +502,23 @@
   white-space: nowrap;
 }
 
+.history__result {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history__result--hidden { color: var(--text-3); font-weight: var(--fw-regular); }
+.history__dot { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+.history__dot--red { background: var(--red-fg); }
+.history__dot--blue { background: var(--blue-fg); }
+
 .history__events {
   color: var(--text-2);
   font-size: var(--fs-13);

@@ -114,7 +114,7 @@
           "$ref": "#/$defs/MomentumParameters"
         },
         "schema_version": {
-          "default": "2.1.0",
+          "default": "2.2.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -710,7 +710,7 @@
           "type": "number"
         },
         "schema_version": {
-          "default": "2.1.0",
+          "default": "2.2.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -944,7 +944,7 @@
           "type": "string"
         },
         "schema_version": {
-          "default": "2.1.0",
+          "default": "2.2.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -1371,6 +1371,50 @@
       "title": "DamageType",
       "type": "string"
     },
+    "DataGrade": {
+      "description": "The data quality badge of a round (v2 Bölüm 5.5): how far its measurements can be trusted.\nShown next to the cards, never part of the score (weights file, data_quality).",
+      "enum": [
+        "good",
+        "fair",
+        "poor"
+      ],
+      "title": "DataGrade",
+      "type": "string"
+    },
+    "DataIssue": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/DataIssueCode"
+        },
+        "share": {
+          "description": "Share of the round's fight time it concerns (a tracking cause: the worse of the two fighters).",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Share",
+          "type": "number"
+        }
+      },
+      "required": [
+        "code",
+        "share"
+      ],
+      "title": "DataIssue",
+      "type": "object"
+    },
+    "DataIssueCode": {
+      "description": "Why a round's data quality is lower (the badge's reasons).",
+      "enum": [
+        "unmeasured_time",
+        "no_footage",
+        "camera",
+        "overlap",
+        "image",
+        "grappling_unknown"
+      ],
+      "title": "DataIssueCode",
+      "type": "string"
+    },
     "DataOrigin": {
       "description": "Where analysis values come from. Demo data must never be shown as measured.",
       "enum": [
@@ -1542,7 +1586,7 @@
           "type": "string"
         },
         "schema_version": {
-          "default": "2.1.0",
+          "default": "2.2.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -1801,7 +1845,7 @@
           "type": "string"
         },
         "schema_version": {
-          "default": "2.1.0",
+          "default": "2.2.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -2260,7 +2304,7 @@
           "type": "string"
         },
         "schema_version": {
-          "default": "2.1.0",
+          "default": "2.2.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -3642,7 +3686,7 @@
           "$ref": "#/$defs/PoseModelInfo"
         },
         "schema_version": {
-          "default": "2.1.0",
+          "default": "2.2.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -3845,7 +3889,7 @@
           "type": "array"
         },
         "schema_version": {
-          "default": "2.1.0",
+          "default": "2.2.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -4045,7 +4089,7 @@
           "type": "array"
         },
         "schema_version": {
-          "default": "2.1.0",
+          "default": "2.2.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -4585,6 +4629,57 @@
       "title": "JudgingEdge",
       "type": "object"
     },
+    "JudgingOutcome": {
+      "additionalProperties": false,
+      "description": "GET /jobs/{id}/judging/outcome: only the match outcome of GET /judging (the same cached\nresult), for the history list. An AI estimate, never an official result.",
+      "properties": {
+        "ai_estimate": {
+          "default": true,
+          "description": "Always true: not an official result.",
+          "title": "Ai Estimate",
+          "type": "boolean"
+        },
+        "data_origin": {
+          "$ref": "#/$defs/DataOrigin"
+        },
+        "disclaimer": {
+          "default": "AI tahmini: 2B video analizinden üretilmiştir; resmi hakem kararı ya da resmi maç sonucu değildir.",
+          "title": "Disclaimer",
+          "type": "string"
+        },
+        "engine_version": {
+          "minimum": 1,
+          "title": "Engine Version",
+          "type": "integer"
+        },
+        "job_id": {
+          "pattern": "^[0-9a-f]{32}$",
+          "title": "Job Id",
+          "type": "string"
+        },
+        "outcome": {
+          "$ref": "#/$defs/MatchOutcome"
+        },
+        "schema_version": {
+          "default": "2.2.0",
+          "description": "Semantic version of the contract this document follows.",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "job_id",
+        "data_origin",
+        "ai_estimate",
+        "disclaimer",
+        "engine_version",
+        "outcome"
+      ],
+      "title": "JudgingOutcome",
+      "type": "object"
+    },
     "JudgingReason": {
       "additionalProperties": false,
       "description": "A reason as code, numbers and evidence; the text comes from a template (labels.ts).",
@@ -4715,7 +4810,7 @@
           "type": "integer"
         },
         "schema_version": {
-          "default": "2.1.0",
+          "default": "2.2.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -4952,7 +5047,7 @@
           "title": "Round"
         },
         "schema_version": {
-          "default": "2.1.0",
+          "default": "2.2.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -5622,7 +5717,7 @@
           "type": "array"
         },
         "schema_version": {
-          "default": "2.1.0",
+          "default": "2.2.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -5741,7 +5836,7 @@
           "type": "array"
         },
         "schema_version": {
-          "default": "2.1.0",
+          "default": "2.2.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -6237,7 +6332,7 @@
           "title": "Processing S"
         },
         "schema_version": {
-          "default": "2.1.0",
+          "default": "2.2.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -6301,7 +6396,7 @@
           "type": "array"
         },
         "schema_version": {
-          "default": "2.1.0",
+          "default": "2.2.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -6366,7 +6461,7 @@
           "type": "string"
         },
         "schema_version": {
-          "default": "2.1.0",
+          "default": "2.2.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -6426,7 +6521,7 @@
           "$ref": "#/$defs/ModelInfo"
         },
         "schema_version": {
-          "default": "2.1.0",
+          "default": "2.2.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -6791,6 +6886,18 @@
           "title": "Fight S",
           "type": "number"
         },
+        "grade": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DataGrade"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "'İyi' / 'Orta' / 'Düşük' (engine 3, schema 2.2.0; data_quality.py); None only in older results."
+        },
         "grappling_unmeasured": {
           "title": "Grappling Unmeasured",
           "type": "boolean"
@@ -6810,6 +6917,14 @@
         "insufficient_data": {
           "title": "Insufficient Data",
           "type": "boolean"
+        },
+        "issues": {
+          "description": "Its reasons, largest share first.",
+          "items": {
+            "$ref": "#/$defs/DataIssue"
+          },
+          "title": "Issues",
+          "type": "array"
         },
         "legacy_outcomes": {
           "description": "Analysed before strike outcomes existed (schema 1.11.0).",
@@ -6893,7 +7008,9 @@
         "catch_blue",
         "volume_uncertainty_red",
         "volume_uncertainty_blue",
-        "track"
+        "track",
+        "grade",
+        "issues"
       ],
       "title": "RoundDataQuality",
       "type": "object"
@@ -7550,7 +7667,7 @@
           "type": "string"
         },
         "schema_version": {
-          "default": "2.1.0",
+          "default": "2.2.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -8127,7 +8244,7 @@
           "type": "string"
         },
         "schema_version": {
-          "default": "2.1.0",
+          "default": "2.2.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -8385,7 +8502,7 @@
           "type": "string"
         },
         "schema_version": {
-          "default": "2.1.0",
+          "default": "2.2.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -8575,7 +8692,7 @@
           "type": "integer"
         },
         "schema_version": {
-          "default": "2.1.0",
+          "default": "2.2.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -8840,7 +8957,7 @@
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "MMA Fight Analyzer data contracts, schema version 2.1.0.",
+  "description": "MMA Fight Analyzer data contracts, schema version 2.2.0.",
   "properties": {
     "AnalysisExport": {
       "$ref": "#/$defs/AnalysisExport"
@@ -8886,6 +9003,9 @@
     },
     "JobList": {
       "$ref": "#/$defs/JobList"
+    },
+    "JudgingOutcome": {
+      "$ref": "#/$defs/JudgingOutcome"
     },
     "JudgingResult": {
       "$ref": "#/$defs/JudgingResult"
@@ -8957,5 +9077,5 @@
     "left_ankle",
     "right_ankle"
   ],
-  "x-schema-version": "2.1.0"
+  "x-schema-version": "2.2.0"
 }

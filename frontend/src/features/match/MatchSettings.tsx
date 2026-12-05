@@ -42,10 +42,12 @@ export interface RoundRowActions {
 const span = (r: RoundSegment) => `${formatClock(r.video_start_s, true)}–${formatClock(r.video_end_s, true)}`;
 
 /** One line per effective round: number, video span, where it comes from and how sure it is. */
-export function RoundRows({ rounds, actions, compact = false }: {
+export function RoundRows({ rounds, actions, compact = false, endHidden }: {
   rounds: RoundSegment[];
   actions?: RoundRowActions;
   compact?: boolean;
+  /** "Sonucu gizle": how a round ended (time left on the clock, "kısmi") tells an early finish. */
+  endHidden?: (r: RoundSegment) => boolean;
 }) {
   return (
     <ul className={cx("mset__rounds", compact && "mset__rounds--compact")}>
@@ -58,7 +60,7 @@ export function RoundRows({ rounds, actions, compact = false }: {
           <span className="mset__meta">
             {L.source[r.source]}
             {r.source !== "manual" && <> · <span className="num">{L.confidence(Math.round(r.confidence * 100))}</span></>}
-            {r.clock_end != null && r.clock_end > 0 && <> · {L.clockEnd(formatClock(r.clock_end))}</>}
+            {r.clock_end != null && r.clock_end > 0 && !endHidden?.(r) && <> · {L.clockEnd(formatClock(r.clock_end))}</>}
             {r.start_extrapolated_s != null && r.source !== "manual" && (
               <> · {L.startExtrapolated(formatDuration(r.start_extrapolated_s))}{" "}
                 <HelpTip label={UI_LABELS.help(L.startExtrapolated(formatDuration(r.start_extrapolated_s)))} align="end">
@@ -67,7 +69,7 @@ export function RoundRows({ rounds, actions, compact = false }: {
               </>
             )}
           </span>
-          {r.partial && (
+          {r.partial && !endHidden?.(r) && (
             <span className="mset__partial">
               <Badge tone="warning">{L.partial}</Badge>
               <HelpTip label={UI_LABELS.help(L.partial)} align="end">{L.partialHelp}</HelpTip>
@@ -97,7 +99,7 @@ export function RoundRows({ rounds, actions, compact = false }: {
  * `onBout` the card is read-only (Demo).
  */
 export function MatchSettings({ bout, rounds, broadcast, roundNotes, onBout, busy = false, problem = null, demo = false,
-                                roi, names, actions, restore, headingLevel = 2 }: {
+                                roi, names, actions, restore, headingLevel = 2, endHidden }: {
   bout: BoutConfig;
   rounds: RoundSegment[];
   /** null: the analysis has no broadcast step yet (older version). */
@@ -113,6 +115,8 @@ export function MatchSettings({ bout, rounds, broadcast, roundNotes, onBout, bus
   /** Automatic rounds the user removed, offered back. */
   restore?: { numbers: number[]; onRestore: (n: number) => void };
   headingLevel?: 2 | 3;
+  /** "Sonucu gizle" (RoundRows). */
+  endHidden?: (r: RoundSegment) => boolean;
 }) {
   const titleId = useId();
   const options = ([3, 5] as const).map((n) => ({ value: String(n) as RoundOption, label: L.roundsOption(n) }));
@@ -143,7 +147,7 @@ export function MatchSettings({ bout, rounds, broadcast, roundNotes, onBout, bus
         <h4 className="mset__sub">{L.found}</h4>
         {broadcast === null && !demo ? <p className="mset__empty">{L.pending}</p>
           : rounds.length === 0 ? <p className="mset__empty">{L.none}</p>
-            : <RoundRows rounds={rounds} actions={actions} />}
+            : <RoundRows rounds={rounds} actions={actions} endHidden={endHidden} />}
         {restore && restore.numbers.length > 0 && (
           <ul className="mset__restore">
             {restore.numbers.map((n) => (

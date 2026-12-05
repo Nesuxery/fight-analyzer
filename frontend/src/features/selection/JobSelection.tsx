@@ -6,6 +6,11 @@ import type { FighterAnchor, Job, PersonDetection, ScreenRect, SelectionCandidat
 import { useJob } from "../../hooks/useJob";
 import { COMMON_LABELS, MATCH_LABELS, SELECTION_LABELS as L, formatNumber } from "../../labels";
 import { MatchSettings } from "../match/MatchSettings";
+import { readReveal, storedRoundShown } from "../../model/reveal";
+import type { StorageLike } from "../../model/reveal";
+
+// "Sonucu gizle" (v2 Bölüm 5.3): how a round ended tells an early finish; shown as the result screen allows
+const localStore = (): StorageLike | null => (typeof window === "undefined" ? null : window.localStorage);
 import { RoiPicker } from "../match/RoiPicker";
 import { applyNameSuggestion, suggestionTargets } from "../match/roundEdit";
 import { NOT_IN_VIEW } from "../../model/analysis";
@@ -213,6 +218,7 @@ export function JobSelection({ jobId, params }: { jobId: string; params?: Select
     <MatchSettings
       bout={data.bout} rounds={data.rounds} broadcast={broadcast} roundNotes={data.round_notes}
       busy={settingsBusy} problem={settingsProblem}
+      endHidden={(r) => !storedRoundShown(readReveal(localStore, jobId), r)}
       onBout={(b) => saveSettings(api.setBout(jobId, { ...b, names: null }))}
       roi={broadcast ? {
         editing: roiEditing,

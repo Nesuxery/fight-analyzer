@@ -17,8 +17,10 @@ import type {
   JudgingResult,
   LiveRound,
 } from "../contracts/generated";
+import { SCHEMA_VERSION } from "../contracts/generated";
 import { DEMO_LABELS } from "../labels";
-import type { Assignment, Side } from "../model/analysis";
+import type { Assignment, Side, StatsView } from "../model/analysis";
+import type { MirrorRow } from "../model/mirror";
 import { sideOf } from "./analysis";
 import { DEMO_DURATION_S, DEMO_FPS, LEFT, RIGHT, SCRIPT_EVENTS } from "./script";
 
@@ -144,7 +146,7 @@ export function demoJudging(assignment: Assignment): JudgingResult | null {
   const totals = r1.judges.map((j) => ({ judge_id: j.judge_id, red: j.red!, blue: j.blue!, winner: j.winner }));
   const cards = totals.map((t) => `${t.red}-${t.blue}`).join(", ");
   return {
-    schema_version: "2.1.0", job_id: "0".repeat(32), data_origin: "demo", ai_estimate: true, disclaimer: DISCLAIMER,
+    schema_version: SCHEMA_VERSION, job_id: "0".repeat(32), data_origin: "demo", ai_estimate: true, disclaimer: DISCLAIMER,
     ruleset: "abc_2025", engine_version: 1, weights_version: "demo", seed: 0, samples: 1, scheduled_rounds: 1,
     round_length_s: DEMO_DURATION_S, rounds: [r1],
     outcome: {
@@ -168,11 +170,22 @@ export function demoLive(assignment: Assignment, t: number): LiveRound | null {
   const frame = Math.min(LAST_FRAME, Math.max(0, Math.floor(t * DEMO_FPS)));
   const ended = frame >= LAST_FRAME;
   return {
-    schema_version: "2.1.0", job_id: "0".repeat(32), data_origin: "demo", ai_estimate: true, disclaimer: DISCLAIMER,
+    schema_version: SCHEMA_VERSION, job_id: "0".repeat(32), data_origin: "demo", ai_estimate: true, disclaimer: DISCLAIMER,
     frame, phase: "round", round: 1, start_frame: 0, end_frame: LAST_FRAME, until_frame: frame, ongoing: !ended,
     fight_s: frame / DEMO_FPS, judged: judgedAt(ended ? DEMO_DURATION_S : Math.floor(t), s, ended),
     thresholds: THRESHOLDS,
   };
+}
+
+/** The mirror statistics of the demo's round in the judging tab: what the hand-written script has
+ * (strike and kick attempts, possible major events, estimated control), labelled Demo. */
+export function demoMirror(red: StatsView, blue: StatsView): MirrorRow[] {
+  return [
+    { key: "strikeAttempts", red: red.strikeAttempts, blue: blue.strikeAttempts },
+    { key: "kicks", red: red.kicks, blue: blue.kicks },
+    { key: "majorEvents", red: red.significant, blue: blue.significant },
+    { key: "controlEstimate", red: red.controlS, blue: blue.controlS, seconds: true },
+  ];
 }
 
 /** The demo's one round, for the timeline, the strip and the round card. */

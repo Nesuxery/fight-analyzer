@@ -83,7 +83,8 @@ test("the video stage and what is drawn over it look the same in both themes", (
   // --ink-edge is the hairline around the stage on the dark page, outside the picture
   const themed = new Set([...DARK_BLOCK.keys()].filter((name) => name !== "--ink-edge"));
   // classes of the stage and the overlays on it
-  const onStage = /(^|[\s,>+~(])\.(stage|majorwarn|idbadge|pick|strikes|pose-svg)(?![\w])(?:__[\w-]+|--[\w-]+)*/;
+  // the block, its elements (__x) and modifiers (--x); not a longer name such as .stages or .stagefoo
+  const onStage = /(^|[\s,>+~(])\.(stage|majorwarn|idbadge|pick|strikes|pose-svg)(?:__[\w-]+|--[\w-]+)*(?![\w-])/;
   const found = STYLES.flatMap((s) => rules(s.code)
     .filter((r) => onStage.test(r.selector))
     .flatMap((r) => [...r.body.matchAll(/var\((--[\w-]+)/g)]

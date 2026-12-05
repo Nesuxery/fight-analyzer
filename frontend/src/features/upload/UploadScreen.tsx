@@ -3,16 +3,21 @@ import type { ReactNode } from "react";
 import { api, urls } from "../../api/client";
 import { href, navigate } from "../../app/router";
 import { useTheme } from "../../app/useTheme";
-import type { Job, JobStatus } from "../../contracts/generated";
+import type { Job, JobStatus, MatchOutcome } from "../../contracts/generated";
 import { DEMO_POST_SELECTION_S, DEMO_PRE_SELECTION_S, useDemo } from "../../demo/DemoContext";
+import { demoJudging } from "../../demo/judging";
 import { renderDemo } from "../../demo/render";
 import { DEMO_DURATION_S, DEMO_FPS, DEMO_FRAME, SCRIPT_EVENTS } from "../../demo/script";
 import { useNow } from "../../hooks/useNow";
 import { usePolling } from "../../hooks/usePolling";
 import {
-  ERROR_LABELS, HISTORY_LABELS as H, JOB_STATUS_LABELS, STAGE_LABELS, UPLOAD_LABELS as L,
+  ERROR_LABELS, HISTORY_LABELS as H, JOB_STATUS_LABELS, SELECTION_LABELS, STAGE_LABELS, UPLOAD_LABELS as L,
   formatDateTime, formatNumber, jobScreen,
 } from "../../labels";
+import type { CornerNames } from "../../labels";
+import { readReveal, storedWhole } from "../../model/reveal";
+import type { StorageLike } from "../../model/reveal";
+import { outcomeLine } from "../result/outcomeText";
 import { formatClock } from "../../player/clock";
 import { Badge, Button, ButtonLink, DemoTag, EmptyState, Progress, SectionHeading, Skeleton } from "../../ui";
 import type { BadgeTone } from "../../ui";
@@ -174,6 +179,56 @@ function Thumb({ job }: { job: Job }) {
   );
 }
 
+const local = (): StorageLike | null => (typeof window === "undefined" ? null : window.localStorage);
+/** Outcomes asked this session, by analysis and its last change (null: none could be computed). */
+const outcomes = new Map<string, MatchOutcome | null>();
+
+/** The AI result of an analysis, asked once (GET /judging/outcome); undefined while it comes. */
+function useOutcome(job: Job, wanted: boolean): MatchOutcome | null | undefined {
+  const key = `${job.job_id}:${job.updated_at}`;
+  const [, setDone] = useState(0);
+  useEffect(() => {
+    if (!wanted || outcomes.has(key)) return;
+    const c = new AbortController();
+    api.judgingOutcome(job.job_id, c.signal).then((r) => r.outcome, () => (c.signal.aborted ? undefined : null))
+      .then((o) => {
+        if (o === undefined) return;
+        outcomes.set(key, o);
+        setDone((n) => n + 1);
+      });
+    return () => c.abort();
+  }, [wanted, key, job.job_id]);
+  return wanted ? outcomes.get(key) : undefined;
+}
+
+/** "AI tahmini: X kazandı · KO/TKO · R2 3:32", or "Sonuç gizli" while "Sonucu gizle" is on for it
+ * (v2 Bölüm 5.3: the list never shows a result the user has not reached). */
+function ResultLine({ outcome, hidden, names, demo = false }: {
+  outcome: MatchOutcome | null | undefined; hidden: boolean; names: CornerNames; demo?: boolean;
+}) {
+  if (hidden) return <span className="history__result history__result--hidden" title={H.resultHiddenTitle}>{H.resultHidden}</span>;
+  if (!outcome) return null;
+  const text = outcomeLine(outcome, names);
+  const won = outcome.winner && ["finish", "decision", "technical_decision", "dq"].includes(outcome.type)
+    && !(outcome.type === "finish" && !outcome.user_confirmed) ? outcome.winner : null;
+  return (
+    <span className="history__result">
+      {won && <span className={`history__dot history__dot--${won}`} aria-hidden="true" />}
+      {demo ? H.demoResultTitle(text) : H.resultTitle(text)}
+    </span>
+  );
+}
+
+function JobResultLine({ job }: { job: Job }) {
+  const judged = job.status === "completed" && job.outputs.events !== null && job.outputs.events !== undefined;
+  const hidden = judged && !storedWhole(readReveal(local, job.job_id));
+  const outcome = useOutcome(job, judged && !hidden);
+  if (!judged) return null;
+  const names = { red: job.fighters[0]?.display_name ?? SELECTION_LABELS.defaultNames.red,
+                  blue: job.fighters[1]?.display_name ?? SELECTION_LABELS.defaultNames.blue };
+  return <ResultLine outcome={outcome} hidden={hidden} names={names} />;
+}
+
 /** Number of detected events; empty until the events stage has run. */
 function EventCount({ count }: { count: number | null }) {
   return <span className="history__events num">{count === null ? "" : H.events(formatNumber(count))}</span>;
@@ -201,6 +256,7 @@ function HistoryRow({ job }: { job: Job }) {
         <span className="history__meta num">{meta}</span>
         {detail && <span className="history__detail">{detail}</span>}
         {active && <Progress value={job.progress} label={H.progress} className="history__progress" />}
+        <JobResultLine job={job} />
       </span>
       <EventCount count={job.outputs.events?.events ?? null} />
       {/* a failure carries an icon with its text, so it is not read as brand red */}
@@ -248,6 +304,8 @@ function DemoHistory() {
     ? Math.min(0.7, (now - state.startedAt) / 1000 / (DEMO_PRE_SELECTION_S + DEMO_POST_SELECTION_S))
     : 1;
   const meta = [H.demoMeta, `${DEMO_FRAME.width}×${DEMO_FRAME.height}`, `${DEMO_FPS} fps`, formatClock(DEMO_DURATION_S)].join(" · ");
+  // the Demo's hand-written cards (labelled Demo); none before the fighters are picked
+  const demoOutcome = demoJudging(state.assignment)?.outcome;
   return (
     <HistorySection total={1}>
       <ul className="history__list">
@@ -258,6 +316,9 @@ function DemoHistory() {
             <span className="history__meta num">{meta}</span>
             {running && <span className="history__detail">{H.demoRunning}</span>}
             {running && <Progress value={progress} label={H.progress} className="history__progress" />}
+            {!running && demoOutcome !== undefined && (
+              <ResultLine outcome={demoOutcome} hidden={!storedWhole(readReveal(local, "demo"))} names={state.names} demo />
+            )}
           </span>
           {/* the scripted events of the synthetic scene, once its "analysis" is done */}
           <EventCount count={running ? null : SCRIPT_EVENTS.length} />

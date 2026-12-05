@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { api } from "../../api/client";
 import type { FighterId, FinishMethod, Job, MatchEnding, MatchSetup, PointDeduction } from "../../contracts/generated";
-import { MATCH_EDITOR_LABELS as L } from "../../labels";
+import { MATCH_EDITOR_LABELS as L, REVEAL_LABELS } from "../../labels";
 
 export const FINISH_LABELS: Record<FinishMethod, string> = L.finish;
 const FINISHES = new Set<FinishMethod>(["ko_tko", "ko", "tko", "submission", "disqualification", "referee_stoppage"]);
@@ -27,11 +27,13 @@ export function withEnding(saved: MatchSetup | null, ending: MatchEnding): Match
  * stay as they are). A finish suggestion the user wants to correct ("Düzelt") is put into the form
  * with `prefill` (a new `n` each time).
  */
-export function MatchEditor({ jobId, saved, scheduled, names, onSaved, prefill = null }: {
+export function MatchEditor({ jobId, saved, scheduled, names, onSaved, prefill = null, endingHidden = false }: {
   jobId: string;
   saved: MatchSetup | null;
   scheduled: number;
   names: Record<"red" | "blue", string>;
+  /** "Sonucu gizle": the entered ending tells the result; the deductions stay editable. */
+  endingHidden?: boolean;
   onSaved: (job: Job) => void;
   prefill?: { ending: MatchEnding; n: number } | null;
 }) {
@@ -87,6 +89,7 @@ export function MatchEditor({ jobId, saved, scheduled, names, onSaved, prefill =
         <p className="medit__help">{L.help}</p>
       </header>
 
+      {endingHidden ? <p className="medit__help">{REVEAL_LABELS.ending}</p> : (
       <div className="medit__grid">
         <label className="medit__field">
           {L.ending}
@@ -126,7 +129,8 @@ export function MatchEditor({ jobId, saved, scheduled, names, onSaved, prefill =
           </>
         )}
       </div>
-      {ending.method === "accidental_foul" && <p className="medit__help">{L.foulHelp}</p>}
+      )}
+      {!endingHidden && ending.method === "accidental_foul" && <p className="medit__help">{L.foulHelp}</p>}
       {prefill && prefill.n === prefilled && dirty && <p className="medit__note" role="status">{L.prefilled}</p>}
 
       <div className="medit__deds">

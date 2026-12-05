@@ -12,7 +12,6 @@ import type {
   JudgingReason,
   JudgingResult,
   MatchEnding,
-  MatchOutcome,
 } from "../../contracts/generated";
 import {
   DAMAGE_LABELS,
@@ -20,6 +19,8 @@ import {
   DEMO_LABELS,
   EVENT_LIST_LABELS,
   JUDGING_LABELS as J,
+  REVEAL_LABELS,
+  VERDICT_LABELS,
 } from "../../labels";
 import type { CornerNames } from "../../labels";
 import type { TimelineEvent } from "../../model/analysis";
@@ -34,6 +35,8 @@ import {
   totalsText,
 } from "../../model/judging";
 import type { ConfirmMethod } from "../../model/judging";
+import { outcomeTitle } from "./outcomeText";
+export { outcomeLine, outcomeTitle } from "./outcomeText";
 import type { Clock } from "../../player/clock";
 import { formatClock } from "../../player/clock";
 import { FINISH_LABELS } from "./MatchEditor";
@@ -43,8 +46,8 @@ export function stopText(s: { method: FinishMethod; time_s: number | null }): st
   return J.stopped(J.stopMethod[s.method], s.time_s === null ? null : roundClock(s.time_s));
 }
 
-/** Where an event or damage signal is in the video (seconds), and what it was. */
-export type Evidence = { time: number; label: string; corner: Corner | null };
+/** Where an event or damage signal is in the video (seconds; its frame when known), and what it was. */
+export type Evidence = { time: number; label: string; corner: Corner | null; frame?: number };
 export type EvidenceIndex = Map<string, Evidence>;
 
 export function evidenceIndex(events: EventTimeline | null): EvidenceIndex {
@@ -52,11 +55,12 @@ export function evidenceIndex(events: EventTimeline | null): EvidenceIndex {
   if (!events) return out;
   for (const e of events.events) {
     const corner = e.actor === "fighter_a" ? "red" : e.actor === "fighter_b" ? "blue" : null;
-    out.set(e.event_id, { time: (e.peak_ms ?? e.start_ms) / 1000, label: EVENT_LIST_LABELS.chips[e.type], corner });
+    out.set(e.event_id, { time: (e.peak_ms ?? e.start_ms) / 1000, label: EVENT_LIST_LABELS.chips[e.type], corner,
+                          frame: e.peak_frame ?? e.start_frame });
   }
   for (const d of events.damage) {
     const corner = d.by_fighter === "fighter_a" ? "red" : "blue";
-    out.set(d.signal_id, { time: d.time_ms / 1000, label: DAMAGE_LABELS.types[d.type], corner });
+    out.set(d.signal_id, { time: d.time_ms / 1000, label: DAMAGE_LABELS.types[d.type], corner, frame: d.frame });
   }
   return out;
 }
@@ -165,32 +169,6 @@ export function Suggestion({ s, names, busy, onConfirm, onCorrect }: {
   );
 }
 
-export function outcomeTitle(o: MatchOutcome, s: FinishSuggestion | null, names: CornerNames): string {
-  const who = (c: Corner | null) => (c ? names[c] : null);
-  const type = o.decision_type ? J.decisionTypes[o.decision_type] : "";
-  switch (outcomeKind(o)) {
-    case "finish":
-      return J.outcome.finish(who(o.winner) ?? "—", o.method ? J.method[o.method] : "", o.round, roundClock(o.time_s));
-    case "finish_suggested":
-      return J.outcome.suggested(o.round ?? s?.round ?? 0, roundClock(o.time_s),
-                                 s ? J.suggestedMethod[s.method] : J.suggestedMethod.unknown);
-    case "decision":
-      return J.outcome.decision(who(o.winner), type);
-    case "technical_decision":
-      return J.outcome.technical(who(o.winner), type);
-    case "no_contest":
-      return J.outcome.noContest;
-    case "dq":
-      return J.outcome.dq(who(o.winner) ?? "—");
-    case "incomplete":
-      return J.outcome.incomplete(o.through_round, who(o.leader));
-    case "withheld": {
-      const r = o.summary_reasons.find((x) => x.code === "unmeasured_pivotal");
-      return J.outcome.withheld(String(r?.params.rounds ?? ""));
-    }
-  }
-}
-
 /** The parts of the decision line: "Ilia Topuria kazandı · KO/TKO · R2 3:32",
  * "Kırmızı kazandı · Bölünmüş karar · 29-28, 28-29, 29-28" (v2 Bölüm 5.1). */
 export function decisionParts(result: JudgingResult, names: CornerNames): { parts: string[]; awaiting: boolean } {
@@ -218,14 +196,41 @@ export function decisionParts(result: JudgingResult, names: CornerNames): { part
   }
 }
 
-/** The line under the score strip once the result is known. */
-export function DecisionLine({ result, names, demo, onConfirm }: {
+/** "Sonucu gizle" on the decision line: the state and its switch. */
+export interface RevealControl {
+  /** The whole result may be shown (off, or watched to its moment). */
+  whole: boolean;
+  onShow: () => void;
+  onHide: () => void;
+}
+
+/** The decision line while the result is hidden: what it waits for, and "Sonucu göster". */
+function HiddenLine({ reveal }: { reveal: RevealControl }) {
+  return (
+    <section className="decision decision--hidden" aria-label={D.region}>
+      <p className="decision__text">
+        <span>{REVEAL_LABELS.hidden}</span>
+        <span className="decision__help"> — {REVEAL_LABELS.hiddenHelp}</span>
+      </p>
+      <span className="decision__tags">
+        <button type="button" className="btn btn--sm" onClick={reveal.onShow}>{REVEAL_LABELS.show}</button>
+      </span>
+    </section>
+  );
+}
+
+/** The line under the score strip once the result is known ("Sonuç gizli" while it is hidden). */
+export function DecisionLine({ result, names, demo, onConfirm, reveal, onCard }: {
   result: JudgingResult;
   names: CornerNames;
   demo: boolean;
   /** Opens the confirmation of a finish found in the recording ("Özet" tab). */
   onConfirm?: () => void;
+  reveal?: RevealControl;
+  /** Opens the decision card over the video. */
+  onCard?: () => void;
 }) {
+  if (reveal && !reveal.whole) return <HiddenLine reveal={reveal} />;
   const o = result.outcome;
   const { parts, awaiting } = decisionParts(result, names);
   const kind = outcomeKind(o);
@@ -248,6 +253,16 @@ export function DecisionLine({ result, names, demo, onConfirm }: {
                                 title={kind === "finish_suggested" ? J.suggestionLevelHelp : undefined} />}
         {awaiting && onConfirm && (
           <button type="button" className="btn btn--sm" onClick={onConfirm}>{D.confirm}</button>
+        )}
+        {onCard && (
+          <button type="button" className="btn btn--sm btn--ghost" title={VERDICT_LABELS.openTitle} onClick={onCard}>
+            {VERDICT_LABELS.open}
+          </button>
+        )}
+        {reveal && (
+          <button type="button" className="btn btn--sm btn--ghost" title={REVEAL_LABELS.hideTitle} onClick={reveal.onHide}>
+            {REVEAL_LABELS.hide}
+          </button>
         )}
       </span>
     </section>

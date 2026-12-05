@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { DEMO_LABELS, JUDGING_LABELS as J, RESULT_LABELS, SIDE_LABEL, STRIP_LABELS as L, UI_LABELS } from "../../labels";
+import { DEMO_LABELS, JUDGING_LABELS as J, RESULT_LABELS, REVEAL_LABELS, SIDE_LABEL, STRIP_LABELS as L, UI_LABELS } from "../../labels";
 import type { CornerNames } from "../../labels";
 import type { Side } from "../../model/analysis";
 import { roundClock } from "../../model/judging";
@@ -64,6 +64,8 @@ function cellText(cell: StripCell, names: CornerNames): string {
       return cell.confirmed ? J.notFoughtHelp : L.notFoughtSuggested;
     case "pending":
       return L.loading;
+    case "hidden":
+      return REVEAL_LABELS.cell;
   }
 }
 
@@ -81,6 +83,8 @@ function CellBody({ cell, scores }: { cell: StripCell; scores: string[] }) {
       return <span className="strip__none">{cell.confirmed ? L.notFought : UI_LABELS.noValue}</span>;
     case "pending":
       return <span className="strip__none">…</span>;
+    case "hidden":
+      return <span className="strip__none">{UI_LABELS.noValue}</span>;
     default:
       return scores.length > 0 ? (
         <span className={`strip__scores num${cell.kind === "unmeasured" ? " is-unsure" : ""}`}>
@@ -99,7 +103,7 @@ function Cell({ cell, names, current, onRound }: {
   const judges = "judges" in cell ? cell.judges : [];
   const winner = cell.kind === "score" || cell.kind === "unmeasured" || cell.kind === "stopped" ? cell.winner : null;
   const scores = judges.map((j) => scoreText(j) ?? UI_LABELS.noValue);
-  const title = (cell.kind === "stopped" || cell.kind === "not_fought"
+  const title = (cell.kind === "stopped" || cell.kind === "not_fought" || cell.kind === "hidden"
     ? `${L.round(cell.index)} · ${cellText(cell, names)}`
     : L.cellTitle(cell.index, judges.map((j, k) => `${j.id} ${scores[k]}`).join(", ") || UI_LABELS.noValue,
                   cellText(cell, names))) + (current ? ` · ${L.current}` : "");
@@ -135,10 +139,13 @@ function Cell({ cell, names, current, onRound }: {
  * and the time, the rounds after it "yapılmadı". An AI estimate (or the Demo's hand-written cards,
  * "Demo verisi"); never an official result.
  */
-export function ScoreStrip({ names, cells, totals, current, demo, status, actions, onRound }: {
+export function ScoreStrip({ names, cells, totals, totalsHidden = false, current, demo, status, actions, onRound }: {
   names: CornerNames;
+  /** As "Sonucu gizle" shows them (model/reveal.ts → gateCells). */
   cells: StripCell[];
   totals: { totals: StripTotal[]; through: number | null };
+  /** "Sonucu gizle": the totals wait for the whole result. */
+  totalsHidden?: boolean;
   /** The round being played. */
   current: number | null;
   demo: boolean;
@@ -155,14 +162,14 @@ export function ScoreStrip({ names, cells, totals, current, demo, status, action
         <ol className="strip__rounds" aria-label={L.title}>
           {cells.map((c) => <Cell key={c.index} cell={c} names={names} current={current === c.index} onRound={onRound} />)}
         </ol>
-        <div className="strip__total" title={L.totalsTitle(totals.through)}>
+        <div className="strip__total" title={totalsHidden ? REVEAL_LABELS.totals : L.totalsTitle(totals.through)}>
           <span className="strip__r">{L.total}</span>
-          {totals.totals.length > 0 ? (
+          {totalsHidden ? <span className="strip__none">{UI_LABELS.noValue}</span> : totals.totals.length > 0 ? (
             <span className="strip__scores num">
               {totals.totals.map((t) => <span key={t.id}>{t.red}-{t.blue}</span>)}
             </span>
           ) : <span className="strip__none">{UI_LABELS.noValue}</span>}
-          {totals.through !== null && <span className="strip__through">{L.through(totals.through)}</span>}
+          {!totalsHidden && totals.through !== null && <span className="strip__through">{L.through(totals.through)}</span>}
         </div>
       </div>
       <Name side="blue" name={names.blue} onRename={actions.onRename} />

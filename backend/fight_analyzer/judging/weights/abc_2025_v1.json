@@ -85,6 +85,11 @@
     "grappling_hidden_share": 0.15,
     "unmeasured_unknown_share": 0.5
   },
+  "data_quality": {
+    "good_measured_share": 0.85,
+    "fair_measured_share": 0.6,
+    "issue_min_share": 0.1
+  },
   "visibility": {
     "facing_away_factor": 1.0,
     "min_gap": 1.15,

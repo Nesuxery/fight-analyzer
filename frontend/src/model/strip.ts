@@ -27,7 +27,9 @@ export type StripCell =
    * stoppage ("yapılmadı"); else only a finish found in the recording says so. */
   | { index: number; kind: "not_fought"; confirmed: boolean }
   /** No result yet. */
-  | { index: number; kind: "pending" };
+  | { index: number; kind: "pending" }
+  /** "Sonucu gizle": the round's end was not watched yet (model/reveal.ts). */
+  | { index: number; kind: "hidden" };
 
 export interface StripTotal {
   id: string;

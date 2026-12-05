@@ -1,7 +1,7 @@
 # Proje notları: önemli kararlar ve kalan işler
 
-Son güncelleme: 5 Aralık 2026 (v2 Bölüm 5a onaylandı ve düzeltmeleri yapıldı; (b) için notlar hazır;
-ayrıntı "Sonuç deneyimi (v2 Bölüm 5)" başlığında). Ayrıntılı
+Son güncelleme: 6 Aralık 2026 (v2 Bölüm 5b: karar kartı, "Sonucu gizle", Hakem kartları sekmesi; şema
+2.2.0, motor 3; ayrıntı "Sonuç deneyimi (v2 Bölüm 5)" başlığında). Ayrıntılı
 teknik açıklama [README.md](README.md), kullanım [docs/KULLANIM.md](docs/KULLANIM.md).
 v2 kuralları kökteki [CLAUDE.md](CLAUDE.md) dosyasında; bu notlarla çeliştiği yerde
 CLAUDE.md geçerlidir.
@@ -1361,27 +1361,142 @@ düzeltmeler:
   raunt kartı aynı; R1 sonu kartı ve R2 ortası canlı kart değişmedi. Koyu ve açık temada bakıldı; sonra
   kopyanın bitişi yeniden "girilmedi" yapıldı.
 
-**(b) için notlar (karar ekranı, "Sonucu gizle", Hakem kartları sekmesi).**
-- **Sonucu gizle ve durdurma kuralı:** onaylı bitişte şeridin "KO/TKO 3:32" ve "yapılmadı" hücreleri ile
-  "R1 sonuna kadar" yazısı sonucu ele verir. Gizleme açıkken oynatmanın geçmediği rauntların hücreleri
-  (durduğu raunt ve sonrası dahil) boş kalmalı; toplam yalnızca geçilen rauntlardan ya da hiç. Özet'in
-  raunt listesi, Hakem kartları tablosu ve raunt kartının "Maç bitti" satırı da aynı geçidi kullanmalı
-  (tek yer: `stripCells`'in üstüne "izlenen en ileri kare" filtresi).
-- **Karar kartı:** onaylı durdurmada kartta hakem toplamları değil bitiş bilgisi (yöntem, raunt, süre);
-  hakem kartları gösterilecekse "R1 sonuna kadar" etiketiyle. Teknik kararda kartlar (yarım raunt dahil).
-  Sonuçsuz ve beraberlik nötr kart. Açılma anı: video sonu ya da onaylı bitiş anı (`outcome.round` +
-  `time_s` → kare; süre yoksa durduğu raundun son karesi).
-- **Raunt kartı küçük açığı:** hakem sonucu henüz gelmemişken durduğu raundun son karesine gelinirse
-  canlı kart kısa bir an hakem kartlarını gösterebilir (durdurma bilgisi `JudgingResult`'tan geliyor).
-  (b)'de karar kartıyla birlikte ele alınabilir (ör. sonuç yokken bitmiş raunt kartlarını bekletmek).
-- **Hakem kartları sekmesi yeniden kurulurken** durduğu raunt bölümü puansız kalır (faz dağılımı, ayna
-  istatistikler, üstünlükler, önemli anlar bitişe kadar; hakem skorları ve güven yok); sonraki rauntlar
-  "Yapılmadı". Veri kalitesi derecesi (İyi / Orta / Düşük) motora eklenirse `ENGINE_VERSION` 3.
-- **(c) için:** skor kartı PNG/PDF, raunt CSV'si ve MP4 skor şeridi aynı kuralı uygulamalı. Arka uçta
-  durduğu rauntu bulan tek bir yardımcı yok (yalnızca `outcome.before_stop` toplamlar için); dışa aktarma
-  için orada bir yardımcı yazılıp arayüzün `stoppage` kuralıyla aynı olduğu testle bağlanmalı. Dışa
-  aktarılan JSON'da `judging.rounds[]` durduğu raundun tahminini taşımaya devam ediyor; (c)'de bir alanla
-  işaretlenip işaretlenmeyeceği karar verilecek.
+**(b) Karar kartı, "Sonucu gizle" ve Hakem kartları sekmesi (6 Aralık 2026).** Onaylı plandaki (b)
+maddeleri ve yukarıdaki notlar. Şema **2.2.0**, motor sürümü **3**.
+- **Sonucu gizle** (tek yer `frontend/src/model/reveal.ts`, tarayıcı bağlantısı `hooks/useReveal.ts`):
+  - Varsayılan açık; tercih, izlenen en ileri kare ve sonucun anı analiz başına
+    `localStorage["fight-analyzer.reveal.<iş>"]` (Demo: `.demo`). Okuma ve yazma try/catch'li.
+  - **İzlenen = gösterilen en ileri kare** (oynatma ya da atlama). Atlamak kullanıcının kendi adımı,
+    canlı kart da hiçbir zaman ekrandaki karenin ötesini göstermez. Oynatırken durum yalnızca bir eşik
+    geçilince değişir (raunt sonları, sonucun anı); ekran kare başına iki kez çizilmez. Depoya en çok
+    saniyede bir, değişiklikte ve ekrandan çıkarken yazılır.
+  - Bir raundun kartları son karesi gösterilince açılır. Sonucun tamamı, sonucun anı gösterilince
+    açılır: onaylı durdurmanın raunt sonu, yoksa videonun son yarım saniyesi (video bildirilen uzunluğundan
+    bir kare kısa bitebilir). Sonucun tamamı = toplamlar, karar satırı, Özet'teki sonuç ve bitiş önerisi,
+    Maç bilgileri'ndeki girilmiş bitiş, durduğu raunt ve "yapılmadı" rauntlar, Maç ayarları'ndaki
+    "kısmi" / "bitişte kalan süre" (Özet'te ve seçim ekranında), geçmiş satırı.
+  - Gizliyken şerit, Özet listesi ve Hakem kartları planlanan her rauntu gösterir: motor rauntları
+    durdurmaya kadar listelediği için eksik satır bitişi ele verirdi (incelemede bulundu).
+  - "Sonucu göster" ve "Sonucu gizle" karar satırında. Yeniden gizlemek izleneni sıfırlar; oynatma
+    anı sonucun anının ötesindeyse ilk hareketle yine açılır (tasarım gereği).
+  - Sayfa başlığı en fazla adlar: "Kırmızı – Mavi · Fight Analyzer".
+  - Bütün kalanlar (karar 1-A): zaman çizelgesi (dışlanan "Maç sonrası" bölümü ve ipucu dahil), olay
+    listesi, momentum, istatistikler, Veri kalitesi.
+- **Karar kartı** (`DecisionCard.tsx`, içerik `model/verdict.ts`):
+  - Oynatma sonucun anını geçince videonun üstünde, sahne içinde açılır (tam ekranda da görünür).
+    Onaylı durdurmada video o anda durur. Bitişle birlikte gelen duraklatma da oynatma sayılır
+    (arka planda biten video). Karar satırındaki "Karar kartı" yeniden açar.
+  - İçerik: kazananın köşe renginde üst çizgi, "KAZANAN", ad, yöntem ve süre, üç hakemin toplamı
+    (sayarak; durdurmada "Hakem kartları (R1 sonuna kadar)"), "Neden kazandı?" (`summary_reasons`'ın ilk
+    üçü), güven, "AI tahmini — resmi sonuç değildir" (Demo'da "Demo verisi — gerçek bir sonuç değildir").
+  - Beraberlik, sonuçsuz, eksik kayıt, "Kesin tahmin yok" ve onaylanmamış öneri: rozetsiz nötr kart.
+    Öneride "Özette onayla" düğmesi var.
+  - Düğmeler: "Kartları incele" (sekmeye geçer ve odağı oraya taşır), "Tekrar izle" (durdurmada
+    10 sn öncesinden, raundun başından önce değil; yoksa ilk rauntun başından), "Dışa aktar" (Demo'da
+    yok).
+  - Kapanış: Esc (açık bir diyalog Esc'i almadıysa), "Kapat", kartın dışına tıklama ya da
+    "Sonucu gizle".
+  - Animasyon 200 ms opaklık ve ölçek; azaltılmış hareket tercihinde yok, skorlar da sayılmaz.
+  - Odak karta geçer, kapanınca geri döner. Ad kutusunda yazarken kart kendiliğinden açılırsa odak
+    alınmaz. Diyaloğun adı "KAZANAN" + başlık.
+  - Renk: iki temada aynı beyaz kart. Yeni sahne tokenları `--stage-card*` yalnızca `:root`'ta; metin
+    ve işaret çiftleri `tokens.test.ts`'te.
+- **Hakem kartları (AI) sekmesi** (`JudgingPanel.tsx`): üstte raunt tablosu ("Ayrıntı" bölüme götürür),
+  altında raunt başına bölüm:
+  - faz dağılımı çubuğu (`model/mirror.ts` → `phaseShares`; mesafe, klinç, yer, geçiş, bilinmiyor;
+    ton ve desenle ayrılır, sayfada 3:1 tokenlar);
+  - ayna istatistikler: önemli isabet ve deneme, kafa / gövde / bacak, knockdown, takedown ve denemesi,
+    yer kontrolü, aktif kontrol, submission girişimi. Kaynak `GET /features`'ın raunt kapsamı; sekme
+    açılınca bir kez, veri anahtarıyla istenir;
+  - kararı veren kriter, hasar ve güreş üstünlüğü, dövüşçü özeti, güven;
+  - üç hakem ve katlanır gerekçeleri;
+  - önemli anlar: `top_attacks`, küçük kare görüntüsüyle, tıklayınca video 1 sn öncesine gider;
+  - veri kalitesi rozeti ve ayrıntısı.
+  Durduğu raunt bitişe kadar olanlarla, hakem skoru ve güven olmadan gösterilir. Demo'da elle yazılmış
+  dört satır karşılaştırma ve sentetik sahneden çizilen küçük kareler var.
+- **Veri kalitesi rozeti** (`judging/data_quality.py`, eşikler ağırlık dosyasının `data_quality`
+  bloğu: İyi ≥ %85 ölçülen, Orta ≥ %60, neden ≥ %10):
+  - Düşük: iki dövüşçünün birlikte ölçüldüğü süre yok, %60'ın altında, veri yetersiz ya da raunt
+    "Ölçülemedi". Orta: %85'in altında ya da grappling'in çoğu bilinmiyor. Puana girmez.
+  - Nedenler: ölçülemeyen süre; izleme nedenleri eksik görüntü / kamera / örtüşme / düşük görüntü
+    kalitesi (iki dövüşçüden kötü olanı); grappling ölçülemedi. Payı en büyük olan önce. Paylar 3
+    basamakla karşılaştırılır, böylece tam %10 da sayılır.
+  - Plan "görüntü kalitesi ölçülmüyor" diyordu, ama izleme özetinde `image` nedeni var; o da gösteriliyor.
+  - Canlı kartta izleme özeti yok: derece aynı paylardan, nedenlerde izleme nedenleri yok.
+- **Yeni uçlar:**
+  - `GET /jobs/{id}/judging/outcome` → `JudgingOutcome`: aynı önbellekli sonucun yalnızca `outcome`
+    kısmı.
+  - `GET /jobs/{id}/frames/{n}.jpg`: 320 px JPEG, `jobs/<iş>/frames/<video anahtarı>-<kare>.jpg`.
+    Yeni analiz kopyasında klasör baştan; en fazla 200 dosya, en eskiler silinir. Windows'ta kullanımdaki
+    dosya sonra silinir; aynı kareyi iki istek yazarsa var olan kullanılır. Geçmiş küçük resminden
+    ayrı tutulur (o kendi eski dosyalarını siler).
+- **Geçmiş listesi:**
+  - Tamamlanmış analizde satırın altında "AI tahmini: X kazandı · KO/TKO · R2 3:32"; köşe renginde
+    nokta yalnızca adı geçen kazananda. Öneri "Bitiş önerisi: R2 3:32 — onay bekliyor" yazar.
+  - Gizliyse "Sonuç gizli"; analiz hiç açılmadıysa da gizli.
+  - Sonuç oturumda iş başına bir kez istenir (`useOutcome`; iş değişince yeniden). Demo satırı
+    "Demo verisi: …".
+  - Metinler `outcomeText.ts`'te; geçmiş ekranı sonuç bileşenlerini yüklemesin diye ayrıldı.
+- **Raunt kartı:** hakem sonucu gelmeden bitmiş bir raundun kartları gösterilmez ("Hesaplanıyor…");
+  durdurma bilgisi o sonuçtan geliyor.
+- **Saat:** `VideoClock` videonun bitişinde son kareyi oynatma anı sayar. Arka plandaki sayfa kare
+  bildirmediği için bitişi bekleyenler (karar kartı, gizleme) onu yine görür.
+- **Testler:**
+  - pytest `tests/test_judging_badges.py` (7): derecenin eşikleri, nedenlerin sırası ve %10 sınırı,
+    motorun rozeti ve `ENGINE_VERSION` 3, `/judging/outcome` = `/judging`'in sonucu, kare dosyası (bir
+    kez yazılır, 320 px, küçük resimle karışmaz, yeni kopyada temizlenir, KEEP sınırı), `/frames` ucu
+    (JPEG, 404'ler).
+  - node `tests/result-reveal.test.ts` (6): sonucun anı (durdurma, öneri, kuyruk), raunt raunt açılma,
+    eşikler, yeniden gizleme, depodan güvenli okuma ve başka ekranın okuması, karar kartının
+    rozeti / toplamları / tekrar izleme karesi, ayna satırları ve faz payları.
+  - `tokens.test.ts`'e kartın çiftleri eklendi. `semantic-tokens.test.ts`'in sahne seçici regex'i düzeltildi:
+    eskiden `.stage__x` gibi öğe seçicilerini hiç yakalamıyordu. Düzeltmeyle bir ihlal çıkmadı.
+- **Tarayıcıda denetlendi** (karalama sunucusu, Topuria–Volkanovski kopyası; sonra bitiş yeniden
+  "girilmedi"):
+  - varsayılan gizli: şerit, toplam, karar satırı, Özet, girilmiş bitiş, "kısmi" gizli; sayfa
+    başlığı adlar;
+  - R1'in son karesinde R1 açılıp depoya yazıldı;
+  - videonun sonu oynatılınca 16201. karede kart ve sonuç açıldı;
+  - onaylı KO'da kart 15914'te açıldı ve video durdu; kartta "KAZANAN Ilia Topuria · KO/TKO · R2 3:32 ·
+    Hakem kartları (R1 sonuna kadar)";
+  - Hakem kartları bölümleri, kareler (ilk üretim kare başına 0,6–1,5 sn, sonra diskten), "Veri
+    kalitesi: İyi · ölçülemeyen süre %11";
+  - Demo'da kart, Esc, "Kartları incele";
+  - koyu ve açık tema (kart iki temada beyaz);
+  - geçmiş listesi: varsayılan "Sonuç gizli".
+  Not: bu bölmede ekran görüntüsü sayfayı büyütüp kırpıyor; yerleşim JS ölçümüyle doğrulandı. Bölme
+  gizliyken video kare bildirmiyor; oynatma denemeleri görünür bölmede yapıldı.
+- **Bağımsız inceleme** (iki salt okunur ajan, her bulguya bir kuşkucu): 21 bulgudan 16'sı gerçek
+  çıktı ve düzeltildi. Bunlar: gizliyken Hakem kartları'nın eksik rauntları; geçmiş satırında görünmeyen
+  "AI tahmini"; arka planda biten videoda açılmayan kart; "Sonucu gizle" sonrası açık kalan kart; seçim
+  ekranında gizlenmeyen "kısmi"; kartın ad kutusundan odak alması ve diyalog adı; faz çubuğunun
+  1,3:1 "Geçiş" dilimi; Ayrıntı düğmesinin adı ve başlık düzeyi; veri kalitesinde %10 sınırı ve
+  ulaşılamayan yedek yol; sahne regex'i; kare önbelleğinde Windows yarışı. Tasarım gereği ya da
+  ulaşılamaz bulunanlar: oynatırken ileri atlamanın kartı açması, sonun ötesinde yeniden gizlemenin
+  hemen açılması, aynı ekranda iş değişimi, `/judging/outcome`'ın maliyeti, şemada varsayılanlı
+  alanların "required" görünmesi.
+- **Bilinen sınırlar:**
+  - Kareler ilk istekte 0,6–1,5 sn sürer (cv2 ile anahtar kareden çözme).
+  - Geçmiş satırı, sonucun anını sonuç ekranının son hesabından okur. Bitiş ekran dışında
+    değişirse (ör. API ile) ekran yeniden açılana kadar eski anı kullanır.
+  - Zaman çizelgesindeki "Maç sonrası" dışlaması ve raunt ayırıcıları erken bitişi gösterebilir
+    (karar 1-A).
+  - Dar sahnede (< 400 px yükseklik) kart içinde kaydırılır.
+  - Ana parça 392 → 407 kB (geçmiş listesinin sonuç satırı ve yeni metinler; 500 kB uyarısının altında),
+    sonuç ekranı parçası 149 kB.
+
+**(c) için notlar (kullanıcı kartı, resmi sonuç, dışa aktarma).**
+- Skor kartı PNG/PDF, raunt CSV'si ve MP4 skor şeridi durdurma kuralını uygulamalı. Arka uçta durduğu
+  rauntu bulan tek bir yardımcı yok (yalnızca `outcome.before_stop` toplamlar için). Dışa aktarma için
+  orada bir yardımcı yazılıp arayüzün `stoppage` kuralıyla aynı olduğu testle bağlanmalı. JSON'da
+  `judging.rounds[]` durduğu raundun tahminini taşımaya devam ediyor; bir alanla işaretlenip
+  işaretlenmeyeceğine karar verilecek.
+- "Sonucu gizle" dışa aktarma önizlemelerini de kapsar (plan 5.3). (c)'de skor kartı önizlemesi
+  `model/reveal.ts` geçidinden geçmeli; Dışa aktar sekmesinde bugün sonuç önizlemesi yok.
+- MP4 "Skor şeridi" katmanı varsayılan kapalı (karar 5-B); hücreler videoda raunt bittikçe dolar
+  (gizleme kuralıyla aynı mantık: raunt sonu, sonucun anı).
+- Kullanıcı kartı ve resmi sonuç kişiye aittir: `FighterId` ile saklanır, `swap_corners`'a eklenir,
+  testlenir.
 
 ### Sonraki oturumlar için başlangıç notu (27 Kasım 2026)
 (b) onaylandı; 3b kararları uygulandı (yukarıda) ve onaylandı (27 Kasım 2026); gizli rakip tahmini

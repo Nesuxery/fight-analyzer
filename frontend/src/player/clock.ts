@@ -219,6 +219,12 @@ export class VideoClock implements Clock {
     }
     const onState = (e: Event) => {
       if (e.type === "ratechange") this.rate = video.playbackRate;
+      // at the end the last frame counts as presented even when no frame callback came for it (a page
+      // in the background presents no frames): what waits for the end must see it
+      if (e.type === "ended" && video.currentTime !== this.presented) {
+        present(video.currentTime);
+        return;
+      }
       if (!supported) {
         if (e.type === "play") this.raf = requestAnimationFrame(poll);
         else if (video.currentTime !== this.presented) {

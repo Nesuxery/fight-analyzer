@@ -156,6 +156,24 @@ class Eligibility(_Part):
         return self
 
 
+class DataQualityGrades(_Part):
+    """The data quality badge of a round (İyi / Orta / Düşük, v2 Bölüm 5.5): shown beside the
+    cards, never part of the score. 'measured' is the fight time with both fighters measured.
+    Below `fair_measured_share`, with too little data or a round 'Ölçülemedi' it is 'Düşük'; below
+    `good_measured_share` or with the grappling mostly unknown 'Orta'; otherwise 'İyi'. A reason
+    is listed from `issue_min_share` of the fight time."""
+
+    good_measured_share: float = Field(ge=0, le=1)
+    fair_measured_share: float = Field(ge=0, le=1)
+    issue_min_share: float = Field(gt=0, le=1)
+
+    @model_validator(mode="after")
+    def _levels(self) -> DataQualityGrades:
+        if self.fair_measured_share > self.good_measured_share:
+            raise ValueError("data_quality: 'Orta' must not start above 'İyi'")
+        return self
+
+
 class Visibility(_Part):
     """Sensitivity to how well the camera saw each fighter (confidence only, never the score)."""
 
@@ -244,6 +262,7 @@ class Weights(_Part):
     dominance_levels: DominanceLevels
     edges: Edges
     eligibility: Eligibility
+    data_quality: DataQualityGrades
     visibility: Visibility
     monte_carlo: MonteCarlo
     unseen: Unseen

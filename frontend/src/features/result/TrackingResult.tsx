@@ -5,6 +5,7 @@ import type {
   BroadcastTimeline,
   CorrectionList,
   EventTimeline,
+  FeatureReport,
   Job,
   JudgingResult,
   LiveRound,
@@ -14,12 +15,14 @@ import type {
   TrackingTimeline,
 } from "../../contracts/generated";
 import { usePoseFrames } from "../../hooks/usePoseFrames";
+import { useReveal } from "../../hooks/useReveal";
 import {
   CORRECTION_LABELS,
   EVENT_TAG_LABELS,
   EXCLUSION_LABELS,
   OUTDATED_LABELS,
   RESULT_LABELS,
+  REVEAL_LABELS,
   ROUND_EDIT_LABELS,
   SCOPE_LABELS,
   SELECTION_LABELS,
@@ -31,6 +34,10 @@ import { IconAlert } from "../../ui/icons";
 import { addRound, editsOf, moveEdge, removeRound } from "../match/roundEdit";
 import type { Side } from "../../model/analysis";
 import { untilFrameFor } from "../../model/features";
+import { stoppage } from "../../model/judging";
+import { mirrorOf, roundScope } from "../../model/mirror";
+import { endFrame, gateCells, revealSteps, roundShown } from "../../model/reveal";
+import { replayFrame } from "../../model/verdict";
 import { roundClockAt } from "../../model/roundClock";
 import { roundAt, stripCells, stripTotals } from "../../model/strip";
 import { OVERLAY_STYLE } from "../../contracts/overlayStyle";
@@ -61,6 +68,7 @@ import { OverlayCanvas } from "../../player/OverlayCanvas";
 import { bodyCenter } from "../../player/overlay";
 import type { OverlayFlash, OverlayPerson, OverlayRing, OverlayScene } from "../../player/overlay";
 import { CorrectionDialog } from "./CorrectionDialog";
+import { DecisionCard } from "./DecisionCard";
 import type { CorrectionTarget } from "./CorrectionDialog";
 import { EventList } from "./EventList";
 import type { EventEditing } from "./EventList";
@@ -69,7 +77,9 @@ import { ExportPanel } from "./ExportPanel";
 import { FeaturesPanel } from "./FeaturesPanel";
 import type { MovementOf } from "./FeaturesPanel";
 import { JudgingPanel } from "./JudgingPanel";
+import type { MirrorOf, RevealView } from "./JudgingPanel";
 import { DecisionLine, evidenceIndex } from "./judgingParts";
+import type { Evidence } from "./judgingParts";
 import { MomentumBar } from "./MomentumBar";
 import { MomentumPanel } from "./MomentumPanel";
 import { PlaybackBar, SKIP_S } from "./PlaybackBar";
@@ -99,6 +109,8 @@ function isTyping(target: EventTarget | null): boolean {
 type Tab = "summary" | "judging" | "stats" | "events" | "quality" | "export";
 /** Paused, the live card asks once the playhead has rested this long (dragging, frame stepping). */
 const LIVE_PAUSED_DELAY_MS = 200;
+/** "Tekrar izle" on the decision card starts a stoppage this long before it. */
+const REPLAY_LEAD_S = 10;
 const TABS: readonly { id: Tab; label: string }[] = [
   { id: "summary", label: R.tabs.summary },
   { id: "judging", label: R.tabs.judging },
@@ -243,6 +255,14 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === "Escape") {
+        // the decision card; not when another popup (a dialog, a menu) already took this Esc
+        if (cardOpenRef.current && !e.defaultPrevented && !document.querySelector("dialog[open]")) {
+          e.preventDefault();
+          setCardOpen(false);
+        }
+        return;
+      }
       if (e.key === " " && !isTyping(e.target)) {
         e.preventDefault();
         clock.toggle();
@@ -339,6 +359,69 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
     setTab("summary");
     setFocusSettings((n) => n + 1);
   };
+
+  // "Sonucu gizle" (v2 Bölüm 5.3): the result shows only what was watched, per analysis
+  const lastFrame = video.frame_count - 1;
+  const end = useMemo(() => endFrame(judged, job.rounds, lastFrame, Math.round(video.fps / 2)),
+                      [judged, job.rounds, lastFrame, video.fps]);
+  const steps = useMemo(() => revealSteps(job.rounds, end), [job.rounds, end]);
+  const { reveal, whole, show: showResult, hide: hideResult } = useReveal(job.job_id, frame, steps, end);
+  const shownCells = useMemo(() => gateCells(cells, job.rounds, reveal, end), [cells, job.rounds, reveal, end]);
+  const revealView: RevealView = { whole, round: (n) => roundShown(n, job.rounds, reveal, end), onShow: showResult };
+
+  // the decision card (v2 Bölüm 5.4): opens when the playback reaches the result's moment
+  const [cardOpen, setCardOpen] = useState(false);
+  const cardOpenRef = useRef(false);
+  cardOpenRef.current = cardOpen;
+  const passed = useRef({ frame, playing: snap.playing });
+  useEffect(() => {
+    const before = passed.current;
+    // a pause that comes with the end (before the last frame is presented) is still the playback
+    passed.current = { frame, playing: snap.playing || (before.playing && frame === before.frame) };
+    if (!judged || !(before.playing || snap.playing) || before.frame >= end || frame < end) return;
+    setCardOpen(true);
+    if (end < lastFrame - Math.round(video.fps / 2)) clock.pause(); // a stoppage: the moment stays on screen
+  }, [frame, snap.playing, end, judged, lastFrame, video.fps, clock]);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const toTab = (t: Tab) => {
+    setCardOpen(false);
+    setTab(t);
+    requestAnimationFrame(() => {
+      tabsRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+      document.getElementById(`result-tabs-tab-${t}`)?.focus({ preventScroll: true });
+    });
+  };
+  const replay = () => {
+    setCardOpen(false);
+    const stop = judged ? stoppage(judged) : null;
+    clock.seek((replayFrame(job.rounds, stop, Math.round(REPLAY_LEAD_S * video.fps)) + 0.5) / video.fps);
+    clock.play();
+  };
+
+  // the browser tab's title: the names at most, never the result
+  useEffect(() => {
+    document.title = REVEAL_LABELS.title(names.red, names.blue);
+    return () => { document.title = REVEAL_LABELS.appTitle; };
+  }, [names.red, names.blue]);
+
+  // the mirror statistics of the judging tab: the round features (GET /features), asked when it opens
+  const featuresKey = `${eventsKey ?? ""}|${scoringKey ?? ""}|${correctionsKey}|${matchKey}`;
+  const [report, setReport] = useState<{ key: string; report: FeatureReport | null } | null>(null);
+  useEffect(() => {
+    if (tab !== "judging" || !eventsKey || report?.key === featuresKey) return;
+    const c = new AbortController();
+    api.features(job.job_id, null, c.signal).then((r) => setReport({ key: featuresKey, report: r }), () => {
+      if (!c.signal.aborted) setReport({ key: featuresKey, report: null });
+    });
+    return () => c.abort();
+  }, [tab, job.job_id, eventsKey, featuresKey, report?.key]);
+  const mirror: MirrorOf = (n) => {
+    if (report?.key !== featuresKey) return "loading";
+    const sc = report.report ? roundScope(report.report.scopes, n) : null;
+    return sc ? mirrorOf(sc) : null;
+  };
+  const thumb = (e: Evidence) => (e.frame === undefined ? null
+    : <img src={urls.frame(job.job_id, e.frame, av.cache_key)} alt="" loading="lazy" decoding="async" width={160} height={90} />);
   const warnings = events && layers.strikes ? effectsAt(events.events, snap.time, excludedIds).warnings : [];
 
   // What the overlay draws for the frame presented at `time` (called per video frame).
@@ -438,7 +521,7 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
 
   return (
     <div className="result">
-      <ScoreStrip names={names} cells={cells} totals={totalsOf} current={current} demo={false}
+      <ScoreStrip names={names} cells={shownCells} totals={totalsOf} totalsHidden={!whole} current={current} demo={false}
                   status={!eventsKey ? R.noMotion : judgingProblem ? STRIP_LABELS.failed : judged ? null
                     : STRIP_LABELS.loading}
                   actions={{ onRename: rename, onSwap: swap,
@@ -447,7 +530,9 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
                     const r = job.rounds.find((x) => x.index === n);
                     if (r) clock.seek((r.start_frame + 0.5) / video.fps);
                   }} />
-      {judged && <DecisionLine result={judged} names={names} demo={false} onConfirm={() => setTab("summary")} />}
+      {judged && <DecisionLine result={judged} names={names} demo={false} onConfirm={() => toTab("summary")}
+                               reveal={{ whole, onShow: showResult, onHide: () => { setCardOpen(false); hideResult(); } }}
+                               onCard={() => setCardOpen(true)} />}
       <div className="result__stage">
         {job.outdated.length > 0 && (
           <div className="outdated" role="status">
@@ -482,6 +567,11 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
                 );
               })}
             </div>
+          )}
+          {cardOpen && judged && (
+            <DecisionCard result={judged} names={names} demo={false} onClose={() => setCardOpen(false)}
+                          onReview={() => toTab("judging")} onReplay={replay} onExport={() => toTab("export")}
+                          onConfirm={() => toTab("summary")} />
           )}
           <div className="idbadges">
             {(["fighter_a", "fighter_b"] as const).map((id) => {
@@ -541,17 +631,17 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
                            onJob={setFresh} />
         )}
       </div>
-      <div className="result__tabs">
+      <div ref={tabsRef} className="result__tabs">
         <Tabs id="result-tabs" label={R.tabsLabel} tabs={TABS} value={tab} onChange={setTab} className="rtabs" />
         <TabPanel id="result-tabs" tab={tab} className="result__panel">
           {tab === "summary" ? (
             <SummaryTab result={judged} problem={eventsKey ? judgingProblem : R.noMotion} names={names} index={index}
                         clock={clock} demo={false} focusSettings={focusSettings}
-                        onSettingsShown={() => setFocusSettings(0)}
+                        onSettingsShown={() => setFocusSettings(0)} reveal={revealView}
                         editing={{ job, onJob: setFresh, onSaved: () => setJudgingVersion((n) => n + 1) }} />
           ) : tab === "judging" ? (
             <JudgingPanel result={judged} problem={eventsKey ? judgingProblem : R.noMotion} names={names} index={index}
-                          clock={clock} demo={false}
+                          clock={clock} demo={false} mirror={mirror} thumb={thumb} reveal={revealView}
                           noRounds={job.rounds.length === 0} onSettings={openSettings} />
           ) : tab === "stats" ? (
             eventsKey ? (

@@ -1061,10 +1061,16 @@ ağırlıklar `judging.weights.load(settings.judging.weights_file)`. `Case` alan
    - `AnalysisExport.scorecards` → `judging: JudgingResult | None` (`contracts/sharing.py`, `pipeline/export.py`).
    - Ardından `npm run gen:types` ve iki altın dosya.
    - Eski kartlar saklanmıyor (istek anında hesaplanıyor) ve dışa aktarılan JSON geri okunmuyor; bu yüzden
-     eski analizler açılır kalır. Eski v1 şema dosyasının ne olacağı açık soru (aşağıda).
+     eski analizler açılır kalır.
+   - `fight-analyzer.v1.schema.json` repoda kalır ve "eski sürüm" olarak işaretlenir; artık yeniden
+     üretilmez. Eski dışa aktarılmış dosyalar ona göre doğrulanabilir, yeni dışa aktarmalar v2'yi kullanır
+     (kullanıcı yanıtı 2, aşağıda). Doğrulama dosyanın `schema_version` ana sürümüne göre şemayı seçer;
+     `export.py --check` yalnızca güncel ana sürümün dosyasını denetler.
 4. Arayüz (asıl tasarım Bölüm 5'te; burada en az ve doğru olanı):
    - `api/client.ts`'te `judging`; `JudgingPanel.tsx` ve `TrackingResult.tsx` yeni sözleşmeye geçer.
    - Raunt kartında "Ölçülemedi" (`unmeasured`) ve "Puanlanamadı" (`no_data` / `excluded`); üç hakemin skoru.
+   - Raunt sınırı yoksa her raunt "Puanlanamadı" görünür ve "Raunt sınırlarını girin" uyarısı Maç ayarlarına
+     bağlantı verir (kullanıcı yanıtı 1).
    - Gerekçeler `labels.ts` şablonlarından gelir: `ReasonCode` + `params`; `round_reason`'ın `of` parametresi
      asıl gerekçe kodudur.
    - Güven düzeyi ve olasılık; "AI tahmini" etiketi.
@@ -1074,6 +1080,11 @@ ağırlıklar `judging.weights.load(settings.judging.weights_file)`. `Case` alan
      - `withheld`: "Kesin tahmin yok: R1'de grappling ölçülemedi".
    - Bitiş önerisi: yalnızca `ending.method == unknown` iken "Bitiş tespit edildi: R2 3:32, KO/TKO. Onayla /
      Düzelt". Onay `MatchEnding` yazar; `PUT /jobs/{id}/match` zaten `_refresh_momentum` çağırıyor.
+   - Onay formu (kullanıcı yanıtı 3): yöntemi kullanıcı seçer, varsayılan "KO/TKO". Knockdown KO anlamına
+     gelmez (knockdown sonrası yerde vuruşla durdurma çoğu zaman TKO), bu yüzden motor KO'yu önceden seçmez;
+     kullanıcı isterse KO ya da TKO'yu seçer. Önerinin kazananı yoksa kazananı da kullanıcı seçer.
+   - Bunun sonucu: "KO/TKO" ayrılmadan kaydedilebilmeli. `FinishMethod`'a `ko_tko` ("KO/TKO") eklenir ve
+     `FINISHES` içinde olur; `ko` ve `tko` kalır. Bu, (c)'nin şema v2 değişikliğine girer.
    - `MatchEditor.tsx`'te "Kasıtsız faulle durdurma" açılır (raunt ve zaman, kazanan yok; şu an filtreyle
      gizli).
    - İki temada kontrol; yalnızca anlamsal tokenlar; "Raunt" yazımı.
@@ -1095,17 +1106,18 @@ ağırlıklar `judging.weights.load(settings.judging.weights_file)`. `Case` alan
   kalkmalı. `nonfight.from_rounds` `accidental_foul`'u zaten erken bitiş sayıyor (maç sonrası bölümü).
 - Onaylanmamış bitiş önerisi hiçbir şeyi değiştirmez: dışlanan bölümleri, momentumu, kayıtlı maç ayarını.
   Sonuçta yalnızca `user_confirmed: false` ile görünür.
-- Motor, raunt sınırı olmayan analizde her raundu `no_data` verir; eski motor tüm videoyu R1 sayıyordu (açık
-  soru).
+- Motor, raunt sınırı olmayan analizde her raundu `no_data` verir; eski motor tüm videoyu R1 sayıyordu. Yeni
+  davranış kalır, arayüz Maç ayarlarına yönlendirir (kullanıcı yanıtı 1).
 - `unseen.base_catch` = 0,27 tek bir rauntla (Topuria R1) seçildi; Bölüm 6'da kalibre edilir.
 
-**(c) başında kullanıcıya sorulacaklar:**
-1. Raunt sınırı olmayan analiz: her raunt "Puanlanamadı" ve "raunt sınırlarını girin" çağrısı (öneri), yoksa
-   eski motor gibi tüm video tek raunt mu?
-2. Eski `fight-analyzer.v1.schema.json` repoda kalsın mı (eski dışa aktarmaları doğrulamak için), yoksa v2
-   dosyası onun yerini mi alsın?
-3. Öneri KO/TKO iken "Onayla": kullanıcı KO ya da TKO seçsin mi (öneri; knockdown varsa KO önseçili)? Önerinin
-   kazananı yoksa (Khabib–Poirier) kazanan da seçtirilir.
+**Kullanıcı yanıtları (5 Aralık 2026):**
+1. Raunt sınırı yoksa her raunt "Puanlanamadı" görünür ve "Raunt sınırlarını girin" uyarısı Maç ayarlarına
+   bağlantı verir.
+2. `fight-analyzer.v1.schema.json` repoda kalır ve "eski sürüm" olarak işaretlenir. Eski dışa aktarılmış dosyalar
+   ona göre doğrulanabilir; yeni dışa aktarmalar v2'yi kullanır.
+3. "Onayla"da yöntemi kullanıcı seçer, varsayılan "KO/TKO" seçili gelir. Knockdown KO anlamına gelmez:
+   knockdown sonrası yerde vuruşla durdurma çoğu zaman TKO'dur. KO ya da TKO'yu kullanıcı isterse kendisi seçer.
+   Önerinin kazananı yoksa kazananı da kullanıcı seçer.
 
 **Yerel yardımcılar (git dışı, `FA_DATA_DIR=local/fa-data`):** `local/bolum4/tools/` →
 - `engine_check.py <iş> [--json] [--ending=yöntem:köşe:raunt:saniye]`

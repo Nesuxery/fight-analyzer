@@ -1075,6 +1075,14 @@ yanıtları uygulandı. Eski Aşama 9 motoru kalktı, tek puanlama sistemi kald�
   derleme. Testlerde eski motorun 13 testi kalktı, yerine 5 test geldi. Karalama dışa aktarması (87536f3f) JSON
   denetiminden sonra iptal edildi: MP4 yazımı ≈ 40 dk sürüyor ve `check.cmd` ile aynı anda çalışınca pytest çok
   yavaşlıyor.
+- **(c) raporuna kullanıcı yanıtları (5 Aralık 2026):**
+  1. Onay formunda öneri submission ise "Submission", diğer durumlarda "KO/TKO" seçili gelir (uygulanan davranış
+     onaylandı).
+  2. Kazanan her zaman açıkça seçilir; bitiş seçilince kendiliğinden kırmızı olmaz (uygulanan davranış onaylandı).
+  3. 500 kB derleme uyarısı Bölüm 5'e kaldı: sonuç ekranı orada yeniden kurulacak ("Bölüm 5 için arayüz notları").
+  4. Kullanıcı ekranları test edecek; merge için kendisi haber verecek (o zamana kadar merge / push yok).
+  - Ajan kuralı kaldırıldı: kod okuma, araştırma ve bağımsız inceleme için ek ajan açılabilir (CLAUDE.md "Çalışma
+    düzeni"). Bu dosyadaki eski "kod okumak için ajan açılmaz" notları o oturumların kaydıdır, artık geçerli değil.
 
 ### Bölüm 4c için başlangıç notu (5 Aralık 2026)
 Yapıldı (5 Aralık 2026): sonuç yukarıda, "Hakem motoru: ABC 2025" → "(c) API, arayüz ve dışa aktarma". Aşağıdaki
@@ -1437,6 +1445,10 @@ Yukarıdaki iki bölümle çeliştiği yerde bunlar geçerlidir:
 - [ ] Sonuç üst kartındaki momentum kutusu geçici olarak koyu ve küçük; alan
   yeniden kurulurken dövüşçü adları odakta kalsın, pay kazanma olasılığı gibi
   okunmasın.
+- [ ] Üretim derlemesinin ana parçası 503 kB (Bölüm 4c'de eklenen hakem metinleriyle
+  500 kB sınırını geçti; Vite uyarı veriyor, derleme geçiyor). Sonuç ekranı yeniden
+  kurulurken ele alınsın, ör. sonuç ekranı ya da hakem sekmesi `import()` ile ayrı parçaya
+  (kullanıcı kararı, 5 Aralık 2026: Bölüm 5'e bırakıldı).
 
 ### Altyapı
 - [ ] GPU (CUDA) yolu bu makinede denenemedi; NVIDIA kartlı bir makinede ölçülmeli.

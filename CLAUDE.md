@@ -27,6 +27,7 @@ Fight Analyzer kayıtlı MMA videolarını tamamen yerelde analiz eder. v2 hedef
 - Ağır işler (OCR, tespit, özellik çıkarımı) worker'da çalışır. Puanlama motoru, önbellekteki round özelliklerinden bir saniyenin altında hesaplanabildiği sürece API'de istek anında çalışabilir. Sonuç girdilerine göre (özellik sürümü, düzeltmeler, ağırlık sürümü, seed) önbelleğe alınır. Yeni bağımlılıklar CPU'da ve çevrimdışı çalışmalı; eklemeden önce gerekçesini yaz.
 - Kod tanımlayıcıları İngilizce. Arayüz metinleri Türkçe ve tek bir metin dosyasında toplanır. `<html lang="tr">` korunur, böylece büyük harfte İ ve I doğru çıkar.
 - Yeni arayüz iki temada da kontrol edilir ve yalnızca anlamsal tokenlar kullanır. Skor kartı PNG/PDF dışa aktarımı her zaman açık temada üretilir.
+- Kod okuma, araştırma ve bağımsız inceleme için ek ajan (alt ajan ya da iş akışı) açılabilir. Ajanların bulgusu doğrulanmadan kabul edilmez; denetimler (testler, `check.cmd`, arayüz kontrolü) yine yapılır.
 - Bitirmeden önce pytest, node --test ve oxlint çalıştır. Hepsi geçmeden "bitti" deme.
 - Teslim raporu: değişen dosyalar, nasıl test edildiği, bilinen sınırlamalar, açık sorular.
 

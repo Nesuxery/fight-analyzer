@@ -86,7 +86,7 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
       </header>
       {demo && <DemoBanner />}
       {/* data-screen: the Upload screen runs edge to edge; Selection and Result turn the accent black (base.css) */}
-      <main className={`shell__main${current === "result" ? " shell__main--wide" : ""}`} data-screen={current ?? undefined}>
+      <main className="shell__main" data-screen={current ?? undefined}>
         {children}
       </main>
     </div>

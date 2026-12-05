@@ -3,6 +3,7 @@ import type { KeyboardEvent, PointerEvent } from "react";
 import type { ReviewPoint, TrackingTimeline } from "../../contracts/generated";
 import type { Clock } from "../../player/clock";
 import { formatClock } from "../../player/clock";
+import { SKIP_S } from "./PlaybackBar";
 import { ticks as makeTicks, useWidth } from "./ticks";
 
 const STATE_LABEL = { tracked: "Takipte", occluded: "Örtüşme", uncertain: "Takip belirsiz" } as const;
@@ -27,7 +28,7 @@ export function TrackingLanes({ clock, time, timeline, names, review }: {
     clock.seek(((e.clientX - rect.left) / rect.width) * clock.duration);
   };
   const onKey = (e: KeyboardEvent) => {
-    const step = e.shiftKey ? 5 : 1;
+    const step = e.shiftKey ? 1 : SKIP_S;
     if (e.key === "ArrowRight") clock.skip(step);
     else if (e.key === "ArrowLeft") clock.skip(-step);
     else if (e.key === "Home") clock.seek(0);

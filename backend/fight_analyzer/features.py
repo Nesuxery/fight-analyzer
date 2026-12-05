@@ -24,7 +24,7 @@ import sys
 import time
 from collections import OrderedDict
 from collections.abc import Sequence
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 
 import numpy as np
 
@@ -112,6 +112,31 @@ def _frame(e: FightEvent) -> int:
     return e.peak_frame if e.peak_frame is not None else e.start_frame
 
 
+# signal times are stored rounded to 0.1 ms: a signal that ends at the end of a stretch may read up to
+# half of that later
+_TIME_ROUNDING_MS = 0.05
+
+
+def ended_by(d: DamageSignal, end_ms: float) -> bool:
+    """The damage signal is over by `end_ms` (a lasting one, e.g. an output drop, once it ended)."""
+    return (d.end_ms if d.end_ms is not None else d.time_ms) <= end_ms + _TIME_ROUNDING_MS
+
+
+def known_by(inp: Inputs, last: int) -> Inputs:
+    """The analysis as it is known at frame `last` (the live round card, v2 Bölüm 5): events that
+    ended by then and damage signals that ended by then. A stretch of ground control counts for
+    its part so far (as at the edge of any scope); the per-frame grappling states are the cached
+    ones. The output drops come from `prepare`, which the live estimate calls with the round cut
+    at the same frame."""
+    end_ms = (last + 1) * 1000 / inp.fps
+
+    def known(e: FightEvent) -> bool:
+        return e.type == EventType.ground_control or e.end_frame <= last
+
+    return replace(inp, events=[e for e in inp.events if known(e)], listed=[e for e in inp.listed if known(e)],
+                   damage=[d for d in inp.damage if ended_by(d, end_ms)])
+
+
 def live_mask(segments: Sequence[ExcludedSegment], first: int, last: int) -> np.ndarray:
     """Frames first..last (inclusive) that are fight time: outside every excluded part."""
     out = np.ones(max(0, last - first + 1), bool)
@@ -127,7 +152,7 @@ def _share(part: float, whole: float) -> float | None:
 
 
 def _key(inp: Inputs, kind: ScopeKind, rnd: int | None, first: int, last: int, f: FeatureSettings,
-         ms: MotionSettings) -> str:
+         ms: MotionSettings, known_only: bool = False) -> str:
     """Everything a stretch's features depend on: the events, damage signals and excluded parts that
     touch it, its frames, the cached signals and the settings."""
     h = hashlib.sha256()
@@ -138,19 +163,22 @@ def _key(inp: Inputs, kind: ScopeKind, rnd: int | None, first: int, last: int, f
         if first <= d.frame <= last:
             h.update(d.model_dump_json().encode())
     return cache_key({"version": FEATURES_VERSION, "events_key": inp.events_key, "kind": kind.value, "round": rnd,
-                      "first": first, "last": last, "fps": inp.fps, "content": h.hexdigest(),
+                      "known_only": known_only, "first": first, "last": last, "fps": inp.fps, "content": h.hexdigest(),
                       "segments": [[max(first, x.start_frame), min(last, x.end_frame)] for x in inp.segments
                                    if x.end_frame >= first and x.start_frame <= last],
                       "features": asdict(f), "motion": asdict(ms)})
 
 
 def scope(inp: Inputs, kind: ScopeKind, first: int, last: int, f: FeatureSettings, ms: MotionSettings,
-          rnd: int | None = None) -> RoundFeatures:
-    """Features of frames first..last (inclusive), from memory when nothing they depend on changed."""
+          rnd: int | None = None, *, known_only: bool = False) -> RoundFeatures:
+    """Features of frames first..last (inclusive), from memory when nothing they depend on changed.
+    `known_only`: only what is known at `last` (known_by), for a round still going on there."""
     started = time.perf_counter()
     last = min(last, inp.frame_count - 1)
     first = max(0, min(first, last))
-    key = _key(inp, kind, rnd, first, last, f, ms)
+    if known_only:
+        inp = known_by(inp, last)
+    key = _key(inp, kind, rnd, first, last, f, ms, known_only)
     hit = _cache.get(key)
     if hit is not None:
         _cache.move_to_end(key)
@@ -158,6 +186,8 @@ def scope(inp: Inputs, kind: ScopeKind, first: int, last: int, f: FeatureSetting
                                       "compute_ms": round((time.perf_counter() - started) * 1000, 2)})
     out = _compute(inp, kind, first, last, f, ms, rnd)
     out.compute_ms = round((time.perf_counter() - started) * 1000, 2)
+    if known_only:  # a live card's stretch: kept by the live card's own cache, not here
+        return out
     _cache[key] = out
     while len(_cache) > CACHE_SIZE:
         _cache.popitem(last=False)
@@ -179,7 +209,7 @@ def _compute(inp: Inputs, kind: ScopeKind, first: int, last: int, f: FeatureSett
     unattributed = [e for e in scoped if e.actor is not None and e.attribution_uncertain]
     # a lasting signal (output drop) is known once it ended: not yet at a playback moment inside it
     damage = [d for d in inp.damage if inside(d.frame) and not d.attribution_uncertain
-              and (kind != ScopeKind.until or (d.end_ms if d.end_ms is not None else d.time_ms) <= end_ms)]
+              and (kind != ScopeKind.until or ended_by(d, end_ms))]
     dangers = {d.linked_event_id: d.severity for d in inp.damage if d.type == DamageType.submission_danger}
     doms = dominance_mod.measure(inp.events, inp.frames, inp.signals, inp.sample_hz, first, last, inp.segments, fps,
                                  f, ms)

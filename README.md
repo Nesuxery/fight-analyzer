@@ -215,7 +215,7 @@ data/                   çalışma verisi (git dışı):
 | 1 Yükleme | `#/` · `#/demo` | Sürükle-bırak alanı, dosya seçme, yerel dosya doğrulama (tür, boyut, süre, çözünürlük tarayıcıda okunur), geçmiş analizler (16:9 önizleme karesi, tarih · çözünürlük · süre, durum rozeti) |
 | 2 İşlem | `#/analyses/<id>/processing` · `#/demo/processing` | Solda işlenen kare önizlemesi; sağda dikey aşama listesi (durum ikonu, ilerleme), toplam ilerleme, o anki aşamanın tahmini kalan süresi ve onay penceresiyle "İptal" |
 | 3 Seçim | `#/analyses/<id>/select[?frame=N&keep=1]` · `#/demo/select` | Analiz videosunun karesi üzerinde tıklanabilir kişi kutuları ve altında her kişinin büyük kırpılmış karesi (klavyeyle seçim de buradan); önce kırmızı, sonra mavi köşe; seçili aday köşe renginde çerçeve ve köşe rozeti alır; dövüşçü adları köşe satırlarında yerinde düzenlenir; aday kareler ve ±1/±10 kare adımları; düzeltmede önceki seçimleri koruma ve "Bu karede görünmüyor" |
-| 4 Sonuç | `#/analyses/<id>/result` · `#/demo/result` | Üstte isimler ve deneysel momentum çubuğu ("kazanma olasılığı değildir"); ortada video ve kare kare eşleşen Canvas katmanı (iskeletler, olay efektleri, mesafe); iki yanda o ana kadarki ölçümler ve kimlik takibi özeti; videonun hemen altında oynatma ve kompakt zaman çizelgesi (momentum eğrisi, olay işaretleri, oynatma çizgisi); altta "Olaylar ve momentum", "Kimlik takibi" (takip şeritleri + kayıt) ve "Dışa aktar" sekmeleri |
+| 4 Sonuç | `#/analyses/<id>/result` · `#/demo/result` | v2 Bölüm 5: üstte skor şeridi (köşe adları, raunt başına üç sanal hakemin skoru, hakem toplamları; "AI tahmini", Demo'da "Demo verisi") ve karar satırı; ortada video ve kare kare eşleşen Canvas katmanı, yanında oynatmayla canlı raunt kartı (kalan süre, "Şu an önde", hasar / baskınlık / süre çubukları ve 10-8 çizgisi, raunt bitince üç hakemin skoru); videonun altında oynatma ve zaman çizelgesi (raunt ayırıcıları, dışlanan bölümler, olay işaretleri, deneysel momentum eğrisi); altta Özet · Hakem kartları (AI) · İstatistikler · Olaylar ve momentum · Veri kalitesi · Dışa aktar sekmeleri |
 
 - **Demo modu** (üst çubukta "Demo"): kalıcı DEMO şeridi, sahnede "DEMO · SENTETİK
   SAHNE" damgası ve panellerde DEMO etiketi. Örnek veriler `data_origin: "demo"`
@@ -231,7 +231,7 @@ data/                   çalışma verisi (git dışı):
   (bkz. "Yayın kesmeleri ve tekrar ayıklama").
 - **Dövüşçüler**: ad değiştirme (kalem simgesi), "Tarafları değiştir",
   "Dövüşçüleri yeniden seç".
-- **Klavye (Sonuç)**: Boşluk oynat/duraklat · ←/→ 1 sn (Shift ile 5 sn) ·
+- **Klavye (Sonuç)**: Boşluk oynat/duraklat · ←/→ 5 sn (Shift ile 1 sn) ·
   `,` / `.` bir kare · S iskelet · E olay efektleri · D mesafe ·
   O diğer kişiler · F tam ekran (gerçek analiz; videoya çift tıklama da).
 - **Görsel dil (v2, Bölüm 1)**: aydınlık sayfa üzerinde siyah-beyaz-kırmızı
@@ -327,6 +327,7 @@ yok) · `GET /jobs/{id}/momentum` (puan defteri, parametreler, paylar) ·
 `PUT /jobs/{id}/exclusions/auto` (geri alınan otomatik bölümler; momentum istek içinde yenilenir) ·
 `PUT /jobs/{id}/match` (raundlar, bitiş, kesintiler) · `GET /jobs/{id}/judging`
 (ABC 2025 hakem motoru: raunt skorları, güven, bitiş önerisi, maç sonucu) ·
+`GET /jobs/{id}/judging/live?frame=N` (canlı raunt kartı: oynatma anına kadar olanlardan raundun tahmini) ·
 `POST /jobs/{id}/exports` (dışa aktarma işi başlatır; gövde: `ExportRequest`; analiz
 başına aynı anda bir tane) ·
 `GET /jobs/{id}/exports` (analizin dışa aktarmaları) ·
@@ -713,7 +714,7 @@ Python hesabıyla, ön yüz testi tarayıcı hesabıyla aynı olduğunu denetler
 
 `backend/fight_analyzer/broadcast/`, boru hattında `broadcast` aşaması (takip
 hazırlığından sonra, seçimden önce), `GET /jobs/{id}/broadcast`. Seçim ekranında
-ve "Hakem kartları (AI)" sekmesinde "Maç ayarları" kartı. Raunt sınırları ve
+ve sonuç ekranının "Özet" sekmesinde "Maç ayarları" kartı. Raunt sınırları ve
 okunan adlar yayın grafiğinden çıkarılan **AI tahminidir**, resmi zamanlama değildir.
 
 - **Maç ayarları (`BoutConfig`, `PUT /jobs/{id}/bout`):** raunt sayısı (3 / 5),
@@ -908,10 +909,9 @@ geri alınır.
   tarayıcı aynı hesabı `GET /jobs/{id}/tracking/timeline` verisinden
   (`quality`, `changes`) oynatma anına kadar olan kapsam için yapar. İki taraf
   `shared/fixtures/track-quality.json` ile denetlenir.
-- **Zaman kapsamı:** sonuç ekranında videonun altındaki **Kapsam** seçici (Şu ana
-  kadar · Raunt · Tüm maç) iki yan paneldeki istatistiklerin ve veri kalitesinin
-  aralığını belirler; her grubun altında aralık yazar. Momentum her zaman
-  oynatma anındaki değerdir. Kapsamı kareye çeviren tek fonksiyon
+- **Zaman kapsamı:** "İstatistikler" ve "Veri kalitesi" sekmelerindeki **Kapsam**
+  seçici (Tüm maç · Raunt · Oynatma anına kadar) gösterilen aralığı belirler; her
+  grubun altında aralık yazar. Momentum her zaman oynatma anındaki değerdir. Kapsamı kareye çeviren tek fonksiyon
   `model/scope.ts` → `scopeRange`.
 - **Eski analizler:** açılır; kimlik sürümü 6'dan küçükse "eski sürümle yapıldı
   — yeniden işle" bandı çıkar ve veri kalitesi "tüm video" etiketiyle eski
@@ -974,8 +974,9 @@ Ayrıntılı kararlar NOTES.md "Raunt özellikleri ve düzeltme katmanı" başl�
 
 ## AI hakemlik: ABC 2025 hakem motoru (v2 Bölüm 4)
 
-`backend/fight_analyzer/judging/`, `GET /jobs/{id}/judging` (`JudgingResult`), sonuç ekranında
-"Hakem kartları (AI)" sekmesi, komut satırında `python -m fight_analyzer.judging <iş_no>
+`backend/fight_analyzer/judging/`, `GET /jobs/{id}/judging` (`JudgingResult`), canlı raunt kartı için
+`GET /jobs/{id}/judging/live` (`LiveRound`), sonuç ekranında skor şeridi, karar satırı, "Özet" ve
+"Hakem kartları (AI)" sekmeleri, komut satırında `python -m fight_analyzer.judging <iş_no>
 [--json]` (veri klasörü `FA_DATA_DIR`). Kurallar ve kararlar NOTES.md "Hakem motoru: ABC 2025"
 başlığında, kullanım [docs/KULLANIM.md](docs/KULLANIM.md) bölüm 4a'da. Her çıktı
 `ai_estimate: true` ve "resmi sonuç değildir" notunu taşır; momentum hiçbir yerde okunmaz.

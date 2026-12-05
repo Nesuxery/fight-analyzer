@@ -84,20 +84,32 @@ saklanır. Video ve üzerindeki iskelet ve efekt renkleri iki temada aynıdır.
    korunur. Scorebug'da okunan adlar yalnızca öneridir: "Öneriyi uygula" yalnızca
    adı girilmemiş köşeyi doldurur, yazdığın adın üstüne yazmaz (soldaki ad
    kırmızı köşeye önerilir).
-4. **Sonuç:** Üstte deneysel momentum, iki yanda istatistikler, ortada video ve
-   iskeletler, altta zaman çizelgesi bulunur. Olay listesinde bir olaya
-   tıklayınca video olaydan 1 sn önceye gider. Kısayollar: Boşluk oynat/duraklat,
-   ←/→ 1 sn, `,` `.` bir kare, S iskelet, E olay efektleri, D mesafe, F tam ekran.
-   Videonun altındaki **Kapsam** seçici yan panellerin hangi aralığı
-   gösterdiğini belirler: **Şu ana kadar** (videonun başından oynatma anına),
-   **Raunt** (seçtiğiniz rauntun tamamı) ya da **Tüm maç**. Her panelin altında
-   aralık yazar. "Veri kalitesi" bölümü aynı aralık için dövüşçünün ne kadar
+4. **Sonuç:** Üstte **skor şeridi** (solda kırmızı, sağda mavi köşe; her raunt
+   sütununda üç sanal hakemin skoru, raundu alanın renginde bir nokta, en sağda hakem
+   toplamları) ve altında **karar satırı** (ör. "… kazandı · KO/TKO · R2 3:32"; onay
+   bekleyen bir bitiş önerisi "onay bekliyor" diye yazılır). Şeritteki bir raunda
+   tıklayınca video o raundun başına gider; adlar şeritte düzenlenir, "Tarafları
+   değiştir" ve "Dövüşçüleri yeniden seç" de oradadır. Ortada video ve iskeletler,
+   yanında **raunt kartı**: oynatılan raunt ve kalan süre (scorebug saatinden; saat
+   okunamadıysa "≈" ile, dışlanan bölümler düşülerek), **"Şu an önde"** ve olasılığı,
+   hasar / baskınlık / süre için iki taraflı üç çubuk (ince çizgi 10-8 düzeyi). Bu
+   oynatma anına kadar olanlardan bir AI tahminidir; raunt bitince üç hakemin skoru ve
+   kararı veren kriter görünür, "Neden?" gerekçeleri açar (bir zamana tıklayınca video
+   oraya gider). Videonun altında zaman çizelgesi, en altta sekmeler: Özet · Hakem
+   kartları (AI) · İstatistikler · Olaylar ve momentum · Veri kalitesi · Dışa aktar.
+   Olay listesinde bir olaya tıklayınca video olaydan 1 sn önceye gider. Kısayollar:
+   Boşluk oynat/duraklat, ←/→ 5 sn (Shift ile 1 sn), `,` `.` bir kare, S iskelet,
+   E olay efektleri, D mesafe, F tam ekran. Deneysel momentum "Olaylar ve momentum"
+   sekmesinde ve zaman çizelgesindeki eğridedir; kazanma olasılığı değildir.
+   **"Veri kalitesi"** sekmesindeki **Kapsam** seçici aralığı belirler: **Şu ana
+   kadar** (videonun başından oynatma anına), **Raunt** (seçtiğiniz rauntun tamamı) ya
+   da **Tüm maç**. Her kutunun altında aralık yazar. Sekme aynı aralık için iki dövüşçünün ne kadar
    ölçülebildiğini, belirsiz süreyi ve güveni düşüren nedenleri (eksik görüntü,
    uzak ya da kötü kamera açısı, örtüşen dövüşçüler, düşük görüntü kalitesi)
    gösterir. Momentum kapsamdan etkilenmez; her zaman oynatma anındaki değerdir.
    Olay listesinde **"Kime ait belirsiz"** etiketi, olay anında kimlik güveninin
    düşük olduğunu söyler: olay hiçbir dövüşçünün sayımına ve momentuma girmez;
-   kapsam satırında ayrıca "Kime ait belirsiz: N olay" yazar. Kamera
+   "İstatistikler" sekmesinde ayrıca "Kime ait belirsiz: N olay" yazar. Kamera
    kesiminden hemen sonra dövüşçüler iç içe görünüyorsa kimlik, dövüşçüler
    birkaç kare ayrı görülene kadar düşük güvenli ("Örtüşme") sayılır.
    **"Görünmeyen grappling (tahmini)"** satırları ve **"Gizli rakip çıkarımı"**
@@ -115,10 +127,11 @@ saklanır. Video ve üzerindeki iskelet ve efekt renkleri iki temada aynıdır.
    istatistikler, hakem kartları ve momentum hemen güncellenir. Analiz yeniden
    işlenince düzeltmeler olaylarını yeniden bulur; bulunamayanlar listenin altında
    "karşılığı bulunamayan" olarak durur.
-   **"İstatistikler" sekmesi:** seçilen raundun, tüm maçın ya da oynatma anına kadarki
-   aralığın raunt istatistikleri iki köşe yan yana (önemli vuruşlar ve hedefleri, hasar,
-   grappling, baskınlık, saldırganlık, alan kontrolü, veri kalitesi). Hepsi AI
-   tahminidir; güveni düşük değerler "belirsiz" işaretlidir.
+   **"İstatistikler" sekmesi:** tüm maçın, seçilen raundun ya da oynatma anına kadarki
+   aralığın raunt istatistikleri iki köşe yan yana (önemli vuruşlar, dakikada önemli
+   deneme ve hedefleri, hasar, grappling, baskınlık, saldırganlık, alan kontrolü,
+   hareket ve baskı, veri kalitesi). Hepsi AI tahminidir; güveni düşük değerler
+   "belirsiz" işaretlidir.
 5. **Dışlanan bölümler (tekrar, raunt arası, giriş, maç sonrası):** Dövüş
    süresi olmayan bölümler otomatik dışlanır ve zaman çizelgesinin altındaki
    **"Dışlanan bölümler"** listesinde "otomatik" etiketi, nedeni, güveni ve
@@ -169,12 +182,12 @@ yazar ve yeni olay üretilmez.
 
 ## 4a. Hakem kartları (AI tahmini)
 
-Sonuç ekranındaki **"Hakem kartları (AI)"** sekmesi her rauntu ABC'nin 2025 puanlama
+Sonuç ekranındaki skor şeridi, **"Özet"** ve **"Hakem kartları (AI)"** sekmeleri her rauntu ABC'nin 2025 puanlama
 kriterlerine (hasar, baskınlık, süre) ve 10-Point Must sistemine göre üç sanal hakemle
 puanlar. **Bu bir AI tahminidir; resmi hakem kararı ya da resmi maç sonucu değildir.**
 Momentum puanlamada kullanılmaz.
 
-**Önce maç bilgilerini kontrol edin** (sekmenin altındaki "Maç ayarları" ve
+**Önce maç bilgilerini kontrol edin** ("Özet" sekmesinin altındaki "Maç ayarları" ve
 "Maç bilgileri"):
 - *Raunt sayısı* (çoğu maçta 3, şampiyonluk maçında 5): "Maç ayarları"nda.
 - *Raunt sınırları:* scorebug saati okunabildiyse otomatik bulunur
@@ -188,7 +201,7 @@ Momentum puanlamada kullanılmaz.
   ezer**; "Otomatiğe dön" geri alır. Saat okunamadıysa rauntları buradan ya da
   "Maç bilgileri"ndeki "Başlangıç / Bitiş = şimdiki kare" ile işaretle.
   **Raunt sınırı yoksa her raunt "Puanlanamadı" görünür** (tüm video bir raunt
-  sayılmaz); sekmenin üstündeki "Raunt sınırlarını girin" düğmesi Maç ayarlarına götürür.
+  sayılmaz); "Raunt sınırlarını girin" (raunt kartında ve Hakem kartları sekmesinde) Maç ayarlarına götürür.
 - Eski bir analiz açılınca "Bu analiz eski sürümle yapıldı — yeniden işle"
   bandı çıkar; "Yeniden işle" eksik adımları ekler (pozlar önbellekten gelir,
   kaynak video dosyası gerekir).
@@ -200,7 +213,7 @@ Momentum puanlamada kullanılmaz.
 
 **Bitiş önerisi.** Kayıt erken bitiyorsa (son raunt süresinden önce bitti, saat
 durdu, ardından dövüş yok, hemen önce olası knockdown ya da submission girişimi)
-sekmenin başında "Bitiş tespit edildi: R2 3:32, KO/TKO" yazar. Bu bir öneridir;
+karar satırında "Bitiş önerisi … onay bekliyor", "Özet" sekmesinin başında "Bitiş tespit edildi: R2 3:32, KO/TKO" yazar. Bu bir öneridir;
 onaylanana kadar hiçbir şeyi (dışlanan bölümler, momentum, kayıtlı maç bilgileri)
 değiştirmez. **Onayla** yöntemi ve kazananı sorar: video KO ile TKO'yu ayıramaz
 (knockdown KO demek değildir), bu yüzden "KO/TKO" seçili gelir; biliyorsanız KO
@@ -264,7 +277,7 @@ küçük örnekten; ayrıntı ve sayılar `validation/` klasöründe):
   örtüştüğünü söyler.
 - **Çok yakın temas ve hakem:** Dövüşçüler ve hakem üst üste binince poz
   modeli birleşik ya da eksik kutu üretebilir; kimlik kısa süre "belirsiz"
-  olur ya da birleşik kutuya bağlanabilir. Zaman çizelgesi ve "Kimlik takibi"
+  olur ya da birleşik kutuya bağlanabilir. Zaman çizelgesi ve "Veri kalitesi"
   sekmesi bu aralıkları gösterir.
 - **Kamera değişimleri ve yakın çekimler:** Kimlik görünüme göre kurulur; çok
   benzer görünen dövüşçüler (benzer şort rengi) bu klipte denenmedi.

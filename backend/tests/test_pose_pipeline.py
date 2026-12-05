@@ -396,6 +396,17 @@ def test_match_setup_and_ai_judging(env: Env, first: dict):
     assert [(r["status"], r["red"], r["reasons"][0]["params"]["why"]) for r in res["rounds"]] == [
         ("no_data", None, "no_difference"), ("no_data", None, "not_recorded"), ("no_data", None, "not_recorded")]
     assert res["outcome"]["type"] == "incomplete" and res["outcome"]["winner"] is None
+    # the live round card: on the round's last frame it is that round's card, inside it an estimate
+    live = env.client.get(f"/api/v1/jobs/{job_id}/judging/live?frame=4").json()
+    assert (live["phase"], live["round"], live["until_frame"], live["ongoing"]) == ("round", 1, 4, False)
+    assert live["judged"] == res["rounds"][0] and live["ai_estimate"] is True
+    going = env.client.get(f"/api/v1/jobs/{job_id}/judging/live?frame=2").json()["judged"]
+    assert (going["status"], going["red"], going["blue"]) == ("partial", 10, 10)  # nothing yet: level possible
+    frames = job["outputs"]["analysis_video"]["video"]["frame_count"]
+    if frames > 5:
+        after = env.client.get(f"/api/v1/jobs/{job_id}/judging/live?frame={frames + 50}").json()
+        assert (after["phase"], after["round"], after["frame"], after["judged"]) == ("after", 1, frames - 1, None)
+    assert env.client.get(f"/api/v1/jobs/{job_id}/judging/live").status_code == 422  # the frame is required
     for method in ("tko", "ko_tko"):
         ko = {**setup, "ending": {"method": method, "winner": "fighter_b", "round": 1, "time_s": 1}}
         assert env.client.put(f"/api/v1/jobs/{job_id}/match", json=ko, headers=JSON).status_code == 200

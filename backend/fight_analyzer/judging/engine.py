@@ -3,6 +3,7 @@ three virtual judges, with its confidence, and the match outcome. An AI estimate
 official result.
 
     judge(case, weights, feature_settings) -> JudgingResult
+    judge_round(case, slot, weights, feature_settings, status=...) -> JudgedRound   # one round (live card)
 
 Rounds:
 - listed up to the round the bout was stopped in (a finish the user entered, or else the one the
@@ -23,7 +24,7 @@ gives their probability. Momentum is not read anywhere.
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from fight_analyzer import features as features_mod
@@ -235,6 +236,30 @@ def _round(case: Case, slot: RoundSlot, status: RoundStatus, w: Weights, f: Feat
     return judged, card
 
 
+def round_status(slot: RoundSlot, recorded: Collection[int], ending: MatchEnding) -> RoundStatus:
+    """How the cards list a recorded round: 'excluded' when none of it is fight time, 'complete'
+    when it ran its course (a later round is in the recording, it has its full length, or the user
+    says the bout went the distance), else 'partial'. `recorded`: the numbers of the rounds in
+    effect."""
+    if slot.features.fight_s <= 0:
+        return RoundStatus.excluded
+    n = slot.segment.index
+    complete = any(i > n for i in recorded) or not slot.segment.partial or ending.method == FinishMethod.decision
+    return RoundStatus.complete if complete else RoundStatus.partial
+
+
+def judge_round(case: Case, slot: RoundSlot, w: Weights, f: FeatureSettings, *,
+                status: RoundStatus | None = None) -> JudgedRound:
+    """One round as the cards score it (status: as `judge` lists it, unless given). The live round
+    card (judging/live.py) scores a round still going on as 'partial' from what is known so far;
+    on its last frame it is this very round of `judge`."""
+    status = status or round_status(slot, {s.segment.index for s in case.rounds}, case.ending)
+    if status == RoundStatus.excluded:
+        return _not_scored(slot.segment.index, RoundStatus.excluded, "excluded", slot)
+    jws = [rules.judge_weights(w, p.judge_id) for p in w.profiles]
+    return _round(case, slot, status, w, f, jws)[0]
+
+
 def judge(case: Case, w: Weights, f: FeatureSettings) -> JudgingResult:
     jws = [rules.judge_weights(w, p.judge_id) for p in w.profiles]
     ids = [jw.judge_id for jw in jws]
@@ -245,8 +270,6 @@ def judge(case: Case, w: Weights, f: FeatureSettings) -> JudgingResult:
     scheduled = case.bout.scheduled_rounds
     last = min(stop, scheduled) if stop is not None else scheduled
     by_index = {s.segment.index: s for s in case.rounds}
-    recorded = set(by_index)
-    went_distance = case.ending.method == FinishMethod.decision
     judged: list[JudgedRound] = []
     listed: list[outcome.Listed] = []
     for n in range(1, last + 1):
@@ -255,15 +278,15 @@ def judge(case: Case, w: Weights, f: FeatureSettings) -> JudgingResult:
             judged.append(_not_scored(n, RoundStatus.no_data, "not_recorded"))
             listed.append(outcome.Listed(index=n, complete=False, scored=None))
             continue
-        if slot.features.fight_s <= 0:
+        status = round_status(slot, by_index.keys(), case.ending)
+        if status == RoundStatus.excluded:
             judged.append(_not_scored(n, RoundStatus.excluded, "excluded", slot))
             listed.append(outcome.Listed(index=n, complete=False, scored=None))
             continue
-        complete = any(i > n for i in recorded) or not slot.segment.partial or went_distance
-        status = RoundStatus.complete if complete else RoundStatus.partial
         jr, card = _round(case, slot, status, w, f, jws)
         judged.append(jr)
-        listed.append(outcome.Listed(index=n, complete=complete and card is not None, scored=card))
+        listed.append(outcome.Listed(index=n, complete=status == RoundStatus.complete and card is not None,
+                                     scored=card))
     result = outcome.decide(listed, case.ending, suggestion, scheduled, ids, w)
     return JudgingResult(job_id=case.job_id, data_origin=case.data_origin, ruleset=w.ruleset,
                          engine_version=ENGINE_VERSION, weights_version=w.version, seed=w.monte_carlo.seed,

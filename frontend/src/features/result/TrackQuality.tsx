@@ -3,15 +3,25 @@ import { RESULT_LABELS, UI_LABELS, formatDuration } from "../../labels";
 import type { Side } from "../../model/analysis";
 import type { QualitySummary } from "../../model/quality";
 import { HelpTip } from "../../ui";
-import { StatTerm } from "./StatPanel";
 
 const L = RESULT_LABELS.quality;
 /** Causes below this share of the scope are not listed. */
 const MIN_CAUSE_SHARE = 0.01;
 
+/** Name of a metric with its "?"; the explanation opens towards the middle of the page. */
+function StatTerm({ term, side }: { term: { label: string; help: string }; side: Side }) {
+  return (
+    <>
+      {term.label}
+      <HelpTip label={UI_LABELS.help(term.label)} align={side === "red" ? "start" : "end"}>{term.help}</HelpTip>
+    </>
+  );
+}
+
 const pct = (share: number) => `%${Math.round(share * 100)}`;
 /** Seconds as text; below a second one decimal, so a short gap does not read as "0 sn". */
-const duration = (ms: number) => (ms > 0 && ms < 1000 ? `${(ms / 1000).toFixed(1).replace(".", ",")} sn` : formatDuration(ms / 1000));
+const duration = (ms: number) => (ms > 0 && ms < 1000 ? L.tenths((ms / 1000).toFixed(1).replace(".", ","))
+  : formatDuration(ms / 1000));
 
 /**
  * Rows of the "Veri kalitesi" group of a side panel: how well this fighter's

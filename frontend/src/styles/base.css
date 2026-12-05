@@ -457,11 +457,6 @@ code,
   --accent: var(--text-1);
 }
 
-/* result screen keeps its current width until Bölüm 5 rebuilds its layout */
-.shell__main--wide {
-  max-width: calc(var(--page-max-wide) + 2 * var(--page-gutter));
-}
-
 @media (max-width: 860px) {
   .brand__name { display: none; }
 }

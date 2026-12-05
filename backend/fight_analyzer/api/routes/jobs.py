@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Sequence
 from functools import lru_cache
 from pathlib import Path as FsPath
 from typing import Annotated
@@ -30,6 +31,7 @@ from fight_analyzer.contracts import (
     JobStatus,
     JobType,
     JudgingResult,
+    LiveRound,
     MatchSetup,
     MomentumTimeline,
     MotionTimeline,
@@ -328,17 +330,20 @@ def _events_of(settings, job: Job) -> motion_store.EventsData:
     return data
 
 
-def _inputs(store, settings, job: Job) -> features_mod.Inputs:
+def _inputs(store, settings, job: Job,
+            windows: Sequence[features_mod.Window] | None = None) -> features_mod.Inputs:
     """The effective analysis: the cached events with the user's corrections applied and the output
-    drops of the rounds in effect. The event list, the round features and the judging engine read it;
-    the momentum is made from the same corrected events (pipeline/scoring.py)."""
+    drops of the rounds in effect (or of `windows`: the live round card cuts its round at the playback
+    moment). The event list, the round features and the judging engine read it; the momentum is made
+    from the same corrected events (pipeline/scoring.py)."""
     data = _events_of(settings, job)
     video = job.outputs.analysis_video.video
     segments = job.outputs.scoring.exclusions if job.outputs.scoring else scoring_stage.excluded_parts(job)
+    if windows is None:
+        windows = [(r.index, r.start_frame, r.end_frame) for r in job.rounds]
     return features_mod.prepare(data, store.list_corrections(job.job_id), fps=video.fps, frame_count=video.frame_count,
-                                segments=segments, windows=[(r.index, r.start_frame, r.end_frame) for r in job.rounds],
-                                sample_hz=settings.motion.sample_hz, f=settings.features,
-                                events_key=job.outputs.events.cache_key)
+                                segments=segments, windows=windows, sample_hz=settings.motion.sample_hz,
+                                f=settings.features, events_key=job.outputs.events.cache_key)
 
 
 @router.get("/{job_id}/events", response_model=EventTimeline)
@@ -592,6 +597,20 @@ def judging_result(store: StoreDep, settings: SettingsDep, job_id: JobId) -> Jud
     return judging.judge_analysis(
         job_id, inp, job.rounds, job.bout, job.match, settings, tracking_key=tr.cache_key if tr else None,
         ident=lambda: identity_results.read_arrays(settings.cache_dir, tr.cache_key) if tr else None)
+
+
+@router.get("/{job_id}/judging/live", response_model=LiveRound)
+def judging_live(store: StoreDep, settings: SettingsDep, job_id: JobId,
+                 frame: Annotated[int, Query(ge=0)]) -> LiveRound:
+    """The round at the playback moment `frame` as the cards would score it from what is known by
+    then (the live round card, v2 Bölüm 5): only what happened up to the frame is read; on the
+    round's last frame it is that round of GET /judging. Between rounds `judged` is empty. An AI
+    estimate; some tens of milliseconds, from memory for a frame asked before."""
+    job = _job(store, job_id)
+    _events_of(settings, job)  # 409 / 410 before anything else
+    last = job.outputs.analysis_video.video.frame_count - 1
+    return judging.live_round(job_id, lambda windows: _inputs(store, settings, job, windows), job.rounds, job.bout,
+                              job.match, settings, min(frame, last))
 
 
 @router.put("/{job_id}/exclusions", response_model=Job)

@@ -177,8 +177,6 @@
 
   /* page */
   --page-max: 1440px;
-  /* result screen only, until its layout is rebuilt (Bölüm 5) */
-  --page-max-wide: 1640px;
   --page-gutter: 24px;
   --topbar-h: 56px;
 }

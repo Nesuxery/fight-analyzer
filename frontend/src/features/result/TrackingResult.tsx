@@ -2,10 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, urls } from "../../api/client";
 import { navigate } from "../../app/router";
 import type {
+  BroadcastTimeline,
   CorrectionList,
   EventTimeline,
   Job,
   JudgingResult,
+  LiveRound,
   MomentumTimeline,
   MotionTimeline,
   RoundEdits,
@@ -21,12 +23,16 @@ import {
   ROUND_EDIT_LABELS,
   SCOPE_LABELS,
   SELECTION_LABELS,
+  STRIP_LABELS,
 } from "../../labels";
-import { Button } from "../../ui";
+import type { CornerNames } from "../../labels";
+import { Button, TabPanel, Tabs } from "../../ui";
 import { IconAlert } from "../../ui/icons";
 import { addRound, editsOf, moveEdge, removeRound } from "../match/roundEdit";
-import { EMPTY_STATS } from "../../model/analysis";
 import type { Side } from "../../model/analysis";
+import { untilFrameFor } from "../../model/features";
+import { roundClockAt } from "../../model/roundClock";
+import { roundAt, stripCells, stripTotals } from "../../model/strip";
 import { OVERLAY_STYLE } from "../../contracts/overlayStyle";
 import {
   eventFrame,
@@ -42,7 +48,6 @@ import {
   toDamageViews,
   toTimelineEvents,
   totals,
-  unattributedUpTo,
 } from "../../model/measured";
 import { unmatchedCorrections } from "../../model/corrections";
 import { qualityIn, qualityIndex } from "../../model/quality";
@@ -62,12 +67,17 @@ import type { EventEditing } from "./EventList";
 import { ExclusionEditor } from "./ExclusionEditor";
 import { ExportPanel } from "./ExportPanel";
 import { FeaturesPanel } from "./FeaturesPanel";
+import type { MovementOf } from "./FeaturesPanel";
 import { JudgingPanel } from "./JudgingPanel";
-import { FighterHeader } from "./FighterHeader";
+import { DecisionLine, evidenceIndex } from "./judgingParts";
+import { MomentumBar } from "./MomentumBar";
 import { MomentumPanel } from "./MomentumPanel";
-import { PlaybackBar } from "./PlaybackBar";
+import { PlaybackBar, SKIP_S } from "./PlaybackBar";
+import { QualityTab } from "./QualityTab";
+import { RoundCard } from "./RoundCard";
 import { ScopeBar } from "./ScopeBar";
-import { StatPanel } from "./StatPanel";
+import { ScoreStrip } from "./ScoreStrip";
+import { SummaryTab } from "./SummaryTab";
 import { Timeline } from "./Timeline";
 import type { MomentumSeries, RoundEditing } from "./Timeline";
 import { TrackingLanes } from "./TrackingLanes";
@@ -86,7 +96,17 @@ function isTyping(target: EventTarget | null): boolean {
     target.isContentEditable || target.getAttribute("role") === "slider";
 }
 
-type Tab = "events" | "stats" | "tracking" | "judging" | "export";
+type Tab = "summary" | "judging" | "stats" | "events" | "quality" | "export";
+/** Paused, the live card asks once the playhead has rested this long (dragging, frame stepping). */
+const LIVE_PAUSED_DELAY_MS = 200;
+const TABS: readonly { id: Tab; label: string }[] = [
+  { id: "summary", label: R.tabs.summary },
+  { id: "judging", label: R.tabs.judging },
+  { id: "stats", label: R.tabs.stats },
+  { id: "events", label: R.tabs.events },
+  { id: "quality", label: R.tabs.quality },
+  { id: "export", label: R.tabs.export },
+];
 
 /** Fullscreen on the stage (video + overlay together), not on the bare <video>. */
 function toggleFullscreen(el: HTMLElement | null) {
@@ -94,8 +114,10 @@ function toggleFullscreen(el: HTMLElement | null) {
   else void el?.requestFullscreen?.();
 }
 
-/** Result screen for a real analysis: identities, measured events, statistics and the
- * experimental momentum on the real video. Missing measurements show "—". */
+/** Result screen for a real analysis (v2 Bölüm 5): the score strip and the decision line on top,
+ * the video with the live round card beside it, the timeline under it and the tabs below.
+ * Identities, measured events, statistics and the experimental momentum on the real video;
+ * missing measurements show "—". */
 export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRecalculate?: () => void }) {
   // A save (bout format, rounds) returns the updated job: shown at once, until polling brings it too.
   const [fresh, setFresh] = useState<Job | null>(null);
@@ -115,8 +137,9 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
   const [motion, setMotion] = useState<MotionTimeline | null>(null);
   const [momentum, setMomentum] = useState<MomentumTimeline | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>("events");
-  // Which stretch of the bout the side panels refer to (the momentum is always the playhead value).
+  const [tab, setTab] = useState<Tab>("summary");
+  const [focusSettings, setFocusSettings] = useState(0);
+  // Which stretch of the bout the data quality refers to (the momentum is always the playhead value).
   const [wantedScope, setScope] = useState<Scope>({ kind: "playhead" });
   const [problem, setProblem] = useState<string | null>(null);
   const [judged, setJudged] = useState<JudgingResult | null>(null);
@@ -127,7 +150,7 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
   const poses = usePoseFrames(job.job_id, video.frame_count, tracking.cache_key);
   const posesRef = useRef(poses);
   posesRef.current = poses;
-  const names = useMemo(() => ({
+  const names: CornerNames = useMemo(() => ({
     red: job.fighters[0]?.display_name ?? SELECTION_LABELS.defaultNames.red,
     blue: job.fighters[1]?.display_name ?? SELECTION_LABELS.defaultNames.blue,
   }), [job.fighters]);
@@ -179,10 +202,43 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
     const c = new AbortController();
     setJudgingProblem(null);
     api.judging(job.job_id, c.signal).then(setJudged, (e: unknown) => {
-      if (!c.signal.aborted) setJudgingProblem(e instanceof Error ? e.message : String(e));
+      if (c.signal.aborted) return;
+      setJudged(null);  // an older result must not stand as if it were current
+      setJudgingProblem(e instanceof Error ? e.message : String(e));
     });
     return () => c.abort();
   }, [job.job_id, eventsKey, scoringKey, correctionsKey, matchKey, judgingVersion]);
+
+  // The live round card: the round at the playback moment from what is known by then (asked at most
+  // once a second while playing; paused, once the playhead rests for a moment, so scrubbing does not
+  // queue requests; an older answer is never shown).
+  const [live, setLive] = useState<LiveRound | null>(null);
+  const [liveProblem, setLiveProblem] = useState<string | null>(null);
+  const liveFrame = untilFrameFor(frame, video.fps, snap.playing);
+  useEffect(() => {
+    if (!eventsKey) return;
+    const c = new AbortController();
+    const ask = () => api.judgingLive(job.job_id, liveFrame, c.signal).then((r) => {
+      setLive(r);
+      setLiveProblem(null);
+    }, (e: unknown) => {
+      if (c.signal.aborted) return;
+      setLive(null);
+      setLiveProblem(e instanceof Error ? e.message : String(e));
+    });
+    const wait = window.setTimeout(ask, snap.playing ? 0 : LIVE_PAUSED_DELAY_MS);
+    return () => {
+      window.clearTimeout(wait);
+      c.abort();
+    };
+  }, [job.job_id, eventsKey, scoringKey, correctionsKey, matchKey, judgingVersion, liveFrame, snap.playing]);
+  // The fight clock the OCR read (time left in the round); without it the card counts it down.
+  const [broadcast, setBroadcast] = useState<BroadcastTimeline | null>(null);
+  useEffect(() => {
+    const c = new AbortController();
+    api.broadcast(job.job_id, c.signal).then(setBroadcast, () => setBroadcast(null));
+    return () => c.abort();
+  }, [job.job_id]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -194,8 +250,8 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
       }
       if (isTyping(e.target)) return;
       const k = e.key.toLowerCase();
-      if (e.key === "ArrowRight") clock.skip(e.shiftKey ? 5 : 1);
-      else if (e.key === "ArrowLeft") clock.skip(e.shiftKey ? -5 : -1);
+      if (e.key === "ArrowRight") clock.skip(e.shiftKey ? 1 : SKIP_S);
+      else if (e.key === "ArrowLeft") clock.skip(e.shiftKey ? -1 : -SKIP_S);
       else if (e.key === ".") clock.stepFrames(1);
       else if (e.key === ",") clock.stepFrames(-1);
       else if (k === "s") setLayers((l) => ({ ...l, skeleton: !l.skeleton }));
@@ -241,15 +297,15 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
   const scopeNote = !range ? null
     : scope.kind === "round" ? SCOPE_LABELS.note.round(scope.index, clockOf(range.start), clockOf(range.end))
       : SCOPE_LABELS.note[scope.kind](clockOf(range.start), clockOf(range.end));
-  const quality = useMemo(() => (timeline ? qualityIndex(timeline, segments) : null), [timeline, segments]);
-  const statsFor = (side: Side) =>
-    (events && sums && range
-      ? measuredStats(side, range.end, frameMs(range.end, video.fps), events.events, sums, segments, iv,
-                      range.start, frameMs(range.start, video.fps))
-      : EMPTY_STATS);
+  const qualityIndexed = useMemo(() => (timeline ? qualityIndex(timeline, segments) : null), [timeline, segments]);
+  // "Hareket ve baskı" of the stretch the "İstatistikler" tab shows (computed here from the frames)
+  const movement: MovementOf = (r) => (events && sums ? {
+    red: measuredStats("red", r.end, frameMs(r.end, video.fps), events.events, sums, segments, iv, r.start,
+                       frameMs(r.start, video.fps)),
+    blue: measuredStats("blue", r.end, frameMs(r.end, video.fps), events.events, sums, segments, iv, r.start,
+                        frameMs(r.start, video.fps)),
+  } : null);
   const excludedNow = isFrameExcluded(frame, segments);
-  // "Kime ait belirsiz" events of the scope: counted for nobody, one line under the panels
-  const unattributed = events && range ? unattributedUpTo(events.events, range.end, segments, range.start) : 0;
   const shownEvents = useMemo(() => tEvents.filter((e) => !e.deleted), [tEvents]);
   const savedCorrection = (updated: Job) => {
     setFresh(updated);
@@ -271,6 +327,18 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
   };
   const unmatched = unmatchedCorrections(corrections);
   const selected = events?.events.find((e) => e.event_id === selectedId) ?? null;
+  const index = useMemo(() => evidenceIndex(events), [events]);
+  const cells = useMemo(() => stripCells(judged, job.bout.scheduled_rounds), [judged, job.bout.scheduled_rounds]);
+  const totalsOf = useMemo(() => stripTotals(judged), [judged]);
+  const current = roundAt(job.rounds, frame);
+  const playing = job.rounds.find((r) => r.index === current) ?? null;
+  const reading = playing ? roundClockAt(snap.time, playing, job.bout.round_length_s,
+                                         segments.map((x) => [x.start_frame / video.fps, (x.end_frame + 1) / video.fps] as const),
+                                         broadcast) : null;
+  const openSettings = () => {
+    setTab("summary");
+    setFocusSettings((n) => n + 1);
+  };
   const warnings = events && layers.strikes ? effectsAt(events.events, snap.time, excludedIds).warnings : [];
 
   // What the overlay draws for the frame presented at `time` (called per video frame).
@@ -358,24 +426,28 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
     api.swapCorners(job.job_id).then(() => onRecalculate?.(),
                                      (e: unknown) => setProblem(e instanceof Error ? e.message : String(e)));
   };
-  const panel = (side: Side) => (
-    <StatPanel side={side} name={names[side]} stats={statsFor(side)} scopeNote={events ? scopeNote : null} demo={false}
-               emptyNote={eventsKey ? RESULT_LABELS.stats.loading : RESULT_LABELS.stats.noMotion}
-               quality={tracking.fighters[side === "red" ? 0 : 1] && timeline && (
-                 <TrackQuality side={side} quality={quality && range ? qualityIn(quality, side, range) : null}
-                               legacy={tracking.fighters[side === "red" ? 0 : 1]} frames={video.frame_count}
-                               now={stateOf(side === "red" ? "fighter_a" : "fighter_b")}
-                               scopeNote={quality ? scopeNote : null} />
-               )} />
-  );
+  const quality = (side: Side) => {
+    const legacy = tracking.fighters[side === "red" ? 0 : 1];
+    if (!legacy || !timeline) return null;
+    return (
+      <TrackQuality side={side} quality={qualityIndexed && range ? qualityIn(qualityIndexed, side, range) : null}
+                    legacy={legacy} frames={video.frame_count} now={stateOf(side === "red" ? "fighter_a" : "fighter_b")}
+                    scopeNote={qualityIndexed ? scopeNote : null} />
+    );
+  };
 
   return (
     <div className="result">
-      <FighterHeader names={names} red={red} demo={false} insufficient={insufficient} excluded={excludedNow}
-                     actions={{ onRename: rename, onSwap: swap,
-                                onReselect: () => navigate({ mode: "analysis", screen: "select", jobId: job.job_id }),
-                                onExport: eventsKey && scoringKey ? () => setTab("export") : undefined }} />
-      <div className="result__left">{panel("red")}</div>
+      <ScoreStrip names={names} cells={cells} totals={totalsOf} current={current} demo={false}
+                  status={!eventsKey ? R.noMotion : judgingProblem ? STRIP_LABELS.failed : judged ? null
+                    : STRIP_LABELS.loading}
+                  actions={{ onRename: rename, onSwap: swap,
+                             onReselect: () => navigate({ mode: "analysis", screen: "select", jobId: job.job_id }) }}
+                  onRound={(n) => {
+                    const r = job.rounds.find((x) => x.index === n);
+                    if (r) clock.seek((r.start_frame + 0.5) / video.fps);
+                  }} />
+      {judged && <DecisionLine result={judged} names={names} demo={false} onConfirm={() => setTab("summary")} />}
       <div className="result__stage">
         {job.outdated.length > 0 && (
           <div className="outdated" role="status">
@@ -423,8 +495,6 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
             })}
           </div>
         </div>
-        <ScopeBar scope={scope} onScope={setScope} rounds={job.rounds} frame={frame} range={rangeText}
-                  unattributed={unattributed} />
         {!eventsKey && (
           <div className="inline-note">
             {R.noMotionNote}{" "}
@@ -435,7 +505,9 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
         )}
         {problem && <p className="inline-warn">{problem}</p>}
       </div>
-      <div className="result__right">{panel("blue")}</div>
+      <RoundCard live={eventsKey ? live : null} problem={liveProblem} unavailable={eventsKey ? null : R.noMotion}
+                 result={judged}
+                 reading={reading} names={names} demo={false} index={index} clock={clock} onSettings={openSettings} />
       <div className="result__controls">
         <PlaybackBar clock={clock} snap={snap} layers={layers} onLayers={setLayers} disabled={false}
                      layerKeys={["skeleton", "strikes", "distance"]}
@@ -469,67 +541,71 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
                            onJob={setFresh} />
         )}
       </div>
-      <div className="result__events">
-        <div className="rtabs" role="tablist" aria-label={R.tabsLabel}>
-          <button type="button" role="tab" aria-selected={tab === "events"} className="rtabs__tab"
-                  onClick={() => setTab("events")}>{R.tabs.events}</button>
-          <button type="button" role="tab" aria-selected={tab === "stats"} className="rtabs__tab"
-                  onClick={() => setTab("stats")}>{R.tabs.stats}</button>
-          <button type="button" role="tab" aria-selected={tab === "tracking"} className="rtabs__tab"
-                  onClick={() => setTab("tracking")}>{R.tabs.tracking}</button>
-          <button type="button" role="tab" aria-selected={tab === "judging"} className="rtabs__tab"
-                  onClick={() => setTab("judging")}>{R.tabs.judging}</button>
-          <button type="button" role="tab" aria-selected={tab === "export"} className="rtabs__tab"
-                  onClick={() => setTab("export")}>{R.tabs.export}</button>
-        </div>
-        {tab === "events" ? (
-          <div className="evmom">
-            <EventList events={tEvents} damage={damage} clock={clock} time={snap.time} names={names} demo={false}
-                       selectedId={selectedId} onSelect={setSelectedId}
-                       emptyText={eventsKey ? R.noEvents : R.noMotion}
-                       editing={events ? editing : undefined}
-                       foot={(unmatched.length > 0 || fixProblem) && (
-                         <div className="events__foot">
-                           {fixProblem && <p className="inline-warn" role="alert">{fixProblem}</p>}
-                           {unmatched.length > 0 && (
-                             <p className="cfix__unmatched" title={CORRECTION_LABELS.unmatchedHelp}>
-                               {CORRECTION_LABELS.unmatched(unmatched.length)}
-                               {unmatched.map((c) => (
-                                 <button key={c.correction.correction_id} type="button" className="btn btn--sm btn--ghost"
-                                         aria-label={CORRECTION_LABELS.undoAria(CORRECTION_LABELS.kinds[c.correction.kind])}
-                                         onClick={() => editing.onUndo(c.correction.correction_id)}>
-                                   {CORRECTION_LABELS.kinds[c.correction.kind]} · {CORRECTION_LABELS.undo}
-                                 </button>
-                               ))}
-                             </p>
-                           )}
-                         </div>
-                       )} />
-            {momentum && (
-              <MomentumPanel contribs={momentum.contributions} params={momentum.parameters} tMs={tMs} iv={iv}
-                             names={names} selected={selected}
-                             unattributed={momentum.unattributed_event_ids.length} />
-            )}
-          </div>
-        ) : tab === "stats" ? (
-          eventsKey ? (
-            <FeaturesPanel jobId={job.job_id} fps={video.fps} frame={frame} playing={snap.playing} rounds={job.rounds}
-                           dataKey={`${eventsKey}|${scoringKey ?? ""}|${matchKey}`} />
-          ) : <p className="inline-note">{R.noMotion}</p>
-        ) : tab === "tracking" ? (
-          <div className="tracktab">
-            <TrackingLanes clock={clock} time={snap.time} timeline={timeline} names={names}
-                           review={tracking.review_points} />
-            <TrackingLog jobId={job.job_id} tracking={tracking}
-                         cuts={timeline?.cuts ?? job.outputs.tracking_prep?.cuts ?? []}
-                         fps={video.fps} clock={clock} time={snap.time} names={names} />
-          </div>
-        ) : tab === "judging" ? (
-          <JudgingPanel job={job} result={judged} problem={judgingProblem} frame={frame} clock={clock} events={events}
-                        onSaved={() => setJudgingVersion((n) => n + 1)} onJob={setFresh} />
-        ) : (
-          <ExportPanel job={job} />
-        )}
+      <div className="result__tabs">
+        <Tabs id="result-tabs" label={R.tabsLabel} tabs={TABS} value={tab} onChange={setTab} className="rtabs" />
+        <TabPanel id="result-tabs" tab={tab} className="result__panel">
+          {tab === "summary" ? (
+            <SummaryTab result={judged} problem={eventsKey ? judgingProblem : R.noMotion} names={names} index={index}
+                        clock={clock} demo={false} frame={frame} focusSettings={focusSettings}
+                        onSettingsShown={() => setFocusSettings(0)}
+                        editing={{ job, onJob: setFresh, onSaved: () => setJudgingVersion((n) => n + 1) }} />
+          ) : tab === "judging" ? (
+            <JudgingPanel result={judged} problem={eventsKey ? judgingProblem : R.noMotion} names={names} index={index}
+                          clock={clock} demo={false}
+                          noRounds={job.rounds.length === 0} onSettings={openSettings} />
+          ) : tab === "stats" ? (
+            eventsKey ? (
+              <FeaturesPanel jobId={job.job_id} fps={video.fps} frame={frame} playing={snap.playing} rounds={job.rounds}
+                             dataKey={`${eventsKey}|${scoringKey ?? ""}|${matchKey}`} movement={movement} />
+            ) : <p className="inline-note">{R.noMotion}</p>
+          ) : tab === "events" ? (
+            <div className="evmom">
+              <EventList events={tEvents} damage={damage} clock={clock} time={snap.time} names={names} demo={false}
+                         selectedId={selectedId} onSelect={setSelectedId}
+                         emptyText={eventsKey ? R.noEvents : R.noMotion}
+                         editing={events ? editing : undefined}
+                         foot={(unmatched.length > 0 || fixProblem) && (
+                           <div className="events__foot">
+                             {fixProblem && <p className="inline-warn" role="alert">{fixProblem}</p>}
+                             {unmatched.length > 0 && (
+                               <p className="cfix__unmatched" title={CORRECTION_LABELS.unmatchedHelp}>
+                                 {CORRECTION_LABELS.unmatched(unmatched.length)}
+                                 {unmatched.map((c) => (
+                                   <button key={c.correction.correction_id} type="button" className="btn btn--sm btn--ghost"
+                                           aria-label={CORRECTION_LABELS.undoAria(CORRECTION_LABELS.kinds[c.correction.kind])}
+                                           onClick={() => editing.onUndo(c.correction.correction_id)}>
+                                     {CORRECTION_LABELS.kinds[c.correction.kind]} · {CORRECTION_LABELS.undo}
+                                   </button>
+                                 ))}
+                               </p>
+                             )}
+                           </div>
+                         )} />
+              <div className="evmom__side">
+                <MomentumBar red={red} demo={false} insufficient={insufficient} excluded={excludedNow} />
+                {momentum && (
+                  <MomentumPanel contribs={momentum.contributions} params={momentum.parameters} tMs={tMs} iv={iv}
+                                 names={names} selected={selected}
+                                 unattributed={momentum.unattributed_event_ids.length} />
+                )}
+              </div>
+            </div>
+          ) : tab === "quality" ? (
+            <QualityTab names={names}
+                        scope={<ScopeBar scope={scope} onScope={setScope} rounds={job.rounds} frame={frame} range={rangeText} />}
+                        red={quality("red")} blue={quality("blue")}>
+              <div className="tracktab">
+                <TrackingLanes clock={clock} time={snap.time} timeline={timeline} names={names}
+                               review={tracking.review_points} />
+                <TrackingLog jobId={job.job_id} tracking={tracking}
+                             cuts={timeline?.cuts ?? job.outputs.tracking_prep?.cuts ?? []}
+                             fps={video.fps} clock={clock} time={snap.time} names={names} />
+              </div>
+            </QualityTab>
+          ) : (
+            <ExportPanel job={job} />
+          )}
+        </TabPanel>
       </div>
       {correcting && (
         <CorrectionDialog target={correcting} jobId={job.job_id} fps={video.fps} names={names} corrections={corrections}

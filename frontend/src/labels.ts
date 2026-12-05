@@ -45,6 +45,9 @@ export const DEMO_LABELS = {
   tag: "DEMO",
   banner: "Tasarım önizlemesi: tüm görüntü, istatistik ve olaylar örnektir; gerçek analiz değildir.",
   watermark: "DEMO · SENTETİK SAHNE",
+  /** On every card of the hand-written judging result of the Demo (v2 Bölüm 5). */
+  data: "Demo verisi",
+  dataHelp: "Bu kartlar Demo için elle yazılmış örnek veridir; gerçek bir analiz ya da AI tahmini değildir.",
 } as const;
 
 export const COMMON_LABELS = {
@@ -492,6 +495,7 @@ export const RESULT_LABELS = {
       label: "Geçici numara değişimi",
       help: "Seçili kapsamda izleyicinin bu dövüşçüye verdiği geçici iz numarasının kaç kez değiştiği (her kamera kesiminde ve iz koptuğunda değişir). Kimliğin değiştiği anlamına gelmez; kimlik her seferinde görünüm ve konumla yeniden eşlenir.",
     },
+    tenths: (v: string) => `${v} sn`,
     causesTitle: "Güveni düşüren nedenler",
     causesHelp: "Seçili kapsamdaki dövüş süresinin yüzde kaçında bu neden görüldü. Bir karede birden çok neden olabilir; yüzde 1'in altındakiler gösterilmez.",
     causes: {
@@ -590,6 +594,22 @@ export const RESULT_LABELS = {
   screen: {
     majorWarning: { knockdown: "Olası knockdown", takedown: "Olası takedown" } as Record<string, string>,
     posesLoading: "Poz verisi yükleniyor…",
+    loading: "Sonuç ekranı yükleniyor…",
+    demoStage: "Demo sahnesi ve analiz katmanları",
+    recalculating: "Sonuçlar yeniden hesaplanıyor…",
+    openProcessing: "İşlem ekranını aç",
+    recalcDefault: "Taraflar, seçim ya da dışlanan bölümler değişti.",
+    recalcNote: "Pozlar yeniden çıkarılmaz; etkilenen sonuçlar önbellekten birlikte yeniden üretilir, eski sonuç güncelmiş gibi gösterilmez.",
+    jobLoading: "Analiz bilgisi yükleniyor…",
+    notFound: "Analiz bulunamadı",
+    backToUpload: "Yükleme ekranına dön",
+    unreachable: "Analiz durumu alınamadı",
+    unreachableText: "API'ye ulaşılamıyor; yeniden deneniyor.",
+    notYet: "Sonuç henüz yok",
+    notYetText: (status: string) => `Bu analizin durumu: ${status}. Sonuçlar analiz tamamlandığında burada görünür.`,
+    unreadable: "Sonuç verisi okunamıyor",
+    unreadableText: "Analiz tamamlandı ancak sonuç dosyalarını okuma bu sürümde henüz yok.",
+    demoTabs: "Demo sonuç ayrıntıları",
     noMotionNote: "Bu analiz hareket ve olay analizi eklenmeden önce tamamlanmış.",
     runMotion: "Hareket analizini çalıştır",
     syncFallback: "Bu tarayıcıda kare geri çağrısı yok; çizimler video zamanından izleniyor (oynarken bir kare sapabilir).",
@@ -598,7 +618,15 @@ export const RESULT_LABELS = {
     fullscreen: "Tam ekran",
     fullscreenTitle: "Tam ekran (F)",
     tabsLabel: "Sonuç ayrıntıları",
-    tabs: { events: "Olaylar ve momentum", stats: "İstatistikler", tracking: "Kimlik takibi", judging: "Hakem kartları (AI)", export: "Dışa aktar" },
+    tabs: {
+      summary: "Özet",
+      judging: "Hakem kartları (AI)",
+      judgingDemo: "Hakem kartları (Demo)",
+      stats: "İstatistikler",
+      events: "Olaylar ve momentum",
+      quality: "Veri kalitesi",
+      export: "Dışa aktar",
+    },
     noEvents: "Bu videoda ölçülen olay yok.",
     noMotion: "Hareket analizi yapılmadı.",
   },
@@ -892,6 +920,7 @@ export const FEATURE_LABELS = {
   estimateHelp: "Tek kameradan, 2B iskeletten çıkarılan ölçümler ve kullanıcının düzeltmeleri. Resmi istatistik değildir; güveni düşük değerler öyle işaretlenir.",
   scope: "Kapsam",
   playhead: "Şu ana kadar",
+  untilPlayhead: "Oynatma anına kadar",
   bout: "Tüm maç",
   round: (n: number) => `R${n}`,
   loading: "Hesaplanıyor…",
@@ -904,6 +933,7 @@ export const FEATURE_LABELS = {
     grappling: "Grappling",
     dominance: "Baskınlık ve süre",
     lastResort: "Son çare kriterleri",
+    movement: "Hareket ve baskı",
     phases: "Faz dağılımı",
     quality: "Veri kalitesi",
   },
@@ -935,6 +965,14 @@ export const FEATURE_LABELS = {
     measured: "Ölçülebilir süre",
     eventConfidence: "Ortalama olay güveni",
     facingAway: "Sırtı kameraya dönük",
+    perMinute: "Dakikada önemli deneme",
+    strikeAttempts: "Vuruş denemesi",
+    kicks: "Tekme denemesi",
+    pressure: "Baskı",
+    advance: "İlerleme",
+    retreat: "Geri çekilme",
+    controlEstimate: "Tahmini kontrol süresi",
+    majorEvents: "Olası büyük olay",
   },
   help: {
     striking: "Önemli vuruş: mesafede her vuruş, klinçte ve yerde güçlü vuruşlar. İsabet tahminidir; “sonuç belirsiz” vuruşlar isabet sayılmaz (ıska da sayılmaz).",
@@ -944,6 +982,8 @@ export const FEATURE_LABELS = {
     lastResort: "Etkili tekniklerde fark yoksa bakılan kriterler (0–100): saldırganlık (istikrarlı ofansif çaba) ve alan kontrolü (tempoyu, yeri ve pozisyonu belirleme). Oktagon merkezi ölçülmüyor.",
     phases: "Dövüş süresinin grappling durumlarına dağılımı. Ölçülemeyen: bir dövüşçü ölçülemedi; bunun bir kısmı gizli rakip çıkarımıyla “sarılı” tahmin edilir (ölçüm değildir).",
     quality: "Ölçülebilir süre: dövüşçünün doğrulanıp yeterince göründüğü dövüş süresi payı. Sırtı kameraya dönük dövüşçünün vuruşları daha çok kaçar.",
+    movement: "Baskı: iki dövüşçü ayaktayken ölçülebilen sürenin yüzde kaçında rakibe doğru ilerlediği. İlerleme ve geri çekilme: rakibe yaklaştığı ya da ondan uzaklaştığı sürenin payı (yerinde durduğu süre sayılmaz). Tarayıcıda kare verisinden hesaplanır; puanlamaya girmez.",
+    demo: "Demo: elle yazılmış örnek senaryodan hesaplanır; gerçek analiz değildir.",
   },
   phaseLine: (d: string, c: string, g: string, s: string, u: string, h: string) =>
     `Mesafe ${d} · Klinç ${c} · Yer ${g} · Karmaşa ${s} · Ölçülemeyen ${u} (sarılı tahmini ${h})`,
@@ -967,6 +1007,7 @@ export const EVENT_LIST_LABELS = {
   noneInFilter: "Bu filtrede olay yok.",
   seekTitle: (at: string, preRoll: number) => `${at} anına gider (olaydan ${preRoll} sn önce)`,
   confidenceTitle: "Dedektör güveni; doğruluk garantisi değildir",
+  columns: { time: "Zaman", corner: "Köşe", event: "Olay", confidence: "Güven" },
   possible: "Olası",
   /** Short chip names per event type (list rows use EVENT_LABELS). */
   chips: {
@@ -1042,14 +1083,14 @@ export const DAMAGE_LABELS = {
  */
 export const SCOPE_LABELS = {
   label: "Kapsam",
-  group: "İstatistiklerin ve veri kalitesinin kapsamı",
+  group: "Veri kalitesinin kapsamı",
   playhead: "Şu ana kadar",
   round: "Raunt",
   bout: "Tüm maç",
   roundPick: "Raunt seç",
   roundOption: (n: number) => `R${n}`,
   noRounds: "Raunt bulunamadı: önce zaman çizelgesinden raunt ekle.",
-  help: "Yan panellerdeki istatistikler ve veri kalitesi bu aralık için hesaplanır. Şu ana kadar: videonun başından oynatma anına. Raunt: seçili rauntun tamamı. Tüm maç: videonun tamamı. Dışlanan bölümler hiçbir kapsamda dövüş süresi sayılmaz. Momentum her zaman oynatma anındaki değerdir.",
+  help: "Veri kalitesi bu aralık için hesaplanır. Şu ana kadar: videonun başından oynatma anına. Raunt: seçili rauntun tamamı. Tüm maç: videonun tamamı. Dışlanan bölümler hiçbir kapsamda dövüş süresi sayılmaz.",
   range: (from: string, until: string) => `${from} – ${until}`,
   unattributed: (n: number) => `Kime ait belirsiz: ${n} olay — sayımlara girmedi`,
   unattributedHelp: "Olay anında kimlik güveni eşiğin altındaydı; olay hiçbir dövüşçünün sayımına ve momentuma girmez. Olay listesinde “Düzelt” ile sahibini belirleyebilirsin.",
@@ -1490,4 +1531,111 @@ export const MATCH_EDITOR_LABELS = {
     no_contest: "No contest",
     accidental_foul: "Kasıtsız faulle durdurma",
   } satisfies Record<FinishMethod, string>,
+};
+
+/** "Deneysel — kazanma olasılığı değildir": on the momentum curve and on the momentum bar (v2 Bölüm 5.7). */
+export const MOMENTUM_NOTE = "Deneysel — kazanma olasılığı değildir";
+
+/** The score strip on top of the result screen (v2 Bölüm 5.1). */
+export const STRIP_LABELS = {
+  region: "Skor şeridi",
+  title: "Hakem kartları",
+  estimateHelp: "Üç sanal hakemin ABC 2025 kurallarıyla verdiği raunt skorları (A, B, C sırasıyla). Resmi sonuç değildir.",
+  round: (n: number) => `R${n}`,
+  total: "Toplam",
+  judge: (id: string, score: string) => `Hakem ${id}: ${score}`,
+  cellTitle: (n: number, scores: string, panel: string) => `R${n} · ${scores} · ${panel}`,
+  winner: (name: string) => `Raundu ${name} aldı`,
+  level: "berabere ya da hakemler ayrıştı",
+  notFought: "bu raunda gelinmedi",
+  current: "oynatılan raunt",
+  seekRound: (n: number) => `R${n} başına git`,
+  loading: "Kartlar hesaplanıyor…",
+  failed: "Kartlar alınamadı",
+  actions: "Dövüşçü işlemleri",
+  totalsTitle: (through: number | null) => (through ? `Hakem toplamları (R${through} sonuna kadar)` : "Hakem toplamları"),
+};
+
+/** The decision line under the score strip (v2 Bölüm 5.1). */
+export const DECISION_LABELS = {
+  region: "Karar",
+  won: (who: string) => `${who} kazandı`,
+  suggested: (round: number, clock: string, method: string) => `Bitiş önerisi: R${round} ${clock} · ${method}`,
+  awaiting: "onay bekliyor",
+  confirm: "Özette onayla",
+  technical: "Teknik karar",
+  dq: "Diskalifiye",
+  through: (n: number) => `R${n} sonuna kadar`,
+};
+
+/** The live round card beside the video (v2 Bölüm 5.2). */
+export const ROUND_CARD_LABELS = {
+  region: "Raunt kartı",
+  round: (n: number) => `R${n}`,
+  left: (clock: string) => `${clock} kaldı`,
+  leftApprox: (clock: string) => `≈${clock} kaldı`,
+  clockScorebug: "Kalan süre scorebug saatinden okundu.",
+  clockDerived: "Saat okunamadı: kalan süre raunt başından geçen dövüş süresinden hesaplandı (dışlanan bölümler düşüldü).",
+  leading: "Şu an önde",
+  even: "Henüz fark yok",
+  evenHelp: "Oynatma anına kadar iki dövüşçü arasında fark kurulmadı (süren bir raunt 10-10 görünebilir).",
+  live: "Oynatma anına kadar olanlardan AI tahmini; raunt sürdükçe değişebilir.",
+  liveDemo: "Demo: elle yazılmış örnek eğriler; AI tahmini değildir.",
+  bars: { damage: "Hasar", dominance: "Baskınlık", duration: "Süre" },
+  barsTitle: "Hasar, baskınlık ve süre",
+  barsHelp: "Solda kırmızı, sağda mavi köşe. İnce çizgi 10-8 düzeyidir: hasarda önemli hasar (anlık ya da kümülatif), baskınlıkta ciddi baskınlık, sürede etkili süre payı %50. Çubuk çizgiyi geçmesi tek başına 10-8 demek değildir.",
+  barValue: (name: string, pct: number) => `${name}: 10-8 düzeyinin %${pct}'i`,
+  ended: (n: number) => `R${n} bitti`,
+  cards: "Hakem kartları",
+  decidedBy: (text: string) => `Kararı veren: ${text}`,
+  why: "Neden?",
+  hideWhy: "Gerekçeleri gizle",
+  before: (n: number) => `R${n} henüz başlamadı`,
+  between: "Raunt arası",
+  after: "Maç sonrası",
+  noRounds: "Raunt sınırı yok: rauntlar puanlanamaz.",
+  noRoundsAction: "Raunt sınırlarını gir",
+  loading: "Hesaplanıyor…",
+  failed: "Canlı tahmin alınamadı.",
+  noData: "Puanlanamadı (veri yok)",
+  excluded: "Raundun bu kısmı dışlandı: henüz dövüş süresi yok.",
+  unmeasured: "Grappling çoğunlukla görülemedi: tahmin zayıf.",
+};
+
+/** The "Özet" tab (v2 Bölüm 5.1). */
+export const SUMMARY_LABELS = {
+  region: "Özet",
+  rounds: "Rauntlar",
+  roundLine: (n: number) => `R${n}`,
+  noResult: "Hakem sonucu henüz yok.",
+};
+
+/** The "Veri kalitesi" tab (the identity tracking of the earlier "Kimlik takibi" tab, v2 Bölüm 5.7). */
+export const QUALITY_TAB_LABELS = {
+  region: "Veri kalitesi",
+  title: "Veri kalitesi",
+  lead: "Kimliklerin seçili kapsamda ne kadar iyi takip edildiği ve güveni düşüren nedenler. Puanlamanın ön koşuludur: yanlış dövüşçüye yazılan olay skoru bozar.",
+  noTracking: "Bu analizde kimlik takibi verisi yok.",
+};
+
+/** The playback bar under the video. */
+export const PLAYBACK_LABELS = {
+  region: "Oynatma kontrolleri",
+  back: "5 saniye geri",
+  backTitle: "5 sn geri (←, Shift+← 1 sn)",
+  forward: "5 saniye ileri",
+  forwardTitle: "5 sn ileri (→, Shift+→ 1 sn)",
+  prevFrame: "Bir kare geri",
+  prevFrameTitle: "Bir kare geri (,)",
+  nextFrame: "Bir kare ileri",
+  nextFrameTitle: "Bir kare ileri (.)",
+  play: "Oynat",
+  pause: "Duraklat",
+  playTitle: "Oynat/duraklat (Boşluk)",
+  frame: "Kare",
+  fallbackSync: "Yedek senkron",
+  rate: "Oynatma hızı",
+  layers: "Görüntü katmanları",
+  layer: { skeleton: "İskelet", strikes: "Olay efektleri", distance: "Mesafe" },
+  layerTitle: (label: string, key: string) => `${label} katmanı (${key})`,
 };

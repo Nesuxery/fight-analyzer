@@ -15,6 +15,7 @@ import type {
   Job,
   JobList,
   JudgingResult,
+  LiveRound,
   MatchSetup,
   MomentumTimeline,
   MotionTimeline,
@@ -140,6 +141,10 @@ export const api = {
    *  match outcome (an estimate, never an official result). */
   judging: (jobId: string, signal?: AbortSignal) =>
     request<JudgingResult>(`/jobs/${encodeURIComponent(jobId)}/judging`, { signal }),
+  /** The round at the playback moment `frame` as the cards would score it from what is known by then
+   *  (the live round card; between rounds without a card). */
+  judgingLive: (jobId: string, frame: number, signal?: AbortSignal) =>
+    request<LiveRound>(`/jobs/${encodeURIComponent(jobId)}/judging/live?frame=${Math.max(0, Math.floor(frame))}`, { signal }),
   /** Replace the user's excluded parts (replays etc.); the momentum follows at once. */
   setExclusions: (jobId: string, body: SegmentExclusions) =>
     request<Job>(`/jobs/${encodeURIComponent(jobId)}/exclusions`, {

@@ -5,10 +5,11 @@ import type { FeatureReport, FighterFeatures, RoundFeatures, ScoredValue } from 
 import { FEATURE_LABELS as L, UI_LABELS } from "../../labels";
 import { scopeOf, untilFrameFor } from "../../model/features";
 import type { FeaturePick } from "../../model/features";
+import type { StatsView } from "../../model/analysis";
 import { roundNear } from "../../model/scope";
-import type { RoundSpan } from "../../model/scope";
+import type { FrameRange, RoundSpan } from "../../model/scope";
 import { formatClock } from "../../player/clock";
-import { HelpTip, StatPair } from "../../ui";
+import { DemoTag, HelpTip, StatPair } from "../../ui";
 
 
 /** Below this confidence a value is shown as low-confidence data, not as exact. */
@@ -40,7 +41,10 @@ function Group({ title, help, children }: { title: string; help: string; childre
  * scope is asked for again as the video moves: an older request is cancelled and only the
  * latest answer is shown.
  */
-export function FeaturesPanel({ jobId, fps, frame, playing, rounds, dataKey }: {
+/** Movement and pressure of both corners over a stretch (computed in the browser from the frames). */
+export type MovementOf = (range: FrameRange) => { red: StatsView; blue: StatsView } | null;
+
+export function FeaturesPanel({ jobId, fps, frame, playing, rounds, dataKey, movement }: {
   jobId: string;
   fps: number;
   frame: number;
@@ -48,6 +52,8 @@ export function FeaturesPanel({ jobId, fps, frame, playing, rounds, dataKey }: {
   rounds: readonly RoundSpan[];
   /** Changes when the analysis, rounds, excluded parts or corrections change. */
   dataKey: string;
+  /** "Hareket ve baskı" for the stretch shown (formerly in the side panels). */
+  movement?: MovementOf;
 }) {
   const [pick, setPick] = useState<FeaturePick>(() => {
     const n = roundNear(rounds, frame);
@@ -90,16 +96,17 @@ export function FeaturesPanel({ jobId, fps, frame, playing, rounds, dataKey }: {
         <label className="features__scope">
           {L.scope}
           <select value={value} onChange={(e) => choose(e.target.value)}>
-            {ordered.map((r) => <option key={r.index} value={`r${r.index}`}>{L.round(r.index)}</option>)}
             <option value="bout">{L.bout}</option>
-            <option value="playhead">{L.playhead}</option>
+            {ordered.map((r) => <option key={r.index} value={`r${r.index}`}>{L.round(r.index)}</option>)}
+            <option value="playhead">{L.untilPlayhead}</option>
           </select>
         </label>
         {sc && <span className="features__range num">{clock(sc.start_frame / fps)} – {clock((sc.end_frame + 1) / fps)}</span>}
         {loading && <span className="features__busy" role="status">{report ? L.updating : L.loading}</span>}
       </header>
       {problem && !sc && <p className="inline-warn" role="alert">{L.failed} {problem}</p>}
-      {sc && (sc.fight_s <= 0 ? <p className="features__none">{L.noData}</p> : <ScopeView sc={sc} />)}
+      {sc && (sc.fight_s <= 0 ? <p className="features__none">{L.noData}</p>
+        : <ScopeView sc={sc} moved={movement?.({ start: sc.start_frame, end: sc.end_frame }) ?? null} />)}
     </section>
   );
 }
@@ -116,7 +123,24 @@ function ScoredRow({ sc, label, get, format }: {
                    uncertain={Math.min(r.confidence, b.confidence) < LOW} />;
 }
 
-function ScopeView({ sc }: { sc: RoundFeatures }) {
+/** "Hareket ve baskı": shares of the stretch in percent, from the frames (not scored). */
+export function MovementRows({ moved }: { moved: { red: StatsView; blue: StatsView } }) {
+  const R = L.rows;
+  const p = (v: number) => `%${Math.round(v)}`;
+  return (
+    <Group title={L.groups.movement} help={L.help.movement}>
+      <StatPair label={R.pressure} red={moved.red.pressure} blue={moved.blue.pressure} format={p} max={100} />
+      <StatPair label={R.advance} red={moved.red.advance} blue={moved.blue.advance} format={p} max={100} />
+      <StatPair label={R.retreat} red={moved.red.retreat} blue={moved.blue.retreat} format={p} max={100} />
+    </Group>
+  );
+}
+
+/** Significant attempts per fight minute (what replaced "Aktivite /100", v2 Bölüm 5.7). */
+const perMinute = (sc: RoundFeatures) => (f: FighterFeatures) =>
+  (sc.fight_s > 0 ? f.strikes.significant_attempts / (sc.fight_s / 60) : null);
+
+function ScopeView({ sc, moved }: { sc: RoundFeatures; moved: { red: StatsView; blue: StatsView } | null }) {
   const R = L.rows;
   const row = (label: string, get: (f: FighterFeatures) => number | null, format?: (v: number) => string,
                uncertain = false) => {
@@ -131,6 +155,7 @@ function ScopeView({ sc }: { sc: RoundFeatures }) {
       <Group title={L.groups.striking} help={L.help.striking}>
         {row(R.sigLanded, (f) => f.strikes.significant_landed)}
         {row(R.sigAttempts, (f) => f.strikes.significant_attempts)}
+        {row(R.perMinute, perMinute(sc), dec)}
         {row(R.head, zone("head"))}
         {row(R.body, zone("body"))}
         {row(R.leg, zone("leg"))}
@@ -162,6 +187,7 @@ function ScopeView({ sc }: { sc: RoundFeatures }) {
         <ScoredRow sc={sc} label={R.aggressiveness} get={(f) => f.last_resort.aggressiveness} format={score} />
         <ScoredRow sc={sc} label={R.area} get={(f) => f.last_resort.area_control} format={score} />
       </Group>
+      {moved && <MovementRows moved={moved} />}
       <Group title={L.groups.quality} help={L.help.quality}>
         {row(R.measured, (f) => f.quality.measured_share, pct)}
         {row(R.eventConfidence, (f) => f.quality.mean_event_confidence, pct)}
@@ -182,5 +208,35 @@ function ScopeView({ sc }: { sc: RoundFeatures }) {
         <p className="features__timing">{L.timing(sc.compute_ms, sc.cache_hit)}</p>
       </div>
     </div>
+  );
+}
+
+/**
+ * The "İstatistikler" tab of the Demo: the synthetic scene's counts from the start up to the playback
+ * moment, red and blue side by side. Hand-written script, labelled Demo; not round features.
+ */
+export function DemoStats({ red, blue, until }: { red: StatsView; blue: StatsView; until: string }) {
+  const R = L.rows;
+  return (
+    <section className="features" aria-label={L.region}>
+      <header className="features__head">
+        <h2 className="display display--sm">
+          {L.title}
+          <DemoTag small />
+        </h2>
+        <span className="features__range num">{L.playhead} · {until}</span>
+      </header>
+      <div className="features__body">
+        <Group title={L.groups.striking} help={L.help.demo}>
+          <StatPair label={R.strikeAttempts} red={red.strikeAttempts} blue={blue.strikeAttempts} />
+          <StatPair label={R.kicks} red={red.kicks} blue={blue.kicks} />
+          <StatPair label={R.majorEvents} red={red.significant} blue={blue.significant} />
+        </Group>
+        <Group title={L.groups.grappling} help={L.help.demo}>
+          <StatPair label={R.controlEstimate} red={red.controlS} blue={blue.controlS} format={secs} />
+        </Group>
+        <MovementRows moved={{ red, blue }} />
+      </div>
+    </section>
   );
 }

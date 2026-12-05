@@ -865,20 +865,17 @@ a.stepper__item:hover {
   transform-origin: left center;
 }
 
+/* sentence case (v2 Bölüm 5): long metric names in capitals were hard to read */
 .statpair__label {
-  color: var(--text-3);
-  font-size: var(--fs-label);
-  font-weight: var(--fw-semibold);
-  letter-spacing: var(--tracking-label);
+  color: var(--text-2);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-medium);
   text-align: center;
-  text-transform: uppercase;
 }
 
 .statpair__note {
   display: block;
   color: var(--warning);
-  letter-spacing: 0;
-  text-transform: none;
 }
 
 .statpair.is-uncertain .statpair__value { color: var(--text-3); }

@@ -1,11 +1,12 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent, RefObject } from "react";
 import type { EventType, RoundSource } from "../../contracts/generated";
-import { EVENT_LABELS, MATCH_LABELS, ROUND_EDIT_LABELS, TIMELINE_LABELS as T } from "../../labels";
+import { EVENT_LABELS, MATCH_LABELS, MOMENTUM_NOTE, ROUND_EDIT_LABELS, TIMELINE_LABELS as T } from "../../labels";
 import type { TimelineEvent } from "../../model/analysis";
 import { SPAN_TYPES } from "../../model/measured";
 import type { Clock } from "../../player/clock";
 import { formatClock } from "../../player/clock";
+import { SKIP_S } from "./PlaybackBar";
 import { ticks as makeTicks, useWidth } from "./ticks";
 
 const W = 1000; // SVG user units across the whole duration
@@ -184,7 +185,7 @@ export function Timeline({ clock, time, events, momentum, names = null, disabled
     clock.seek(f * clock.duration);
   };
   const onKey = (e: KeyboardEvent) => {
-    const step = e.shiftKey ? 5 : 1;
+    const step = e.shiftKey ? 1 : SKIP_S;
     if (e.key === "ArrowRight") clock.skip(step);
     else if (e.key === "ArrowLeft") clock.skip(-step);
     else if (e.key === "Home") clock.seek(0);
@@ -203,7 +204,8 @@ export function Timeline({ clock, time, events, momentum, names = null, disabled
   const kinds = new Set(events.map((e) => e.type));
 
   return (
-    <section className="tl" aria-label={T.region}>
+    <section className="tl tl--axes" aria-label={T.region}>
+      <div className="tl__main">
       <div className="tl__track">
       <div
         ref={ref}
@@ -246,9 +248,6 @@ export function Timeline({ clock, time, events, momentum, names = null, disabled
               <path d={curve.line} className="tl__line" />
             </svg>
           ) : <span className="tl__empty">{T.noMomentum}</span>}
-          <span className="tl__axis tl__axis--top">{T.axisTop}</span>
-          <span className="tl__axis tl__axis--mid">{T.axisMid}</span>
-          <span className="tl__axis tl__axis--bottom">{T.axisBottom}</span>
         </div>
         <div className="tl__lane tl__lane--blue">
           {lane("blue").map((e) => <Mark key={e.id} e={e} pct={pct} names={names} />)}
@@ -282,6 +281,16 @@ export function Timeline({ clock, time, events, momentum, names = null, disabled
       <div ref={scaleRef} className="tl__scale num" aria-hidden="true">
         {ticks.map((t) => <span key={t} style={{ left: pct(t) }}>{formatClock(t)}</span>)}
       </div>
+      </div>
+      {/* the curve's axis beside the track, where no mark or excluded part can cover it */}
+      <div className="tl__axes" aria-hidden="true">
+        <span />
+        <span className="tl__axes-curve">
+          <span>{T.axisTop}</span>
+          <span>{T.axisMid}</span>
+          <span>{T.axisBottom}</span>
+        </span>
+      </div>
       <ul className="tl__legend" aria-label={T.legend}>
         {(kinds.has("elbow") || kinds.has("ground_strike")) ? (
           <li><span className="tl__key tl__key--punch" />{T.handStrikes}</li>
@@ -299,7 +308,7 @@ export function Timeline({ clock, time, events, momentum, names = null, disabled
         {excluded.length > 0 && <li><span className="tl__key tl__key--excluded" />{T.excluded}</li>}
         {rounds.some((r) => r.source !== "manual") && <li><span className="tl__key tl__key--round-auto" />{T.roundAuto}</li>}
         {rounds.some((r) => r.source === "manual") && <li><span className="tl__key tl__key--round-manual" />{T.roundManual}</li>}
-        <li className="tl__legend-note">{T.curve}</li>
+        <li className="tl__legend-note">{T.curve} · <strong className="tl__experimental">{MOMENTUM_NOTE}</strong></li>
       </ul>
     </section>
   );

@@ -403,6 +403,13 @@ export type RoundNoteCode = "auto_conflicts_manual" | "beyond_scheduled" | "out_
 export type JobStatus =
   "queued" | "running" | "awaiting_selection" | "completed" | "failed" | "cancelled";
 /**
+ * Where the playback moment is in the bout.
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "LivePhase".
+ */
+export type LivePhase = "no_rounds" | "before" | "round" | "between" | "after";
+/**
  * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
  * via the `definition` "Movement".
  */
@@ -460,7 +467,7 @@ export type TrackState = "tracked" | "occluded" | "uncertain";
 export type SkeletonFormat = "coco17";
 
 /**
- * MMA Fight Analyzer data contracts, schema version 2.0.0.
+ * MMA Fight Analyzer data contracts, schema version 2.1.0.
  */
 export interface FightAnalyzerContracts {
   AnalysisExport?: AnalysisExport;
@@ -479,6 +486,7 @@ export interface FightAnalyzerContracts {
   Job?: Job;
   JobList?: JobList;
   JudgingResult?: JudgingResult;
+  LiveRound?: LiveRound;
   MatchSetup?: MatchSetup;
   MomentumTimeline?: MomentumTimeline;
   MotionTimeline?: MotionTimeline;
@@ -2795,6 +2803,81 @@ export interface JobList {
   total: number;
 }
 /**
+ * GET /jobs/{id}/judging/live?frame=N: the round at the playback moment as the cards would
+ * score it from what is known by then (the live round card). Inside a round it is scored as a
+ * round still going on ('partial') from the events and damage signals that ended by the frame;
+ * on the round's last frame its cards and confidence are those of that round of GET /judging
+ * (its data quality has no tracking summary). An AI estimate, never an official result.
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "LiveRound".
+ */
+export interface LiveRound {
+  /**
+   * Always true: not an official result.
+   */
+  ai_estimate: boolean;
+  data_origin: DataOrigin;
+  disclaimer: string;
+  /**
+   * The round's last frame in effect.
+   */
+  end_frame: number | null;
+  /**
+   * Fight time of the round so far (excluded parts removed).
+   */
+  fight_s: number | null;
+  frame: number;
+  job_id: string;
+  /**
+   * Inside a round on the cards only; between rounds GET /judging has the card.
+   */
+  judged: JudgedRound | null;
+  /**
+   * Inside a round that goes on after the frame: the estimate can change.
+   */
+  ongoing: boolean;
+  phase: LivePhase;
+  /**
+   * Inside: the round; between / after: the last round that ended; before: the first round.
+   */
+  round: number | null;
+  /**
+   * Semantic version of the contract this document follows.
+   */
+  schema_version: string;
+  start_frame: number | null;
+  thresholds: LiveThresholds;
+  /**
+   * The round was judged up to this frame (inclusive).
+   */
+  until_frame: number | null;
+}
+/**
+ * The 10-8 lines the round card marks on its bars (weights file, ten_eight).
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "LiveThresholds".
+ */
+export interface LiveThresholds {
+  /**
+   * D_cum that is significant damage.
+   */
+  damage_cumulative: number;
+  /**
+   * D_imm that is significant damage.
+   */
+  damage_immediate: number;
+  /**
+   * Dom of serious dominance.
+   */
+  dominance: number;
+  /**
+   * Effective time share of the dominance path.
+   */
+  time_share: number;
+}
+/**
  * Red share(t) = 100 x (m_red + prior) / (m_red + m_blue + 2 x prior); blue = 100 - red.
  * m(t) = sum of ledger points, each halved every half_life_s seconds after it was earned.
  *
@@ -3277,4 +3360,4 @@ export interface UploadLimits {
 }
 
 /** Contract version this UI was built against. */
-export const SCHEMA_VERSION = "2.0.0";
+export const SCHEMA_VERSION = "2.1.0";

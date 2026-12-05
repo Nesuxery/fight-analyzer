@@ -1,7 +1,7 @@
 # Proje notları: önemli kararlar ve kalan işler
 
-Son güncelleme: 5 Aralık 2026 (v2 Bölüm 4b onaylandı: üç hakem, Monte Carlo güveni, bitiş önerisi ve
-maç sonucu; (c) yeni oturumda, başlangıç notu "Bölüm 4c için başlangıç notu" başlığında). Ayrıntılı
+Son güncelleme: 5 Aralık 2026 (v2 Bölüm 5a: yerleşim, skor şeridi, canlı raunt kartı; ayrıntı
+"Sonuç deneyimi (v2 Bölüm 5)" başlığında). Ayrıntılı
 teknik açıklama [README.md](README.md), kullanım [docs/KULLANIM.md](docs/KULLANIM.md).
 v2 kuralları kökteki [CLAUDE.md](CLAUDE.md) dosyasında; bu notlarla çeliştiği yerde
 CLAUDE.md geçerlidir.
@@ -25,7 +25,7 @@ CLAUDE.md geçerlidir.
   fight_analyzer.jobs`), Vite/React arayüzü. Hepsi `127.0.0.1`; `start.cmd` tek komut.
 - İş kaydı SQLite (WAL); işçi kalp atışı, 30 sn sonra yarım iş yeniden kuyruğa,
   2 denemeden sonra `worker_lost`.
-- Sürümlü Pydantic sözleşmeleri tek doğruluk kaynağı (şema şu an **1.14.0**);
+- Sürümlü Pydantic sözleşmeleri tek doğruluk kaynağı (şema şu an **2.1.0**);
   JSON Schema ve TS tipleri bundan üretilir, `check.cmd` güncelliğini denetler.
   Üretilen dosyalar (şema, TS tipleri, overlay dosyaları) `.gitattributes` ile her
   checkout'ta LF; denetim bayt bayt karşılaştırır ve gevşetilmedi.
@@ -1198,6 +1198,126 @@ ağırlıklar `judging.weights.load(settings.judging.weights_file)`. `Case` alan
 Karalama işleri `80b67cce` (Topuria–Volkanovski) ve `931d7565` (Khabib–Poirier); kullanıcının gerçek işine
 dokunulmaz.
 
+### Sonuç deneyimi (v2 Bölüm 5, 5 Aralık 2026)
+Bölüm 5 üç aşamada yapılıyor: (a) yerleşim, skor şeridi ve raunt kartı, (b) karar ekranı, "Sonucu gizle"
+ve Hakem kartları sekmesi, (c) kullanıcı kartı, resmi sonuç girişi ve dışa aktarma. Dal `v2/bolum-5`;
+aşama başına commit, notlar, kısa rapor ve onay; merge / push yalnızca kullanıcının sözüyle.
+
+**Plana kullanıcı yanıtları (5 Aralık 2026):**
+1. "Sonucu gizle" yalnızca sonucu gizler: kartlar, toplamlar, karar satırı ve kartı, bitiş önerisi ve
+   girilmiş bitiş, geçmiş listesindeki özet, dışa aktarma önizlemeleri. Zaman çizelgesi, olaylar, momentum ve
+   istatistikler bütün kalır (videonun süresi ve raunt ayırıcıları erken bitişi zaten ele verir).
+2. Demo'ya elle yazılmış, sabit bir hakem sonucu gelir. **"Demo verisi"** etiketi şeritte, karar kartında
+   ve sekmelerde açıkça görünür; gerçek sonuç gibi okunmamalı.
+3. Resmi sonuç ayrı bir kayıttır, AI kartlarını değiştirmez; bitiş girilmemişse "Bitişi resmi sonuçtan
+   uygula" düğmesi çıkar ((c)).
+4. Skor kartı PDF'i Pillow ile raster (A4, 300 dpi); yeni bağımlılık yok ((c)).
+5. MP4'teki "Skor şeridi" katmanı varsayılan olarak **kapalı** ((c)).
+- Ek istek: bir raundun son karesinde canlı kartın skoru o raundun resmi kartıyla aynı olmalı (testi var).
+
+**(a) Yerleşim, skor şeridi ve canlı raunt kartı.**
+- **Canlı tahmin (arka uç):** `GET /jobs/{id}/judging/live?frame=N` → `LiveRound` (şema **2.1.0**;
+  `LivePhase`, `LiveThresholds`). `judging/live.py` → `live_round`:
+  - oynatma anı bir rauntun içindeyse raunt o karede kesilir ve "yarım" (`partial`) puanlanır: süren
+    raunt 10-10 görünebilir, tamamlanmış raunda 10-10 kuralı değişmez;
+  - o kareden sonrası okunmaz: `features.prepare` kesilmiş pencereyle çağrılır (çıktı düşüşü yalnızca
+    o ana kadarki kısmı karşılaştırır), `features.known_by` yalnızca o kareye kadar **biten** olayları
+    ve hasar sinyallerini bırakır (yer kontrolü o ana kadarki kısmıyla sayılır), `features.scope(...,
+    known_only=True)` ayrı önbellek anahtarı alır;
+  - raundun son karesinde hiçbir şey kesilmez: pencere, özellik kapsamı, durum (`engine.round_status`,
+    `judge` ile ortak), kesintiler ve Monte Carlo tohumu `GET /judging`'inkiyle aynıdır, kart birebir
+    aynı çıkar. Motorun mantığı değişmedi, `ENGINE_VERSION` aynı (1);
+  - raunt arası / öncesi / sonrası ve raunt sınırı yoksa `judged` boş, `phase` ve `round` doludur.
+  - Bellekte 64 kayıtlık önbellek (sonuç anahtarı + raunt + kare). Karalama kopyalarında istek başına
+    22–33 ms (`prepare` ≈ 10 ms, özellikler ≈ 4 ms, motor ≈ 18 ms); arayüz oynarken saniyede en çok bir
+    kez, duraklatınca anında sorar.
+  - Denetim: iki karalama kopyasının her raundunda son karedeki canlı kart resmi kartla aynı (Topuria–
+    Volkanovski R1 10-9, R2 9-10; Khabib–Poirier R1 9-10, R2 10-9, R3 10-9).
+- **Arayüz:**
+  - Yerleşim: skor şeridi → karar satırı → video ve yanında 360 px raunt kartı → oynatma çubuğu, zaman
+    çizelgesi, raunt çubuğu ve dışlanan bölümler → sekmeler. 1180 px altında raunt kartı denetimlerin
+    altına iner. Sonuç ekranı artık diğer ekranlar gibi en fazla 1440 px (`--page-max-wide` kalktı).
+  - Skor şeridi (`ScoreStrip.tsx`, mantık `model/strip.ts`): siyah bant; solda kırmızı, sağda mavi köşe
+    adı (düzenlenebilir), ortada planlanan her raunt için üç hakemin skoru (A, B, C alt alta) ve raundu
+    alanın renginde nokta, en sağda hakem toplamları (kısa kalan maçta "R2"). "Ölçülemedi",
+    "Puanlanamadı", hakemler ayrıştı ve bitişten sonraki "yapılmadı" rauntları ayrı gösterilir.
+    Oynatılan raunt vurgulu; hücreye tıklayınca raundun başına gidilir. Altında "AI tahmini" (Demo'da
+    "Demo verisi"), "Tarafları değiştir" ve "Dövüşçüleri yeniden seç". Plandaki "en sağda hakem
+    toplamları" harfiyen uygulandı: toplamlar mavi adın sağında.
+  - Karar satırı (`judgingParts.tsx` → `DecisionLine`): "X kazandı · KO/TKO · R2 3:32",
+    "X kazandı · Bölünmüş karar · 10-9, 10-9, 9-10"; onaylanmamış bitiş "Bitiş önerisi: … — onay
+    bekliyor" ve "Özette onayla" düğmesi; eksik kayıt ve "Kesin tahmin yok" kendi metniyle.
+  - Raunt kartı (`RoundCard.tsx`): raunt ve kalan süre (`model/roundClock.ts`: scorebug okuması en fazla
+    1,5 örnek eskiyse ve aynı rauntsa; yoksa `clock_start` ya da raunt süresinden dışlanan bölümler
+    düşülerek "≈"), "Şu an önde" ve panelin o köşeye verme olasılığı ile güven düzeyi, hasar / baskınlık /
+    süre için iki taraflı çubuklar (`model/liveBars.ts`: değer ÷ 10-8 eşiği; yarım çubuk eşiğin 1,5
+    katı, çizgi 2/3'te; önemli hasar — ör. nitelikli knockdown — çizgiye ulaşır). Raunt bitince üç
+    hakemin skoru, kararı veren kriter ve güven; "Neden?" gerekçeleri ve kanıt zamanlarını açar.
+  - Sekmeler (`ui/Tabs`): **Özet** (`SummaryTab.tsx`: sonuç ve gerekçeleri, bitiş önerisi "Onayla /
+    Düzelt", raunt satırları, "Maç ayarları" ve "Maç bilgileri"), **Hakem kartları (AI)**
+    (`JudgingPanel.tsx`: raunt tablosu ve ayrıntı; (b)'de yeniden kurulacak), **İstatistikler**
+    (`FeaturesPanel`: kapsam Tüm maç · R1… · Oynatma anına kadar; "Dakikada önemli deneme" ve yan
+    panellerden gelen "Hareket ve baskı"), **Olaylar ve momentum** (olay listesinde Zaman · Köşe · Olay ·
+    **Güven** başlıkları; momentum çubuğu buraya taşındı), **Veri kalitesi** (eski "Kimlik takibi":
+    kapsam seçici, iki dövüşçünün kalitesi yan yana, takip şeritleri ve kaydı), **Dışa aktar**.
+  - Plandan sapma: "Maç ayarları", "Maç bilgileri" ve bitiş önerisinin onayı (b)'yi beklemeden (a)'da
+    "Özet"e taşındı (iki kez taşımamak için). Raunt kartındaki ve Hakem kartları sekmesindeki "Raunt
+    sınırlarını gir" Özet'teki Maç ayarlarına götürür.
+  - Kalkanlar: `FighterHeader.tsx` (adlar ve eylemler şeride, momentum `MomentumBar.tsx` ile Olaylar
+    sekmesine), `StatPanel.tsx` (iki yan panel; metrikler İstatistikler'e, kimlik kalitesi Veri
+    kalitesi'ne), "Aktivite /100".
+  - Zaman çizelgesi: eksen etiketleri ("%100 kırmızı", "%50", "%100 mavi") eğrinin dışında ayrı bir sağ
+    sütunda (`.tl--axes`); hiçbir işaret ya da dışlanan bölüm üstlerine çizilemez. Açıklamada
+    "Deneysel — kazanma olasılığı değildir" (`MOMENTUM_NOTE`), aynısı momentum çubuğunda.
+  - Klavye: ←/→ 5 sn, Shift ile 1 sn (zaman çizelgesinde de); oynatma çubuğundaki atlama düğmeleri 5 sn.
+  - Cümle düzeni: `StatPair` etiketleri artık büyük harf değil; büyük harf izin listesinden `.stat dt`,
+    `.stats__corner`, `.statpair__label` çıktı.
+  - Metinler `labels.ts`'te: `STRIP_LABELS`, `DECISION_LABELS`, `ROUND_CARD_LABELS`, `SUMMARY_LABELS`,
+    `QUALITY_TAB_LABELS`, `PLAYBACK_LABELS`, `MOMENTUM_NOTE`; dokunulan `PlaybackBar` ve `ResultScreen`'in
+    satır içi metinleri de taşındı.
+  - Derleme: sonuç ekranı `React.lazy` ile ayrı parça. Ana parça 503 kB → **392 kB**, sonuç ekranı
+    138 kB; Vite 500 kB uyarısı kalktı.
+  - Demo (`demo/judging.ts`): tek planlanan 5 dk raunt; sol dövüşçü baskı ve geç olası knockdown, sağ
+    dövüşçü klinç, takedown ve yer kontrolü; A ve B solu, C sağı seçer (bölünmüş karar). Canlı kart
+    elle yazılmış eğrilerden. `data_origin: "demo"`; şerit, karar satırı, raunt kartı ve sekmelerde
+    "Demo verisi". Demo'da Veri kalitesi ve Dışa aktar sekmeleri yok (veri yok).
+- **Testler:** pytest `tests/test_judging_live.py` (9: son karede canlı kart = resmi kart, kesinti ve onaylı
+  bitişle de; o kareden sonrası okunmaz, süren hasar sinyali bitince sayılır; süren raunt 10-10
+  olabilir, tamamlanan raunt "Puanlanamadı"; raunt öncesi / arası / sonrası; eşikler ağırlık dosyasından;
+  önbellek; yuvarlanmış bitiş zamanı; kartların listelemediği raunt; video sonunu aşan raunt),
+  `test_pose_pipeline.py`'de `/judging/live` API denetimi. node `tests/result-strip.test.ts`
+  (6: şerit hücreleri ve toplamlar, oynatılan raunt, kalan süre, 10-8 çubukları).
+- **İki temada denetlendi** (karalama sunucusu): açık tema 1280 px (Topuria–Volkanovski: R1'de "2:41
+  kaldı" scorebug ile aynı, R1 ve R2 bitince kartlar), koyu tema 1024 px (yatay taşma yok), Demo açık tema
+  1280 px. Bulunan ve düzeltilen: `TrackingLanes` da `.tl` sınıfını kullandığı için eksen sütunu onu bozdu
+  (ızgara yalnızca `.tl--axes`'te).
+- **Bağımsız inceleme (iki salt okunur ajan; bulgular kaynakta doğrulandı) ve düzeltmeler:**
+  - Çıktı düşüşünün bitiş zamanı 0,1 ms'ye yuvarlanıyor; kesilen raunttaki sinyal her üç karenin birinde
+    "henüz bitmedi" sayılıp canlı kartta yanıp sönüyordu. Tek kural: `features.ended_by` (0,05 ms tolerans;
+    `known_by` ve "Şu ana kadar" kapsamı aynı kuralı kullanır). Test eklendi.
+  - Video sonunu aşan elle girilmiş raunt son karede de "sürüyor" sayılıyordu: artık video ile biter ve
+    kart `GET /judging`'inkiyle aynıdır (test).
+  - Kartların listelemediği raunt (girilen bitişten sonraki ya da planlanandan fazla) canlı tahmin almaz
+    (test).
+  - Canlı kapsamlar ortak özellik önbelleğine yazılmaz (sürüklemede `/features` ve `/judging` kapsamlarını
+    itmesinler); canlı kartın kendi önbelleği var.
+  - Son karede eşitlik kartlar ve güven içindir; canlı kartın veri kalitesinde izleme özeti yok (sözleşme
+    açıklaması buna göre).
+  - Arayüz: canlı istek ya da hakem isteği hata verince eski cevap gösterilmez; duraklatılmışken istek
+    oynatma çizgisi 200 ms durunca gider (20 hızlı konum değişimi → 1 istek, ölçüldü); Özet'e her dönüşte
+    Maç bilgilerine yeniden kaydırma kalktı; hareket analizi olmayan analizde şerit, kart ve sekmeler
+    kalıcı "hesaplanıyor" yerine "Hareket analizi yapılmadı" der; Demo'da "Hakem kartları (Demo)",
+    canlı kart ve güven düzeyleri "AI tahmini değildir" der, kural seti / Monte Carlo notu gösterilmez;
+    kimlik şeritlerinde ←/→ da 5 sn; iki satır içi metin `labels.ts`'e.
+  - Bilerek bırakılanlar: süren raundun ilk kısmı dışlanmışsa (`fight_s` 0) API durumu `excluded` der,
+    kart "Raundun bu kısmı dışlandı: henüz dövüş süresi yok" yazar; kesintinin rauntta zamanı yok (raundun
+    başından sayılır); takedown'ın "kısa" bilgisi ve güveni olay bittikten sonra birkaç saniyeye bakabilir.
+- **Bilinen sınırlar:** canlı tahminde kare başına grappling durumları önbellekteki hâliyle kullanılır
+  (yumuşatma birkaç kare ileriyi görebilir). Raunt sonuna yakın, sonradan biten bir hasar sinyali canlı
+  kartta ancak raundun son karesinde görünür (ör. Topuria R2'de 177. saniyede kırmızı önde, son karede
+  knockdown ile mavi). Canlı kartın veri kalitesi özeti izleme kalitesi taşımaz (Veri kalitesi
+  sekmesinde var). 1180 px altında raunt kartı dışlanan bölümler listesinin altına düşer.
+
 ### Sonraki oturumlar için başlangıç notu (27 Kasım 2026)
 (b) onaylandı; 3b kararları uygulandı (yukarıda) ve onaylandı (27 Kasım 2026); gizli rakip tahmini
 sayımlara, kontrol süresine ve momentuma girmez, Bölüm 4'te yalnızca "grappling ölçülemedi"
@@ -1265,7 +1385,7 @@ Bölüm 1'de plana göre verilen kararlar (8 Kasım 2026):
   önizlemeyi sentetik sahneden çizer.
 - **Sayfa genişliği:** en fazla 1440 px (`--page-max`); **sonuç ekranı** Bölüm 5'e
   kadar eski 1640 px sınırını korur (`--page-max-wide`, `.shell__main--wide`).
-  Sonuç ekranının genişliğine Bölüm 5'te karar verilecek.
+  Sonuç ekranının genişliğine Bölüm 5'te karar verilecek. (Bölüm 5a: o da 1440 px; `--page-max-wide` kalktı.)
 - Fontlar yerel paket (Inter, Inter Tight); internetten font yüklenmez.
 - Sonuç ekranına bu bölümde yalnızca renk ve yazı uygulandı; bileşen metinleri
   Bölüm 5'te `labels.ts`'e taşınacak. `StatPair` ve `Tabs` hazır ama o zamana
@@ -1436,16 +1556,16 @@ Yukarıdaki iki bölümle çeliştiği yerde bunlar geçerlidir:
 - [ ] Analiz ve dışa aktarmaları arayüzden silme.
 
 ### Bölüm 5 için arayüz notları (12 Kasım 2026)
-- [ ] Yan paneldeki uzun metrik etiketleri ("İLERLEME / GERİ ÇEKİLME", "TAHMİNİ
-  KONTROL SÜRESİ") büyük harf yerine cümle düzeninde yazılsın.
-- [ ] Olay listesindeki % sütununa "Güven" başlığı gelsin (şu an başlıksız
+- [x] Yan paneldeki uzun metrik etiketleri ("İLERLEME / GERİ ÇEKİLME", "TAHMİNİ
+  KONTROL SÜRESİ") büyük harf yerine cümle düzeninde yazılsın. (5a: paneller kalktı, `StatPair` cümle düzeninde.)
+- [x] Olay listesindeki % sütununa "Güven" başlığı gelsin (5a) (şu an başlıksız
   yüzde; açıklaması yalnızca fareyle üstüne gelince görünüyor).
-- [ ] Zaman çizelgesinin sağındaki "%100 kırmızı", "%50", "%100 mavi" etiketleri
-  üst üste biniyor.
-- [ ] Sonuç üst kartındaki momentum kutusu geçici olarak koyu ve küçük; alan
+- [x] Zaman çizelgesinin sağındaki "%100 kırmızı", "%50", "%100 mavi" etiketleri
+  üst üste biniyor. (5a: eğrinin dışında ayrı sütun.)
+- [x] Sonuç üst kartındaki momentum kutusu geçici olarak koyu ve küçük (5a: "Olaylar ve momentum" sekmesine taşındı); alan
   yeniden kurulurken dövüşçü adları odakta kalsın, pay kazanma olasılığı gibi
   okunmasın.
-- [ ] Üretim derlemesinin ana parçası 503 kB (Bölüm 4c'de eklenen hakem metinleriyle
+- [x] Üretim derlemesinin ana parçası 503 kB (5a: sonuç ekranı ayrı parça, ana parça 392 kB) (Bölüm 4c'de eklenen hakem metinleriyle
   500 kB sınırını geçti; Vite uyarı veriyor, derleme geçiyor). Sonuç ekranı yeniden
   kurulurken ele alınsın, ör. sonuç ekranı ya da hakem sekmesi `import()` ile ayrı parçaya
   (kullanıcı kararı, 5 Aralık 2026: Bölüm 5'e bırakıldı).

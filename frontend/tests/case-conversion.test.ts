@@ -38,9 +38,6 @@ const UPPERCASE_ALLOWED = [
   ".label", // small Turkish labels ("Toplam ilerleme")
   ".majorwarn__type", // "Olası knockdown" (the fighter name after it is a separate element)
   ".mpanel__corner", // "Kırmızı" / "Mavi"
-  ".stat dt", // metric names
-  ".statpair__label", // metric names
-  ".stats__corner", // "Kırmızı" / "Mavi"
   ".sys__title", // "Sistem durumu"
   ".tag", // short Turkish tags; .tag--plain turns capitals off for scorecard terms
 ];

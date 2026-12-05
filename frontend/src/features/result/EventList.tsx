@@ -192,6 +192,17 @@ export function EventList({ events, damage = [], clock, time, names, demo, selec
       ) : shown.length === 0 ? (
         <p className="events__none">{L.noneInFilter}</p>
       ) : (
+        <>
+        {/* column heads, on the rows' own grid; the confidence column says what its percentages are */}
+        <div className="evtrow evtrow--head" aria-hidden="true">
+          <div className="evt evt--head">
+            <span className="evt__time">{L.columns.time}</span>
+            <span className="evt__side">{L.columns.corner}</span>
+            <span className="evt__type">{L.columns.event}</span>
+            <span className="evt__conf" title={L.confidenceTitle}>{L.columns.confidence}</span>
+          </div>
+          {editing && <span className="evt__edit" />}
+        </div>
         <ol className="events__list">
           {shown.map((r) => {
             const id = rowId(r);
@@ -268,6 +279,7 @@ export function EventList({ events, damage = [], clock, time, names, demo, selec
             );
           })}
         </ol>
+        </>
       )}
       {foot}
     </section>

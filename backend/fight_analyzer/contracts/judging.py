@@ -456,3 +456,50 @@ class JudgingResult(VersionedContract):
     rounds: list[JudgedRound] = Field(max_length=5)
     outcome: MatchOutcome
     finish_suggestion: FinishSuggestion | None
+
+
+# ---- the live round card (v2 Bölüm 5) ---------------------------------------------------------------------------
+
+
+class LivePhase(StrEnum):
+    """Where the playback moment is in the bout."""
+
+    no_rounds = "no_rounds"  # no round boundaries in effect: nothing can be scored
+    before = "before"  # before the first round
+    round = "round"  # inside a round
+    between = "between"  # after a round, before the next one
+    after = "after"  # after the last round in the recording
+
+
+class LiveThresholds(Contract):
+    """The 10-8 lines the round card marks on its bars (weights file, ten_eight)."""
+
+    damage_immediate: float = Field(gt=0, description="D_imm that is significant damage.")
+    damage_cumulative: float = Field(gt=0, description="D_cum that is significant damage.")
+    dominance: float = Field(gt=0, description="Dom of serious dominance.")
+    time_share: float = Field(ge=0, le=1, description="Effective time share of the dominance path.")
+
+
+class LiveRound(VersionedContract):
+    """GET /jobs/{id}/judging/live?frame=N: the round at the playback moment as the cards would
+    score it from what is known by then (the live round card). Inside a round it is scored as a
+    round still going on ('partial') from the events and damage signals that ended by the frame;
+    on the round's last frame its cards and confidence are those of that round of GET /judging
+    (its data quality has no tracking summary). An AI estimate, never an official result."""
+
+    job_id: str = Field(pattern=JOB_ID_PATTERN)
+    data_origin: DataOrigin
+    ai_estimate: bool = Field(default=True, description="Always true: not an official result.")
+    disclaimer: str = DISCLAIMER
+    frame: int = Field(ge=0)
+    phase: LivePhase
+    round: int | None = Field(ge=1, le=5, description=(
+        "Inside: the round; between / after: the last round that ended; before: the first round."))
+    start_frame: int | None = Field(ge=0)
+    end_frame: int | None = Field(ge=0, description="The round's last frame in effect.")
+    until_frame: int | None = Field(ge=0, description="The round was judged up to this frame (inclusive).")
+    ongoing: bool = Field(description="Inside a round that goes on after the frame: the estimate can change.")
+    fight_s: float | None = Field(ge=0, description="Fight time of the round so far (excluded parts removed).")
+    judged: JudgedRound | None = Field(description=(
+        "Inside a round on the cards only; between rounds GET /judging has the card."))
+    thresholds: LiveThresholds

@@ -85,8 +85,11 @@ saklanır. Video ve üzerindeki iskelet ve efekt renkleri iki temada aynıdır.
    adı girilmemiş köşeyi doldurur, yazdığın adın üstüne yazmaz (soldaki ad
    kırmızı köşeye önerilir).
 4. **Sonuç:** Üstte **skor şeridi** (solda kırmızı, sağda mavi köşe; her raunt
-   sütununda üç sanal hakemin skoru, raundu alanın renginde bir nokta, en sağda hakem
-   toplamları) ve altında **karar satırı** (ör. "… kazandı · KO/TKO · R2 3:32"; onay
+   sütununda üç sanal hakemin skoru, raundu alanın renginde bir nokta, rauntların hemen
+   yanında hakem toplamları). Girdiğiniz ya da onayladığınız bir bitişte maçın bittiği
+   raunt puanlanmaz: hücresinde yöntem ve süre yazar (ör. "KO/TKO 3:32"), sonraki
+   rauntlar soluk "yapılmadı" görünür ve toplamlar tamamlanan rauntları sayar ("R1
+   sonuna kadar"); teknik kararda yarım raunt yine puanlanır. Şeridin altında **karar satırı** (ör. "… kazandı · KO/TKO · R2 3:32"; onay
    bekleyen bir bitiş önerisi "onay bekliyor" diye yazılır). Şeritteki bir raunda
    tıklayınca video o raundun başına gider; adlar şeritte düzenlenir, "Tarafları
    değiştir" ve "Dövüşçüleri yeniden seç" de oradadır. Ortada video ve iskeletler,
@@ -199,13 +202,14 @@ Momentum puanlamada kullanılmaz.
   5 sn, Delete rauntu siler); "Raunt ekle (şu andan)" oynatma anından bir
   raunt ekler. Dokunduğun raunt "elle girildi" olur ve **otomatiği her zaman
   ezer**; "Otomatiğe dön" geri alır. Saat okunamadıysa rauntları buradan ya da
-  "Maç bilgileri"ndeki "Başlangıç / Bitiş = şimdiki kare" ile işaretle.
+  zaman çizelgesinden gir; raunt sınırları yalnızca bu ikisinden düzenlenir (daha
+  önce elle girilmiş sınırlar olduğu gibi kalır).
   **Raunt sınırı yoksa her raunt "Puanlanamadı" görünür** (tüm video bir raunt
   sayılmaz); "Raunt sınırlarını girin" (raunt kartında ve Hakem kartları sekmesinde) Maç ayarlarına götürür.
 - Eski bir analiz açılınca "Bu analiz eski sürümle yapıldı — yeniden işle"
   bandı çıkar; "Yeniden işle" eksik adımları ekler (pozlar önbellekten gelir,
   kaynak video dosyası gerekir).
-- *Maç nasıl bitti?* KO/TKO (ayrılmadı), KO, TKO, submission, diskalifiye,
+- *Maç nasıl bitti?* KO/TKO (video ikisini ayıramaz), KO, TKO, submission, diskalifiye,
   hakem/doktor durdurması, no contest, kasıtsız faulle durdurma ya da puan kararı.
   Bitişte kazananı da seçin; kasıtsız faulle durdurmada durduğu rauntu girin.
 - *Puan kesintileri* (faul nedeniyle hakemin aldığı puanlar): o rauntta cezalı

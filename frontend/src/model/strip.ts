@@ -1,8 +1,9 @@
 // The score strip on top of the result screen (v2 Bölüm 5.1): one cell per scheduled round with
 // the three judges' scores and the round's winner, the judges' totals and the round being played.
-// No texts (labels.ts); tested with node --test.
-import type { Corner, JudgingResult } from "../contracts/generated";
-import { judgeIds, roundCell } from "./judging.ts";
+// The "Özet" round list and the "Hakem kartları" table follow the same cells. No texts
+// (labels.ts); tested with node --test.
+import type { Corner, FinishMethod, JudgingResult } from "../contracts/generated";
+import { judgeIds, roundCell, stoppage } from "./judging.ts";
 import type { NotScoredWhy } from "./judging.ts";
 import type { RoundSpan } from "./scope";
 
@@ -19,8 +20,12 @@ export type StripCell =
   /** The three judges gave three different results. */
   | { index: number; kind: "split"; judges: JudgeScore[] }
   | { index: number; kind: "not_scored"; why: NotScoredWhy }
-  /** Beyond the round the bout was stopped in: the round was never fought. */
-  | { index: number; kind: "not_fought" }
+  /** The round a stoppage the user entered ended the bout in: not scored, the method and the time
+   * instead (user decision, 5 Dec 2026). */
+  | { index: number; kind: "stopped"; method: FinishMethod; winner: Corner | null; time_s: number | null }
+  /** Beyond the round the bout was stopped in: never fought. `confirmed`: the user entered the
+   * stoppage ("yapılmadı"); else only a finish found in the recording says so. */
+  | { index: number; kind: "not_fought"; confirmed: boolean }
   /** No result yet. */
   | { index: number; kind: "pending" };
 
@@ -35,11 +40,15 @@ export interface StripTotal {
 export function stripCells(result: JudgingResult | null, scheduled: number): StripCell[] {
   const n = Math.max(1, result?.scheduled_rounds ?? scheduled);
   const ids = result ? judgeIds(result) : [];
+  const stop = result ? stoppage(result) : null;
   return Array.from({ length: n }, (_, k): StripCell => {
     const index = k + 1;
     if (!result) return { index, kind: "pending" };
+    if (stop && index === stop.round) {
+      return { index, kind: "stopped", method: stop.method, winner: stop.winner, time_s: stop.time_s };
+    }
     const round = result.rounds.find((r) => r.index === index);
-    if (!round) return { index, kind: "not_fought" };
+    if (!round || (stop && index > stop.round)) return { index, kind: "not_fought", confirmed: stop !== null };
     const judges = ids.map((id) => {
       const j = round.judges.find((x) => x.judge_id === id);
       return { id, red: j?.red ?? null, blue: j?.blue ?? null };

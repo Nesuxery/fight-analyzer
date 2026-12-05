@@ -7,6 +7,10 @@ suggestion.
 - Disqualification and no contest are only the user's input. A stoppage by an accidental foul
   is a technical decision when enough rounds were completed (weights file, per format),
   otherwise a no contest; in a technical decision the stopped round is scored too.
+- A stoppage the user entered (finish, disqualification, no contest) leaves the round it ended
+  the bout in off the cards: the totals count the rounds before it (user decision, 5 Dec 2026;
+  the interface shows the method and the time in that round's place). The round is still judged,
+  so its details and the live round card stay available.
 - Otherwise, with every scheduled round scored, the cards decide: each judge's total gives his
   winner or a draw, and the three give the decision type. A recording that ends before the
   distance gives no winner: "Kayıt tamamlanmadı — R2 sonunda kartlarda önde: X".
@@ -245,6 +249,15 @@ def _by_cards(kind: OutcomeType, rounds: Sequence[CardRound], ids: Sequence[str]
                         confidence=_confidence(rounds, winner, judges, w), **fields)
 
 
+def before_stop(listed: Sequence[Listed], ending: MatchEnding) -> list[CardRound]:
+    """The scored rounds a stoppage the user entered leaves on the cards: those before the round
+    it ended the bout in (the entered round, else the last round listed)."""
+    if not listed:
+        return []
+    stop = ending.round if ending.round is not None else listed[-1].index
+    return [r.scored for r in listed if r.scored is not None and r.index < stop]
+
+
 def _user_finish(ending: MatchEnding, kind: OutcomeType, cards_of: Sequence[CardRound], ids: Sequence[str],
                  code: ReasonCode, suggestion: FinishSuggestion | None) -> MatchOutcome:
     winner = None if ending.winner is None else FIGHTERS.index(ending.winner)
@@ -264,12 +277,13 @@ def decide(listed: Sequence[Listed], ending: MatchEnding, suggestion: FinishSugg
            ids: Sequence[str], w: Weights) -> MatchOutcome:
     scored = [r.scored for r in listed if r.scored is not None]
     method = ending.method
+    stopped = before_stop(listed, ending)
     if method == FinishMethod.no_contest:
-        return _user_finish(ending, OutcomeType.no_contest, scored, ids, ReasonCode.no_contest, suggestion)
+        return _user_finish(ending, OutcomeType.no_contest, stopped, ids, ReasonCode.no_contest, suggestion)
     if method == FinishMethod.disqualification:
-        return _user_finish(ending, OutcomeType.dq, scored, ids, ReasonCode.disqualification, suggestion)
+        return _user_finish(ending, OutcomeType.dq, stopped, ids, ReasonCode.disqualification, suggestion)
     if method in FINISHES:
-        return _user_finish(ending, OutcomeType.finish, scored, ids, ReasonCode.finish, suggestion)
+        return _user_finish(ending, OutcomeType.finish, stopped, ids, ReasonCode.finish, suggestion)
     if method == FinishMethod.accidental_foul:
         completed = ending.round - 1
         needed = w.outcome.technical_decision_min_completed[str(scheduled)]
@@ -278,8 +292,8 @@ def decide(listed: Sequence[Listed], ending: MatchEnding, suggestion: FinishSugg
                 "time_source": TimeSource.user if ending.time_s is not None else None, "user_confirmed": True}
         if completed < needed:
             return MatchOutcome(type=OutcomeType.no_contest, winner=None, withheld=False, decision_type=None,
-                                judge_totals=_judge_totals(totals(scored, len(ids)), ids) if scored else [],
-                                through_round=scored[-1].index if scored else None, leader=None,
+                                judge_totals=_judge_totals(totals(stopped, len(ids)), ids) if stopped else [],
+                                through_round=stopped[-1].index if stopped else None, leader=None,
                                 summary_reasons=[JudgingReason(code=ReasonCode.no_contest, round=ending.round,
                                                                params={**params, "accidental_foul": 1})],
                                 confidence=None, **when)

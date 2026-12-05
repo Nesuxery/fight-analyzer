@@ -1,7 +1,7 @@
 # Proje notları: önemli kararlar ve kalan işler
 
-Son güncelleme: 5 Aralık 2026 (v2 Bölüm 5a: yerleşim, skor şeridi, canlı raunt kartı; ayrıntı
-"Sonuç deneyimi (v2 Bölüm 5)" başlığında). Ayrıntılı
+Son güncelleme: 5 Aralık 2026 (v2 Bölüm 5a onaylandı ve düzeltmeleri yapıldı; (b) için notlar hazır;
+ayrıntı "Sonuç deneyimi (v2 Bölüm 5)" başlığında). Ayrıntılı
 teknik açıklama [README.md](README.md), kullanım [docs/KULLANIM.md](docs/KULLANIM.md).
 v2 kuralları kökteki [CLAUDE.md](CLAUDE.md) dosyasında; bu notlarla çeliştiği yerde
 CLAUDE.md geçerlidir.
@@ -1239,11 +1239,11 @@ aşama başına commit, notlar, kısa rapor ve onay; merge / push yalnızca kull
     altına iner. Sonuç ekranı artık diğer ekranlar gibi en fazla 1440 px (`--page-max-wide` kalktı).
   - Skor şeridi (`ScoreStrip.tsx`, mantık `model/strip.ts`): siyah bant; solda kırmızı, sağda mavi köşe
     adı (düzenlenebilir), ortada planlanan her raunt için üç hakemin skoru (A, B, C alt alta) ve raundu
-    alanın renginde nokta, en sağda hakem toplamları (kısa kalan maçta "R2"). "Ölçülemedi",
-    "Puanlanamadı", hakemler ayrıştı ve bitişten sonraki "yapılmadı" rauntları ayrı gösterilir.
-    Oynatılan raunt vurgulu; hücreye tıklayınca raundun başına gidilir. Altında "AI tahmini" (Demo'da
-    "Demo verisi"), "Tarafları değiştir" ve "Dövüşçüleri yeniden seç". Plandaki "en sağda hakem
-    toplamları" harfiyen uygulandı: toplamlar mavi adın sağında.
+    alanın renginde nokta, rauntların hemen yanında hakem toplamları (aşağıda, onay düzeltmesi 1).
+    "Ölçülemedi", "Puanlanamadı", hakemler ayrıştı, onaylı bitişin raundu ve sonrasındaki "yapılmadı"
+    rauntları ayrı gösterilir (düzeltme 3). Oynatılan raunt vurgulu; hücreye tıklayınca raundun başına
+    gidilir. Altında "AI tahmini" (Demo'da "Demo verisi"), "Tarafları değiştir" ve "Dövüşçüleri yeniden
+    seç".
   - Karar satırı (`judgingParts.tsx` → `DecisionLine`): "X kazandı · KO/TKO · R2 3:32",
     "X kazandı · Bölünmüş karar · 10-9, 10-9, 9-10"; onaylanmamış bitiş "Bitiş önerisi: … — onay
     bekliyor" ve "Özette onayla" düğmesi; eksik kayıt ve "Kesin tahmin yok" kendi metniyle.
@@ -1316,7 +1316,72 @@ aşama başına commit, notlar, kısa rapor ve onay; merge / push yalnızca kull
   (yumuşatma birkaç kare ileriyi görebilir). Raunt sonuna yakın, sonradan biten bir hasar sinyali canlı
   kartta ancak raundun son karesinde görünür (ör. Topuria R2'de 177. saniyede kırmızı önde, son karede
   knockdown ile mavi). Canlı kartın veri kalitesi özeti izleme kalitesi taşımaz (Veri kalitesi
-  sekmesinde var). 1180 px altında raunt kartı dışlanan bölümler listesinin altına düşer.
+  sekmesinde var). 1180 px altında raunt kartı dışlanan bölümler listesinin altına düşer (kullanıcı
+  onayladı: zaman çizelgesi videonun hemen altında kalır).
+
+**(a) onayı ve düzeltmeler (kullanıcı, 5 Aralık 2026).** (a) onaylandı; açık sorulara yanıtlar ve
+düzeltmeler:
+1. **Toplamlar raunt sütunlarının hemen yanında**; mavi ad sağ kenarda, kırmızı adla simetrik. Şerit üç
+   sütun (`kırmızı · rauntlar+toplam · mavi`, `minmax(0,1fr) auto minmax(0,1fr)`); rauntlar ve toplam
+   `.strip__board` içinde. Toplam kısa kalan maçta altında "R1 sonuna kadar" yazar. 860 px altında adlar
+   üstte yan yana, rauntlar ve toplam altlarında. 1280 px'de ölçüldü: iki ad kutusu 332 px, eşit.
+2. 1180 px altında yerleşim olduğu gibi kalır (zaman çizelgesi videonun hemen altında, raunt kartı onun
+   altında).
+3. **Onaylı bitişte bitişin olduğu raunt puanlanmaz.** Kural: kullanıcının girdiği ya da onayladığı
+   durdurma — bitiş (KO/TKO, KO, TKO, submission, hakem durdurması), diskalifiye, sonuçsuz (kasıtsız
+   faulle erken durdurma dahil) — maçın bittiği rauntu kartların dışında bırakır:
+   - Motor (`judging/outcome.py` → `before_stop`): hakem toplamları ve `through_round` yalnızca durduğu
+     rauntten önceki puanlanmış rauntlardan; durduğu raunt girilmemişse motorun listelediği son raunt.
+     Raunt yine hesaplanır (ayrıntısı ve canlı kartı için; son karedeki eşitlik testi değişmedi).
+     **`ENGINE_VERSION` 2.** Teknik kararda yarım raunt yine puanlanır (değişmedi). Onaylanmamış bitiş
+     önerisi bu kurala girmez (öneri raundu puanlı, toplamda).
+   - Arayüz, tek yer `model/judging.ts` → `stoppage`, hücreler `model/strip.ts` → `stripCells`
+     (`stopped`: yöntem ve süre, ör. "KO/TKO 3:32", kazananın noktası; `not_fought` + `confirmed`:
+     "yapılmadı", kesik çerçeve, soluk). Onaylanmamış öneride sonraki rauntlar "—" (başlıkta "bitiş
+     önerisine göre bu raunda gelinmedi"), Özet'te ve tabloda listelenmez.
+   - Aynı kural: şerit, Özet'in raunt listesi (artık şeridin hücrelerinden kurulur; "maç bitti · raunt
+     puanlanmaz", sonrakiler soluk "Yapılmadı"), Hakem kartları tablosu (durduğu rauntta hakem sütunları
+     "—", sonuç sütununda yöntem ve süre, güven "—"; ayrıntıda hakem kartları ve güven yok, "Aşağıdakiler
+     bitişe kadar olanlar"; sonraki rauntlar soluk satır; "Toplam (R1 sonuna kadar)"), raunt kartı (o
+     raunt bitince ve maç sonrasında "Maç bitti: KO/TKO 3:32").
+   - Kullanıcı yalnızca "onaylı bitiş" dedi; diskalifiye ve sonuçsuz da aynı "Bitiş" alanından girilen
+     durdurmalar olduğu için kurala dahil edildi (CLAUDE.md'de bitişler arasında diskalifiye de var).
+4. **"Maç bilgileri"ndeki "Rauntlar · Başlangıç/Bitiş = şimdiki kare" satırı kalktı.** Raunt sınırları
+   yalnızca Maç ayarları ve zaman çizelgesinden düzenlenir; kayıtlı elle sınırlar olduğu gibi kalır (veri
+   ve API değişmedi; karalama kopyasında elle girilmiş R1 duruyor). `MatchEditor` artık kare / fps
+   almıyor; kullanılmayan metinler ve `.medit__mark` silindi.
+5. Bitiş seçiminde "KO/TKO (ayrılmadı)" → **"KO/TKO"**.
+- Testler: pytest `test_judging_engine.py` (onaylı bitişte toplam R1'e kadar; bitiş, diskalifiye,
+  sonuçsuz ve erken kasıtsız faulde durduğu raunt toplamda yok; R1'de durdurmada toplam yok; raundu
+  girilmemiş durdurma son listelenen rauntta). node `result-strip.test.ts` (7: durduğu raunt hücresi,
+  "yapılmadı", raundu girilmemiş durdurma, sonuçsuz; onaylanmamış öneri ve teknik kararda raunt puanlı;
+  toplam "R1 sonuna kadar").
+- Karalama kopyasında (Topuria–Volkanovski) öneri arayüzden onaylandı: şeritte R2 "KO/TKO 3:32", R3–R5
+  "yapılmadı", toplam 10-9 ×3 "R1 sonuna kadar"; Özet, Hakem kartları tablosu ve R2 sonu / maç sonrası
+  raunt kartı aynı; R1 sonu kartı ve R2 ortası canlı kart değişmedi. Koyu ve açık temada bakıldı; sonra
+  kopyanın bitişi yeniden "girilmedi" yapıldı.
+
+**(b) için notlar (karar ekranı, "Sonucu gizle", Hakem kartları sekmesi).**
+- **Sonucu gizle ve durdurma kuralı:** onaylı bitişte şeridin "KO/TKO 3:32" ve "yapılmadı" hücreleri ile
+  "R1 sonuna kadar" yazısı sonucu ele verir. Gizleme açıkken oynatmanın geçmediği rauntların hücreleri
+  (durduğu raunt ve sonrası dahil) boş kalmalı; toplam yalnızca geçilen rauntlardan ya da hiç. Özet'in
+  raunt listesi, Hakem kartları tablosu ve raunt kartının "Maç bitti" satırı da aynı geçidi kullanmalı
+  (tek yer: `stripCells`'in üstüne "izlenen en ileri kare" filtresi).
+- **Karar kartı:** onaylı durdurmada kartta hakem toplamları değil bitiş bilgisi (yöntem, raunt, süre);
+  hakem kartları gösterilecekse "R1 sonuna kadar" etiketiyle. Teknik kararda kartlar (yarım raunt dahil).
+  Sonuçsuz ve beraberlik nötr kart. Açılma anı: video sonu ya da onaylı bitiş anı (`outcome.round` +
+  `time_s` → kare; süre yoksa durduğu raundun son karesi).
+- **Raunt kartı küçük açığı:** hakem sonucu henüz gelmemişken durduğu raundun son karesine gelinirse
+  canlı kart kısa bir an hakem kartlarını gösterebilir (durdurma bilgisi `JudgingResult`'tan geliyor).
+  (b)'de karar kartıyla birlikte ele alınabilir (ör. sonuç yokken bitmiş raunt kartlarını bekletmek).
+- **Hakem kartları sekmesi yeniden kurulurken** durduğu raunt bölümü puansız kalır (faz dağılımı, ayna
+  istatistikler, üstünlükler, önemli anlar bitişe kadar; hakem skorları ve güven yok); sonraki rauntlar
+  "Yapılmadı". Veri kalitesi derecesi (İyi / Orta / Düşük) motora eklenirse `ENGINE_VERSION` 3.
+- **(c) için:** skor kartı PNG/PDF, raunt CSV'si ve MP4 skor şeridi aynı kuralı uygulamalı. Arka uçta
+  durduğu rauntu bulan tek bir yardımcı yok (yalnızca `outcome.before_stop` toplamlar için); dışa aktarma
+  için orada bir yardımcı yazılıp arayüzün `stoppage` kuralıyla aynı olduğu testle bağlanmalı. Dışa
+  aktarılan JSON'da `judging.rounds[]` durduğu raundun tahminini taşımaya devam ediyor; (c)'de bir alanla
+  işaretlenip işaretlenmeyeceği karar verilecek.
 
 ### Sonraki oturumlar için başlangıç notu (27 Kasım 2026)
 (b) onaylandı; 3b kararları uygulandı (yukarıda) ve onaylandı (27 Kasım 2026); gizli rakip tahmini

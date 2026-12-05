@@ -64,7 +64,7 @@ from .montecarlo import EVEN, SPLIT, RoundDraws, draw_round, unseen_sigma
 from .round_input import ItemKind, RoundInput
 from .weights import Weights
 
-ENGINE_VERSION = 1
+ENGINE_VERSION = 2  # 2: a stoppage's round is left off the totals (5 Dec 2026)
 FIGHTERS = (FighterId.fighter_a, FighterId.fighter_b)
 CORNERS = (Corner.red, Corner.blue)
 KEY_REASONS = (ReasonCode.ten_seven, ReasonCode.ten_eight_damage, ReasonCode.ten_eight_dominance, ReasonCode.damage,

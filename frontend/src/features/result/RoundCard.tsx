@@ -2,13 +2,13 @@ import { useState } from "react";
 import type { JudgedRound, JudgingResult, LiveRound, LiveThresholds } from "../../contracts/generated";
 import { JUDGING_LABELS as J, ROUND_CARD_LABELS as L } from "../../labels";
 import type { CornerNames } from "../../labels";
-import { roundClock } from "../../model/judging";
+import { roundClock, stoppage } from "../../model/judging";
 import { MARK, liveBars } from "../../model/liveBars";
 import type { ClockReading } from "../../model/roundClock";
 import { scoreText } from "../../model/strip";
 import type { Clock } from "../../player/clock";
 import { HelpTip } from "../../ui";
-import { EstimateTag, Level, Reasons } from "./judgingParts";
+import { EstimateTag, Level, Reasons, stopText } from "./judgingParts";
 import type { EvidenceIndex } from "./judgingParts";
 
 function Bars({ round, thresholds, names }: { round: JudgedRound; thresholds: LiveThresholds; names: CornerNames }) {
@@ -137,6 +137,9 @@ export function RoundCard({ live, problem, unavailable = null, result, reading, 
     || (live.phase === "round" && !live.ongoing));
   const finished = ended && live.round !== null
     ? (live.phase === "round" ? live.judged : result?.rounds.find((r) => r.index === live.round) ?? null) : null;
+  // the round a stoppage the user entered ended the bout in is not scored: the stoppage instead
+  const stop = result ? stoppage(result) : null;
+  const stopped = finished && stop?.round === finished.index ? stop : null;
   const clockText = reading ? (reading.source === "scorebug" ? L.left : L.leftApprox)(roundClock(reading.leftS)) : null;
   let head: string = L.loading;
   if (live) {
@@ -166,7 +169,12 @@ export function RoundCard({ live, problem, unavailable = null, result, reading, 
       {live?.phase === "round" && live.ongoing && live.judged && (
         <Live live={live} names={names} index={index} clock={clock} demo={demo} />
       )}
-      {finished && <Cards key={finished.index} round={finished} names={names} index={index} clock={clock} demo={demo} />}
+      {stopped ? (
+        <div className="rcard__cards">
+          <p className="rcard__scores">{L.stopped(stopText(stopped))}</p>
+          <p className="rcard__note">{J.stoppedHelp}</p>
+        </div>
+      ) : finished && <Cards key={finished.index} round={finished} names={names} index={index} clock={clock} demo={demo} />}
     </aside>
   );
 }

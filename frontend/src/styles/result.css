@@ -34,13 +34,13 @@
   }
 }
 
-/* ---------- score strip: black band, names at both ends, a column per round, totals at the right ---------- */
+/* ---------- score strip: black band, names at both edges, a column per round and the totals between ---------- */
 .strip {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   grid-template-areas:
-    "red rounds blue total"
-    "foot foot foot foot";
+    "red board blue"
+    "foot foot foot";
   align-items: center;
   gap: var(--space-2) var(--space-4);
   padding: var(--space-3) var(--space-4);
@@ -95,8 +95,17 @@
 
 .strip__name--blue .strip__input { text-align: right; }
 
+/* the rounds and, right after them, the totals */
+.strip__board {
+  grid-area: board;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
 .strip__rounds {
-  grid-area: rounds;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -150,15 +159,23 @@ button.strip__cell:hover { background: var(--ink-2); }
 .strip__flag { color: var(--on-ink-2); }
 .strip__flag { font-size: var(--fs-label); }
 
+/* the round a stoppage ended the bout in: method and time instead of scores */
+.strip__stop { font-weight: var(--fw-semibold); }
+
+/* rounds after the stoppage: "yapılmadı" */
+.strip__cell--not_fought { border-style: dashed; }
+.strip__cell--not_fought .strip__r { color: var(--on-ink-2); font-weight: var(--fw-medium); }
+
 .strip__total {
-  grid-area: total;
   display: grid;
   justify-items: center;
   align-content: start;
   gap: 2px;
-  padding-left: var(--space-4);
+  padding: var(--space-1) 0 var(--space-1) var(--space-3);
   border-left: 1px solid var(--ink-line);
 }
+
+.strip__through { color: var(--on-ink-2); font-size: var(--fs-label); white-space: nowrap; }
 
 .strip__foot {
   grid-area: foot;
@@ -185,9 +202,9 @@ button.strip__cell:hover { background: var(--ink-2); }
 @media (max-width: 860px) {
   .strip {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas: "red blue" "rounds rounds" "total total" "foot foot";
+    grid-template-areas: "red blue" "board board" "foot foot";
   }
-  .strip__total { padding-left: 0; border-left: 0; }
+  .strip__board { flex-wrap: wrap; }
 }
 
 /* ---------- the decision line under the strip ---------- */
@@ -361,6 +378,9 @@ button.strip__cell:hover { background: var(--ink-2); }
 
 .sround--red { border-left-color: var(--red-fg); }
 .sround--blue { border-left-color: var(--blue-fg); }
+.sround--off { background: var(--surface-muted); color: var(--text-3); }
+.sround--off .sround__n,
+.sround--off .sround__panel { color: var(--text-3); }
 .sround__n { font-family: var(--font-display); }
 .sround__panel { color: var(--text-1); }
 .sround__by { color: var(--text-3); font-size: var(--fs-12); }
@@ -1875,6 +1895,8 @@ button.strip__cell:hover { background: var(--ink-2); }
 .jtable small { color: var(--text-3); }
 .jtable__total th,
 .jtable__total td { font-weight: var(--fw-semibold); }
+.jtable__off th,
+.jtable__off td { background: var(--surface-muted); color: var(--text-3); font-weight: var(--fw-regular); }
 
 .jround__body {
   display: grid;
@@ -1892,6 +1914,7 @@ button.strip__cell:hover { background: var(--ink-2); }
 }
 
 .jround__title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--fs-14); }
+.jround__note { margin: 0; color: var(--text-2); font-size: var(--fs-13); }
 .jround__sub { color: var(--text-2); font-size: var(--fs-12); }
 
 .jfacts { display: grid; gap: 6px; align-content: start; }
@@ -1940,8 +1963,6 @@ button.strip__cell:hover { background: var(--ink-2); }
 .medit__help { margin: var(--space-1) 0 0; color: var(--text-3); font-size: var(--fs-13); line-height: 1.5; }
 .medit__note { margin: 0; color: var(--text-1); font-size: var(--fs-13); font-weight: var(--fw-medium); }
 .medit__grid,
-.medit__mark,
-.medit__rounds,
 .medit__deds,
 .medit__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .medit__field { display: inline-flex; flex-direction: column; gap: 3px; color: var(--text-3); font-size: var(--fs-12); }

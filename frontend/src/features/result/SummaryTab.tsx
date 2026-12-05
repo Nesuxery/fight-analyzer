@@ -3,26 +3,40 @@ import type { Job, JudgingResult, MatchEnding } from "../../contracts/generated"
 import { api } from "../../api/client";
 import { JUDGING_LABELS as J, SUMMARY_LABELS as S } from "../../labels";
 import type { CornerNames } from "../../labels";
-import { asksToConfirm, roundCell } from "../../model/judging";
+import { asksToConfirm } from "../../model/judging";
+import { stripCells } from "../../model/strip";
+import type { StripCell } from "../../model/strip";
 import type { Clock } from "../../player/clock";
 import { MatchSettings } from "../match/MatchSettings";
 import { editsOf, removeRound, revertToAuto } from "../match/roundEdit";
-import { Level, Outcome, Suggestion } from "./judgingParts";
+import { Level, Outcome, Suggestion, stopText } from "./judgingParts";
 import type { EvidenceIndex } from "./judgingParts";
 import { MatchEditor, withEnding } from "./MatchEditor";
 
-/** What a round's line says in the summary: the panel's score or why there is none. */
-function RoundLine({ r, names, demo }: { r: JudgingResult["rounds"][number]; names: CornerNames; demo: boolean }) {
-  const cell = roundCell(r);
+/** What a round's line says in the summary: the panel's score or why there is none, the stoppage
+ * in the round the bout ended in, "Yapılmadı" after it (the score strip's cells). */
+function RoundLine({ cell, r, names, demo }: {
+  cell: StripCell;
+  r: JudgingResult["rounds"][number] | undefined;
+  names: CornerNames;
+  demo: boolean;
+}) {
+  const scored = cell.kind === "score" || cell.kind === "unmeasured" || cell.kind === "split";
   const panel = cell.kind === "score" ? `${cell.winner ? names[cell.winner] : J.even} ${cell.red}-${cell.blue}`
     : cell.kind === "unmeasured" ? J.unmeasured
-      : cell.kind === "split" ? J.split : `${J.notScored} (${J.notScoredWhy[cell.why]})`;
+      : cell.kind === "split" ? J.split
+        : cell.kind === "stopped" ? stopText(cell)
+          : cell.kind === "not_fought" ? J.notFought
+            : cell.kind === "not_scored" ? `${J.notScored} (${J.notScoredWhy[cell.why]})` : "";
+  const side = cell.kind === "score" || cell.kind === "stopped" ? cell.winner : null;
   return (
-    <li className={`sround${cell.kind === "score" && cell.winner ? ` sround--${cell.winner}` : ""}`}>
-      <strong className="sround__n">{S.roundLine(r.index)}</strong>
+    <li className={`sround${side ? ` sround--${side}` : ""}${cell.kind === "not_fought" ? " sround--off" : ""}`}
+        title={cell.kind === "stopped" ? J.stoppedHelp : cell.kind === "not_fought" ? J.notFoughtHelp : undefined}>
+      <strong className="sround__n">{S.roundLine(cell.index)}</strong>
       <span className="sround__panel num">{panel}</span>
-      {r.decided_by && cell.kind !== "not_scored" && <span className="sround__by">{J.decidedBy[r.decided_by]}</span>}
-      {r.confidence && <Level level={r.confidence.level} p={r.confidence.p_result} demo={demo} />}
+      {cell.kind === "stopped" && <span className="sround__by">{J.stoppedLine}</span>}
+      {scored && r?.decided_by && <span className="sround__by">{J.decidedBy[r.decided_by]}</span>}
+      {scored && r?.confidence && <Level level={r.confidence.level} p={r.confidence.p_result} demo={demo} />}
     </li>
   );
 }
@@ -32,7 +46,7 @@ function RoundLine({ r, names, demo }: { r: JudgingResult["rounds"][number]; nam
  * found in the recording to confirm, one line per round, and "Maç bilgileri" (bout format, round
  * boundaries, how the bout ended, point deductions) for a real analysis.
  */
-export function SummaryTab({ result, problem, names, index, clock, demo, frame, editing, focusSettings = 0,
+export function SummaryTab({ result, problem, names, index, clock, demo, editing, focusSettings = 0,
                              onSettingsShown }: {
   result: JudgingResult | null;
   problem: string | null;
@@ -40,7 +54,6 @@ export function SummaryTab({ result, problem, names, index, clock, demo, frame, 
   index: EvidenceIndex;
   clock: Clock;
   demo: boolean;
-  frame: number;
   /** A real analysis: its match details can be edited here. */
   editing?: { job: Job; onJob: (job: Job) => void; onSaved: () => void };
   /** Above 0: show "Maç bilgileri" (e.g. "Raunt sınırlarını gir"); onSettingsShown resets it. */
@@ -95,7 +108,14 @@ export function SummaryTab({ result, problem, names, index, clock, demo, frame, 
           )} />
           <div className="summary__rounds">
             <h3 className="summary__title">{S.rounds}</h3>
-            <ul className="srounds">{result.rounds.map((r) => <RoundLine key={r.index} r={r} names={names} demo={demo} />)}</ul>
+            <ul className="srounds">
+              {stripCells(result, result.scheduled_rounds)
+                // rounds after a finish only found in the recording: not listed until it is confirmed
+                .filter((c) => !(c.kind === "not_fought" && !c.confirmed))
+                .map((c) => (
+                  <RoundLine key={c.index} cell={c} r={result.rounds.find((r) => r.index === c.index)} names={names} demo={demo} />
+                ))}
+            </ul>
           </div>
         </div>
       )}
@@ -119,8 +139,7 @@ export function SummaryTab({ result, problem, names, index, clock, demo, frame, 
                            }} />
           </div>
           <div ref={editorRef} tabIndex={-1} className="jpanel__anchor">
-            <MatchEditor jobId={job.job_id} saved={job.match ?? null} scheduled={job.bout.scheduled_rounds} frame={frame}
-                         fps={job.outputs.analysis_video!.video.fps} frameCount={job.outputs.analysis_video!.video.frame_count}
+            <MatchEditor jobId={job.job_id} saved={job.match ?? null} scheduled={job.bout.scheduled_rounds}
                          names={names} prefill={prefill}
                          onSaved={(updated) => { editing.onJob(updated); editing.onSaved(); }} />
           </div>

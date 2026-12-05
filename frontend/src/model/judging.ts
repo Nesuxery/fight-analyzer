@@ -42,6 +42,27 @@ export function roundCell(round: JudgedRound): RoundCell {
   return { kind: "score", red: round.red, blue: round.blue, winner: round.winner };
 }
 
+/** A stoppage the user entered or confirmed (finish, disqualification, no contest): the round it
+ * ended the bout in is not scored (its place shows the method and the time) and the rounds after it
+ * were not fought; the totals count the rounds before it (the engine, user decision 5 Dec 2026). A
+ * technical decision scores the stopped round: not a stoppage here. */
+export interface Stoppage {
+  round: number;
+  /** "no_contest" also for a no contest by an accidental foul. */
+  method: FinishMethod;
+  winner: Corner | null;
+  time_s: number | null;
+}
+
+export function stoppage(result: JudgingResult): Stoppage | null {
+  const o = result.outcome;
+  if (!o.user_confirmed || !(o.type === "finish" || o.type === "dq" || o.type === "no_contest")) return null;
+  // the engine lists the rounds up to the one the bout was stopped in (the entered round, else the last)
+  const round = o.round ?? result.rounds.at(-1)?.index ?? null;
+  if (round === null) return null;
+  return { round, method: o.method ?? "no_contest", winner: o.winner, time_s: o.time_s };
+}
+
 /** The judge ids in card order (A, B, C), from the first scored round or the match totals. */
 export function judgeIds(result: JudgingResult): string[] {
   const scored = result.rounds.find((r) => r.judges.length > 0);

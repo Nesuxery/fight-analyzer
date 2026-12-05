@@ -41,19 +41,41 @@ const result = (rounds: JudgedRound[], over: Partial<JudgingResult> = {}): Judgi
   round_length_s: 300, rounds, outcome: outcome(), finish_suggestion: null, ...over,
 });
 
-test("the strip has a cell per scheduled round; rounds after the stop were never fought", () => {
-  const res = result([
-    round(1),
-    round(2, { red: 9, blue: 10, winner: "blue", judges: [judge("A", 9, 10), judge("B", 9, 10), judge("C", 9, 10)] }),
-  ]);
-  const cells = stripCells(res, 3);
-  assert.deepEqual(cells.map((c) => c.kind), ["score", "score", "not_fought"]);
+const r2Blue = () =>
+  round(2, { status: "partial", red: 9, blue: 10, winner: "blue",
+             judges: [judge("A", 9, 10), judge("B", 9, 10), judge("C", 9, 10)] });
+
+test("the strip has a cell per scheduled round; a confirmed stoppage's round shows the stoppage", () => {
+  // the default outcome: KO/TKO in R2 at 3:32, entered by the user
+  const cells = stripCells(result([round(1), r2Blue()]), 3);
+  assert.deepEqual(cells.map((c) => c.kind), ["score", "stopped", "not_fought"]);
   const r1 = cells[0]!;
   assert.ok(r1.kind === "score");
   assert.deepEqual(r1.judges.map(scoreText), ["10-9", "10-9", "9-10"]); // card order A, B, C
   assert.equal(r1.winner, "red");
+  // R2 is not scored: the method and the time (user decision, 5 Dec 2026); R3 "yapılmadı"
+  assert.deepEqual(cells[1], { index: 2, kind: "stopped", method: "ko_tko", winner: "blue", time_s: 212 });
+  assert.deepEqual(cells[2], { index: 3, kind: "not_fought", confirmed: true });
+  // disqualification and no contest the same way; a no contest by an accidental foul has no method
+  const nc = stripCells(result([round(1), r2Blue()], { outcome: outcome({ type: "no_contest", winner: null, method: null }) }), 3);
+  assert.deepEqual(nc[1], { index: 2, kind: "stopped", method: "no_contest", winner: null, time_s: 212 });
+  // a stoppage entered without its round: the engine lists up to the round it ended in
+  const noRound = stripCells(result([round(1), r2Blue()], { outcome: outcome({ round: null, time_s: null }) }), 3);
+  assert.deepEqual(noRound.map((c) => c.kind), ["score", "stopped", "not_fought"]);
   // no result yet: one pending cell per scheduled round
   assert.deepEqual(stripCells(null, 3).map((c) => c.kind), ["pending", "pending", "pending"]);
+});
+
+test("a finish only found in the recording and a technical decision keep the stopped round scored", () => {
+  const suggested = result([round(1), r2Blue()], { outcome: outcome({ user_confirmed: false, method: null }) });
+  const cells = stripCells(suggested, 3);
+  assert.deepEqual(cells.map((c) => c.kind), ["score", "score", "not_fought"]);
+  assert.deepEqual(cells[2], { index: 3, kind: "not_fought", confirmed: false }); // not "yapılmadı" until confirmed
+  const technical = result([round(1), r2Blue(), round(3, { status: "partial" })], {
+    outcome: outcome({ type: "technical_decision", winner: "red", method: null, round: 3, decision_type: "split",
+                       through_round: 3 }),
+  });
+  assert.deepEqual(stripCells(technical, 3).map((c) => c.kind), ["score", "score", "score"]);
 });
 
 test("unmeasured, split and unscored rounds keep their own kinds", () => {
@@ -62,7 +84,7 @@ test("unmeasured, split and unscored rounds keep their own kinds", () => {
     round(2, { red: null, blue: null, winner: null }),
     round(3, { status: "no_data", red: null, blue: null, winner: null, judges: [],
                reasons: [{ code: "no_data", round: null, params: { why: "not_recorded" }, evidence_event_ids: [] }] }),
-  ]);
+  ], { outcome: outcome({ type: "incomplete", winner: null, method: null, round: null, time_s: null, user_confirmed: false }) });
   const cells = stripCells(res, 3);
   assert.deepEqual(cells.map((c) => c.kind), ["unmeasured", "split", "not_scored"]);
   const r3 = cells[2]!;
@@ -70,9 +92,14 @@ test("unmeasured, split and unscored rounds keep their own kinds", () => {
 });
 
 test("the totals come in card order and say when they stop before the scheduled rounds", () => {
-  const { totals, through } = stripTotals(result([round(1), round(2)]));
+  const { totals, through } = stripTotals(result([round(1), round(2)], { outcome: outcome({ type: "decision", method: null,
+                                                                                            round: null, user_confirmed: false }) }));
   assert.deepEqual(totals.map((t) => [t.id, t.red, t.blue]), [["A", 19, 19], ["B", 19, 19], ["C", 18, 20]]);
   assert.equal(through, 2);
+  // a stoppage in R2: the engine's totals count R1 only ("R1 sonuna kadar")
+  const stopped = stripTotals(result([round(1), r2Blue()], { outcome: outcome({
+    judge_totals: [{ judge_id: "A", red: 10, blue: 9, winner: "red" }], through_round: 1 }) }));
+  assert.equal(stopped.through, 1);
   assert.equal(stripTotals(result([round(1)], { outcome: outcome({ through_round: 3 }) })).through, null);
 });
 

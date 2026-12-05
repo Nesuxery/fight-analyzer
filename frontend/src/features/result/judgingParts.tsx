@@ -7,6 +7,7 @@ import type {
   ConfidenceCap,
   Corner,
   EventTimeline,
+  FinishMethod,
   FinishSuggestion,
   JudgingReason,
   JudgingResult,
@@ -36,6 +37,11 @@ import type { ConfirmMethod } from "../../model/judging";
 import type { Clock } from "../../player/clock";
 import { formatClock } from "../../player/clock";
 import { FINISH_LABELS } from "./MatchEditor";
+
+/** "KO/TKO 3:32": the method of a stoppage and, when known, its time into the round. */
+export function stopText(s: { method: FinishMethod; time_s: number | null }): string {
+  return J.stopped(J.stopMethod[s.method], s.time_s === null ? null : roundClock(s.time_s));
+}
 
 /** Where an event or damage signal is in the video (seconds), and what it was. */
 export type Evidence = { time: number; label: string; corner: Corner | null };

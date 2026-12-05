@@ -4,8 +4,9 @@ import type { Clock } from "../../player/clock";
 import { formatClock } from "../../player/clock";
 import { JUDGING_LABELS as J, formatDuration } from "../../labels";
 import type { CornerNames } from "../../labels";
-import { judgeIds, percent, roundCell } from "../../model/judging";
-import { Caps, EstimateTag, Level, Reasons } from "./judgingParts";
+import { judgeIds, percent, roundCell, stoppage } from "../../model/judging";
+import type { Stoppage } from "../../model/judging";
+import { Caps, EstimateTag, Level, Reasons, stopText } from "./judgingParts";
 import type { EvidenceIndex } from "./judgingParts";
 
 function Edge({ title, edge, names }: { title: string; edge: JudgingEdge | null; names: CornerNames }) {
@@ -30,23 +31,26 @@ function FighterFacts({ f, names }: { f: FighterRound; names: CornerNames }) {
   );
 }
 
-function RoundDetails({ round, names, index, clock, demo }: {
+function RoundDetails({ round, names, index, clock, demo, stop = null }: {
   round: JudgedRound;
   names: CornerNames;
   index: EvidenceIndex;
   clock: Clock;
   demo: boolean;
+  /** The bout was stopped in this round: what happened up to the stoppage, without the cards. */
+  stop?: Stoppage | null;
 }) {
   const q = round.data_quality;
-  const c = round.confidence;
+  const c = stop ? null : round.confidence;
   const share = (v: number | null | undefined) => (v === null || v === undefined ? "—" : `%${percent(v)}`);
   return (
     <div className="jround__body">
       <h4 className="jround__title">
-        {J.details.title(round.index, J.status[round.status])}
-        {round.decided_by && <span className="tag tag--muted tag--plain">{J.decidedBy[round.decided_by]}</span>}
+        {J.details.title(round.index, stop ? stopText(stop) : J.status[round.status])}
+        {!stop && round.decided_by && <span className="tag tag--muted tag--plain">{J.decidedBy[round.decided_by]}</span>}
       </h4>
-      {round.reasons.length > 0 && <Reasons reasons={round.reasons} names={names} index={index} clock={clock} />}
+      {stop && <p className="jround__note">{J.stoppedDetails}</p>}
+      {!stop && round.reasons.length > 0 && <Reasons reasons={round.reasons} names={names} index={index} clock={clock} />}
       {round.judges.length > 0 && (
         <>
           <div className="jround__cols">
@@ -86,7 +90,7 @@ function RoundDetails({ round, names, index, clock, demo }: {
               </ul>
             </div>
           </div>
-          <div className="jjudges">
+          {!stop && <div className="jjudges">
             {round.judges.map((j) => (
               <div key={j.judge_id} className="jjudge">
                 <div className="jjudge__head">
@@ -98,7 +102,7 @@ function RoundDetails({ round, names, index, clock, demo }: {
                 <Reasons reasons={j.reasons} names={names} index={index} clock={clock} />
               </div>
             ))}
-          </div>
+          </div>}
         </>
       )}
       {q && (
@@ -154,6 +158,11 @@ export function JudgingPanel({ result, problem, names, index, clock, demo, noRou
 }) {
   const [open, setOpen] = useState<number | null>(null);
   const ids = result ? judgeIds(result) : [];
+  // a stoppage the user entered: its round shows the method and the time, the rounds after it
+  // "Yapılmadı" (the score strip's rule)
+  const stop = result ? stoppage(result) : null;
+  const notFought = result && stop
+    ? Array.from({ length: Math.max(0, result.scheduled_rounds - stop.round) }, (_, k) => stop.round + 1 + k) : [];
   const totalOf = (id: string) => result?.outcome.judge_totals.find((t) => t.judge_id === id);
   const through = result?.outcome.through_round ?? null;
   return (
@@ -180,7 +189,20 @@ export function JudgingPanel({ result, problem, names, index, clock, demo, noRou
               </tr>
             </thead>
             <tbody>
-              {result.rounds.map((r) => (
+              {result.rounds.map((r) => stop?.round === r.index ? (
+                <tr key={r.index} className={open === r.index ? "is-open" : ""} title={J.stoppedHelp}>
+                  <th scope="row">R{r.index}</th>
+                  {ids.map((id) => <td key={id} className="num">—</td>)}
+                  <td><strong>{stopText(stop)}</strong> <small>{J.stoppedLine}</small></td>
+                  <td>—</td>
+                  <td>
+                    <button type="button" className="btn btn--sm btn--ghost" aria-expanded={open === r.index}
+                            onClick={() => setOpen(open === r.index ? null : r.index)}>
+                      {open === r.index ? J.table.close : J.table.details}
+                    </button>
+                  </td>
+                </tr>
+              ) : (
                 <tr key={r.index} className={open === r.index ? "is-open" : ""}>
                   <th scope="row">R{r.index} {r.status !== "no_data" && <small>{J.status[r.status]}</small>}</th>
                   {ids.map((id) => {
@@ -201,6 +223,12 @@ export function JudgingPanel({ result, problem, names, index, clock, demo, noRou
                   </td>
                 </tr>
               ))}
+              {notFought.map((n) => (
+                <tr key={n} className="jtable__off" title={J.notFoughtHelp}>
+                  <th scope="row">R{n}</th>
+                  <td colSpan={ids.length + 3}>{J.notFought}</td>
+                </tr>
+              ))}
               {result.outcome.judge_totals.length > 0 && (
                 <tr className="jtable__total">
                   <th scope="row">{through && through < result.rounds.length ? J.table.totalThrough(through) : J.table.total}</th>
@@ -215,7 +243,7 @@ export function JudgingPanel({ result, problem, names, index, clock, demo, noRou
           </table>
           {open !== null && result.rounds.some((r) => r.index === open) && (
             <RoundDetails round={result.rounds.find((r) => r.index === open)!} names={names} index={index} clock={clock}
-                          demo={demo} />
+                          demo={demo} stop={stop?.round === open ? stop : null} />
           )}
           {/* the Demo's cards are hand-written: no ruleset, weights or Monte Carlo behind them */}
           {!demo && (

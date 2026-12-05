@@ -546,7 +546,7 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
         <TabPanel id="result-tabs" tab={tab} className="result__panel">
           {tab === "summary" ? (
             <SummaryTab result={judged} problem={eventsKey ? judgingProblem : R.noMotion} names={names} index={index}
-                        clock={clock} demo={false} frame={frame} focusSettings={focusSettings}
+                        clock={clock} demo={false} focusSettings={focusSettings}
                         onSettingsShown={() => setFocusSettings(0)}
                         editing={{ job, onJob: setFresh, onSaved: () => setJudgingVersion((n) => n + 1) }} />
           ) : tab === "judging" ? (

@@ -2,8 +2,6 @@ import { useState } from "react";
 import { api } from "../../api/client";
 import type { FighterId, FinishMethod, Job, MatchEnding, MatchSetup, PointDeduction } from "../../contracts/generated";
 import { MATCH_EDITOR_LABELS as L } from "../../labels";
-import { formatClock } from "../../player/clock";
-import { editsOf, withMark } from "../match/roundEdit";
 
 export const FINISH_LABELS: Record<FinishMethod, string> = L.finish;
 const FINISHES = new Set<FinishMethod>(["ko_tko", "ko", "tko", "submission", "disqualification", "referee_stoppage"]);
@@ -23,25 +21,21 @@ export function withEnding(saved: MatchSetup | null, ending: MatchEnding): Match
 }
 
 /**
- * "Maç bilgileri": marking a round by hand at the current frame (saved at once;
- * the rounds in effect are listed in "Maç ayarları"), and how the bout ended
- * and point deductions (official information the video cannot give; saved with
- * the button). Round count and length come from "Maç ayarları". A finish suggestion the user
- * wants to correct ("Düzelt") is put into the form with `prefill` (a new `n` each time).
+ * "Maç bilgileri": how the bout ended and point deductions (official information the video cannot
+ * give; saved with the button). Round count, length and boundaries are edited in "Maç ayarları"
+ * and on the timeline (user decision, 5 Dec 2026: no round marking here any more; the stored marks
+ * stay as they are). A finish suggestion the user wants to correct ("Düzelt") is put into the form
+ * with `prefill` (a new `n` each time).
  */
-export function MatchEditor({ jobId, saved, scheduled, frame, fps, frameCount, names, onSaved, prefill = null }: {
+export function MatchEditor({ jobId, saved, scheduled, names, onSaved, prefill = null }: {
   jobId: string;
   saved: MatchSetup | null;
   scheduled: number;
-  frame: number;
-  fps: number;
-  frameCount: number;
   names: Record<"red" | "blue", string>;
   onSaved: (job: Job) => void;
   prefill?: { ending: MatchEnding; n: number } | null;
 }) {
   const [draft, setDraft] = useState<Draft>(draftOf(saved));
-  const [pending, setPending] = useState<{ number: number; start: number | null }>({ number: 1, start: null });
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   // The job is polled: reset the draft only when the stored ending/deductions really change,
@@ -69,13 +63,6 @@ export function MatchEditor({ jobId, saved, scheduled, frame, fps, frameCount, n
     p.then(onSaved, (e: unknown) => setProblem(e instanceof Error ? e.message : String(e)))
       .finally(() => setBusy(false));
   };
-  const endRound = () => {
-    if (pending.start === null) return;
-    const [a, b] = [Math.min(pending.start, frame), Math.max(pending.start, frame)];
-    run(api.setRounds(jobId, withMark(editsOf(saved),
-                                      { number: pending.number, start_frame: a, end_frame: Math.min(b, frameCount - 1) })));
-    setPending({ number: Math.min(scheduled, pending.number + 1), start: null });
-  };
   const save = () => run(api.setMatch(jobId, { ...(saved ?? EMPTY), ...draft }));
   const ending = draft.ending;
   const setEnding = (patch: Partial<MatchSetup["ending"]>) => setDraft((d) => {
@@ -99,23 +86,6 @@ export function MatchEditor({ jobId, saved, scheduled, frame, fps, frameCount, n
         <h3 className="medit__title">{L.title} <span className="tag tag--muted">{L.userInput}</span></h3>
         <p className="medit__help">{L.help}</p>
       </header>
-
-      <div className="medit__mark">
-        <span className="medit__sub">{L.rounds}</span>
-        <label className="medit__field">
-          {L.markRound}
-          <select value={pending.number} onChange={(e) => setPending({ number: Number(e.target.value), start: null })}>
-            {roundNumbers.map((n) => <option key={n} value={n}>{n}</option>)}
-          </select>
-        </label>
-        <button type="button" className="btn btn--sm" onClick={() => setPending((p) => ({ ...p, start: frame }))}>
-          {L.markStart}
-        </button>
-        <span className="excl__value num">{pending.start === null ? "—" : formatClock(pending.start / fps, true)}</span>
-        <button type="button" className="btn btn--sm" disabled={pending.start === null || busy} onClick={endRound}>
-          {L.markEnd}
-        </button>
-      </div>
 
       <div className="medit__grid">
         <label className="medit__field">

@@ -215,7 +215,7 @@ data/                   çalışma verisi (git dışı):
 | 1 Yükleme | `#/` · `#/demo` | Sürükle-bırak alanı, dosya seçme, yerel dosya doğrulama (tür, boyut, süre, çözünürlük tarayıcıda okunur), geçmiş analizler (16:9 önizleme karesi, tarih · çözünürlük · süre, durum rozeti) |
 | 2 İşlem | `#/analyses/<id>/processing` · `#/demo/processing` | Solda işlenen kare önizlemesi; sağda dikey aşama listesi (durum ikonu, ilerleme), toplam ilerleme, o anki aşamanın tahmini kalan süresi ve onay penceresiyle "İptal" |
 | 3 Seçim | `#/analyses/<id>/select[?frame=N&keep=1]` · `#/demo/select` | Analiz videosunun karesi üzerinde tıklanabilir kişi kutuları ve altında her kişinin büyük kırpılmış karesi (klavyeyle seçim de buradan); önce kırmızı, sonra mavi köşe; seçili aday köşe renginde çerçeve ve köşe rozeti alır; dövüşçü adları köşe satırlarında yerinde düzenlenir; aday kareler ve ±1/±10 kare adımları; düzeltmede önceki seçimleri koruma ve "Bu karede görünmüyor" |
-| 4 Sonuç | `#/analyses/<id>/result` · `#/demo/result` | v2 Bölüm 5: üstte skor şeridi (köşe adları, raunt başına üç sanal hakemin skoru, hakem toplamları; "AI tahmini", Demo'da "Demo verisi") ve karar satırı; ortada video ve kare kare eşleşen Canvas katmanı, yanında oynatmayla canlı raunt kartı (kalan süre, "Şu an önde", hasar / baskınlık / süre çubukları ve 10-8 çizgisi, raunt bitince üç hakemin skoru); videonun altında oynatma ve zaman çizelgesi (raunt ayırıcıları, dışlanan bölümler, olay işaretleri, deneysel momentum eğrisi); altta Özet · Hakem kartları (AI) · İstatistikler · Olaylar ve momentum · Veri kalitesi · Dışa aktar sekmeleri |
+| 4 Sonuç | `#/analyses/<id>/result` · `#/demo/result` | v2 Bölüm 5: üstte skor şeridi (köşe adları iki kenarda, raunt başına üç sanal hakemin skoru, rauntların hemen yanında hakem toplamları; onaylı bitişin raundunda yöntem ve süre; "AI tahmini", Demo'da "Demo verisi") ve karar satırı; ortada video ve kare kare eşleşen Canvas katmanı, yanında oynatmayla canlı raunt kartı (kalan süre, "Şu an önde", hasar / baskınlık / süre çubukları ve 10-8 çizgisi, raunt bitince üç hakemin skoru); videonun altında oynatma ve zaman çizelgesi (raunt ayırıcıları, dışlanan bölümler, olay işaretleri, deneysel momentum eğrisi); altta Özet · Hakem kartları (AI) · İstatistikler · Olaylar ve momentum · Veri kalitesi · Dışa aktar sekmeleri |
 
 - **Demo modu** (üst çubukta "Demo"): kalıcı DEMO şeridi, sahnede "DEMO · SENTETİK
   SAHNE" damgası ve panellerde DEMO etiketi. Örnek veriler `data_origin: "demo"`
@@ -1005,7 +1005,11 @@ bölümde kaldırıldı.
   farkı, sonucu belirsiz vuruşlar ve "Kime ait belirsiz" olaylar yalnızca güveni düşürür.
   Bağımsız doğrulamaya (Bölüm 6) kadar düzey en fazla "Orta"; kartlardaki skor deterministik
   nokta tahminidir.
-- **Maç sonucu:** onaylı bitiş kartlardan önce gelir. Kayıtta bulunan bitiş ("Bitiş tespit
+- **Maç sonucu:** onaylı bitiş kartlardan önce gelir. Kullanıcının girdiği bitiş, diskalifiye ya da
+  sonuçsuz kararda maçın bittiği raunt puanlanmaz: şeritte, Özet'te ve Hakem kartları tablosunda
+  yerine yöntem ve süre yazar (ör. "KO/TKO 3:32"), sonraki rauntlar "yapılmadı" görünür, hakem
+  toplamları yalnızca önceki rauntları sayar ("R1 sonuna kadar"); teknik kararda yarım raunt yine
+  puanlanır (motor sürümü 2). Kayıtta bulunan bitiş ("Bitiş tespit
   edildi: R2 3:32, KO/TKO") kullanıcı onaylayana kadar öneridir ve hiçbir şeyi değiştirmez;
   video KO ile TKO'yu ayıramadığı için onay varsayılan olarak "KO/TKO" (`FinishMethod.ko_tko`)
   kaydeder. Karar türleri (oybirliği, bölünmüş, oy çokluğu ve beraberlikleri), kasıtsız faulle

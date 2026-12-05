@@ -128,7 +128,9 @@ def test_a_confirmed_finish_comes_before_the_cards():
     assert (o.type, o.winner, o.method, o.round, o.time_s, o.user_confirmed) == (
         OutcomeType.finish, Corner.blue, FinishMethod.ko, 2, 212.0, True)
     assert not o.withheld and o.confidence is None  # the user's input, an unmeasured round changes nothing
-    assert [(t.red, t.blue) for t in o.judge_totals] == [(20, 17)] * 3  # shown, they decide nothing
+    # shown, they decide nothing; the round the bout was stopped in is not on them (user decision 5 Dec 2026)
+    assert [(t.red, t.blue) for t in o.judge_totals] == [(10, 8)] * 3
+    assert o.through_round == 1
 
 
 def test_an_incomplete_recording_names_no_winner():
@@ -154,6 +156,26 @@ def test_an_unmeasured_round_that_could_change_the_result_withholds_the_winner()
     # the same holds for who leads in an incomplete recording
     o = decide(listed(card(1, (10, 9), unmeasured=True), card(2, (9, 10)), None))
     assert (o.type, o.leader, o.withheld) == (OutcomeType.incomplete, None, True)
+
+
+@pytest.mark.parametrize("ending", [
+    MatchEnding(method=FinishMethod.submission, winner=R, round=2, time_s=95.0),
+    MatchEnding(method=FinishMethod.disqualification, winner=B, round=2),
+    MatchEnding(method=FinishMethod.no_contest, round=2),
+    MatchEnding(method=FinishMethod.accidental_foul, round=2, time_s=40.0),  # too early: no contest
+], ids=["finish", "dq", "no-contest", "foul-no-contest"])
+def test_a_stoppage_leaves_its_round_off_the_totals(ending):
+    rounds = listed(card(1, (10, 9)), card(2, (9, 10), partial=True))
+    o = decide(rounds, ending)
+    assert ([(t.red, t.blue) for t in o.judge_totals], o.through_round) == ([(10, 9)] * 3, 1)
+    # stopped in R1: nothing on the cards
+    o = decide(rounds[:1], ending.model_copy(update={"round": 1}))
+    assert (o.judge_totals, o.through_round) == ([], None)
+
+
+def test_a_stoppage_without_its_round_ends_in_the_last_listed_round():
+    o = decide(listed(card(1, (10, 9)), card(2, (9, 10), partial=True)), MatchEnding(method=FinishMethod.ko_tko, winner=R))
+    assert ([(t.red, t.blue) for t in o.judge_totals], o.through_round) == ([(10, 9)] * 3, 1)
 
 
 def test_an_accidental_foul_is_a_technical_decision_after_enough_rounds_else_no_contest():

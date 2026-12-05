@@ -220,7 +220,7 @@ function DemoView({ data, state, clock, actions }: {
         <Tabs id="demo-tabs" label={R.demoTabs} tabs={DEMO_TABS} value={tab} onChange={setTab} className="rtabs" />
         <TabPanel id="demo-tabs" tab={tab} className="result__panel">
           {tab === "summary" ? (
-            <SummaryTab result={judged} problem={null} names={data.names} index={index} clock={clock} demo frame={frame} />
+            <SummaryTab result={judged} problem={null} names={data.names} index={index} clock={clock} demo />
           ) : tab === "judging" ? (
             <JudgingPanel result={judged} problem={null} names={data.names} index={index} clock={clock} demo
                           noRounds={false} />

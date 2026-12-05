@@ -2,10 +2,11 @@ import { useState } from "react";
 import { DEMO_LABELS, JUDGING_LABELS as J, RESULT_LABELS, SIDE_LABEL, STRIP_LABELS as L, UI_LABELS } from "../../labels";
 import type { CornerNames } from "../../labels";
 import type { Side } from "../../model/analysis";
+import { roundClock } from "../../model/judging";
 import type { StripCell, StripTotal } from "../../model/strip";
 import { scoreText } from "../../model/strip";
 import { IconEdit, IconSwap, IconTarget } from "../../ui/icons";
-import { EstimateTag } from "./judgingParts";
+import { EstimateTag, stopText } from "./judgingParts";
 import type { FighterActions } from "./types";
 
 const H = RESULT_LABELS.header;
@@ -57,10 +58,35 @@ function cellText(cell: StripCell, names: CornerNames): string {
       return J.split;
     case "not_scored":
       return `${J.notScored} (${J.notScoredWhy[cell.why]})`;
+    case "stopped":
+      return `${stopText(cell)} · ${J.stoppedHelp}`;
     case "not_fought":
-      return L.notFought;
+      return cell.confirmed ? J.notFoughtHelp : L.notFoughtSuggested;
     case "pending":
       return L.loading;
+  }
+}
+
+/** What a cell shows under its round number. */
+function CellBody({ cell, scores }: { cell: StripCell; scores: string[] }) {
+  switch (cell.kind) {
+    case "stopped":
+      return (
+        <span className="strip__scores strip__stop">
+          <span>{J.stopMethod[cell.method]}</span>
+          {cell.time_s !== null && <span className="num">{roundClock(cell.time_s)}</span>}
+        </span>
+      );
+    case "not_fought":
+      return <span className="strip__none">{cell.confirmed ? L.notFought : UI_LABELS.noValue}</span>;
+    case "pending":
+      return <span className="strip__none">…</span>;
+    default:
+      return scores.length > 0 ? (
+        <span className={`strip__scores num${cell.kind === "unmeasured" ? " is-unsure" : ""}`}>
+          {scores.map((s, k) => <span key={k}>{s}</span>)}
+        </span>
+      ) : <span className="strip__none">{UI_LABELS.noValue}</span>;
   }
 }
 
@@ -71,21 +97,19 @@ function Cell({ cell, names, current, onRound }: {
   onRound?: (index: number) => void;
 }) {
   const judges = "judges" in cell ? cell.judges : [];
-  const winner = cell.kind === "score" || cell.kind === "unmeasured" ? cell.winner : null;
+  const winner = cell.kind === "score" || cell.kind === "unmeasured" || cell.kind === "stopped" ? cell.winner : null;
   const scores = judges.map((j) => scoreText(j) ?? UI_LABELS.noValue);
-  const title = L.cellTitle(cell.index, judges.map((j, k) => `${j.id} ${scores[k]}`).join(", ") || UI_LABELS.noValue,
-                            cellText(cell, names)) + (current ? ` · ${L.current}` : "");
+  const title = (cell.kind === "stopped" || cell.kind === "not_fought"
+    ? `${L.round(cell.index)} · ${cellText(cell, names)}`
+    : L.cellTitle(cell.index, judges.map((j, k) => `${j.id} ${scores[k]}`).join(", ") || UI_LABELS.noValue,
+                  cellText(cell, names))) + (current ? ` · ${L.current}` : "");
   const body = (
     <>
       <span className="strip__r">
         {L.round(cell.index)}
         {winner && <span className={`strip__dot strip__dot--${winner}`} aria-hidden="true" />}
       </span>
-      {judges.length > 0 ? (
-        <span className={`strip__scores num${cell.kind === "unmeasured" ? " is-unsure" : ""}`}>
-          {scores.map((s, k) => <span key={k}>{s}</span>)}
-        </span>
-      ) : <span className="strip__none">{cell.kind === "pending" ? "…" : UI_LABELS.noValue}</span>}
+      <CellBody cell={cell} scores={scores} />
       {cell.kind === "unmeasured" && <span className="strip__flag">{J.unmeasured}</span>}
       <span className="sr-only">{title}</span>
     </>
@@ -104,10 +128,12 @@ function Cell({ cell, names, current, onRound }: {
 }
 
 /**
- * The score strip on top of the result screen (v2 Bölüm 5.1): the red corner on the left, the
- * blue corner on the right, a column per scheduled round with the three virtual judges' scores
- * and the round winner's dot, and the judges' totals at the right end. An AI estimate (or the
- * Demo's hand-written cards, "Demo verisi"); never an official result.
+ * The score strip on top of the result screen (v2 Bölüm 5.1): the red corner on the left edge, the
+ * blue corner on the right edge, between them a column per scheduled round with the three virtual
+ * judges' scores and the round winner's dot, and the judges' totals right after the rounds (user
+ * decision, 5 Dec 2026). The round a stoppage the user entered ended the bout in shows the method
+ * and the time, the rounds after it "yapılmadı". An AI estimate (or the Demo's hand-written cards,
+ * "Demo verisi"); never an official result.
  */
 export function ScoreStrip({ names, cells, totals, current, demo, status, actions, onRound }: {
   names: CornerNames;
@@ -125,18 +151,21 @@ export function ScoreStrip({ names, cells, totals, current, demo, status, action
   return (
     <section className="strip on-ink" aria-label={L.region}>
       <Name side="red" name={names.red} onRename={actions.onRename} />
-      <ol className="strip__rounds" aria-label={L.title}>
-        {cells.map((c) => <Cell key={c.index} cell={c} names={names} current={current === c.index} onRound={onRound} />)}
-      </ol>
-      <Name side="blue" name={names.blue} onRename={actions.onRename} />
-      <div className="strip__total" title={L.totalsTitle(totals.through)}>
-        <span className="strip__r">{L.total}{totals.through ? <small> {L.round(totals.through)}</small> : null}</span>
-        {totals.totals.length > 0 ? (
-          <span className="strip__scores num">
-            {totals.totals.map((t) => <span key={t.id}>{t.red}-{t.blue}</span>)}
-          </span>
-        ) : <span className="strip__none">{UI_LABELS.noValue}</span>}
+      <div className="strip__board">
+        <ol className="strip__rounds" aria-label={L.title}>
+          {cells.map((c) => <Cell key={c.index} cell={c} names={names} current={current === c.index} onRound={onRound} />)}
+        </ol>
+        <div className="strip__total" title={L.totalsTitle(totals.through)}>
+          <span className="strip__r">{L.total}</span>
+          {totals.totals.length > 0 ? (
+            <span className="strip__scores num">
+              {totals.totals.map((t) => <span key={t.id}>{t.red}-{t.blue}</span>)}
+            </span>
+          ) : <span className="strip__none">{UI_LABELS.noValue}</span>}
+          {totals.through !== null && <span className="strip__through">{L.through(totals.through)}</span>}
+        </div>
       </div>
+      <Name side="blue" name={names.blue} onRename={actions.onRename} />
       <div className="strip__foot">
         <EstimateTag demo={demo} />
         <span className="strip__note">{status ?? (demo ? DEMO_LABELS.dataHelp : L.estimateHelp)}</span>

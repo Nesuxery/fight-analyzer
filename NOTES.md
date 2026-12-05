@@ -832,7 +832,7 @@ olmadı: formül aynı, girdi farkı anahtarda.
   bulur (yeniden işlemeden sonra kimlikler değişebilir); bulamazsa silinmez, "karşılığı bulunamayan" olarak listede
   kalır ve hiçbir şeyi değiştirmez. API referansı her zaman tespit edilen olaydan yeniden kurar.
   - *Etkin olay listesi tek yerde:* `corrections.apply` → `features.prepare` (ardından raunt çıktı düşüşleri). Yan
-    panel ve MP4/CSV sayımları, raunt özellikleri, AI kartları (`/scorecards`), momentum ve dışa aktarma aynı listeyi
+    panel ve MP4/CSV sayımları, raunt özellikleri, AI kartları (`/scorecards`, 4c'den beri `/judging`), momentum ve dışa aktarma aynı listeyi
     kullanır (17 Kasım yanıtı 2). `GET /events` silinenleri `deleted` ile listeler (üstü çizili, sayılmaz, efekt yok),
     eklenenler `user_added`, değişenler `detected` (tespit edilen sahip, sonuç, bölge) taşır.
   - *Hasar sinyalleri olayı izler:* silinen olayın sinyali gider; isabeti kaldırılan vuruşun isabet isteyen sinyalleri
@@ -1019,7 +1019,67 @@ yükleyici), `judging/round_input.py` (raundun girdisi), `judging/rules.py` (tek
   tipleri güncel, tsc, oxlint, node --test 102, derleme. (Şema sürümü değişince altın dosyalar da yeniden
   üretilir: `python -m tests.support.frame_fixture` ve `quality_fixture`; ikisi `schema_version` içerir.)
 
+**(c) API, arayüz ve dışa aktarma (5 Aralık 2026).** Plan onaylıydı (başlangıç notu aşağıda); kullanıcı
+yanıtları uygulandı. Eski Aşama 9 motoru kalktı, tek puanlama sistemi kaldı.
+- **API:** `GET /jobs/{id}/judging` → `JudgingResult`; `/scorecards` yok (404). Motorun girdisi tek yerde:
+  `judging/analysis.py` → `judge_analysis` (`case_of`: `Job.rounds` + `features.report`'un raunt kapsamları,
+  `Job.bout`, `MatchSetup.ending` / `deductions`, `track_by_round`: raunt başına `TrackQuality`, böylece
+  `RoundDataQuality.track` doluyor). API, dışa aktarma ve `python -m fight_analyzer.judging <iş> [--json]` aynı
+  yardımcıyı kullanır. Bellekte sonuç önbelleği (32 kayıt): anahtarda iş, olay ve düzeltme anahtarı, fps ve kare
+  sayısı, `FEATURES_VERSION`, `ENGINE_VERSION`, rauntlar (tüm alanlarıyla), maç biçimi (adlar hariç), bitiş,
+  kesintiler, dışlanan bölümler, izleme anahtarı, ağırlık dosyasının tamamı ve ayarlar. Önbellekten gelen sonuç
+  kimlik dizilerini okumaz (`ident` yalnızca hesaplanırken çağrılır). Karalama sunucusunda Topuria–Volkanovski
+  ilk istek 140 ms, önbellekten 24 ms (ikisi de `features.prepare` dahil); Khabib–Poirier 183 ms.
+- **Dışa aktarma:** `ExportSnapshot`'a istek anındaki `rounds` (`Job.rounds`) ve `bout` eklendi (eski sıradaki
+  dışa aktarmalar için `None`: `match`'teki işaretlerden kurulur). JSON'da `scorecards` yerine `judging`; testte
+  dışa aktarılan `judging` API'ninkiyle birebir aynı.
+- **Şema 2.0.0:** `Scorecards`, `RoundAssessment`, `RoundSummary`, `JudgeScorecard`, `JudgeRoundScore`,
+  `JudgeProfile`, `CriterionMargin`, `Criterion`, `ConfidenceLevel`, `FighterRoundEvidence`, `KeyMoment`,
+  `EdgeSummary`, `MatchVerdict`, `VerdictStatus` kaldırıldı; `judging/evidence.py`, `judges.py` ve
+  `tests/test_judging.py` silindi. `FinishMethod.ko_tko` ("KO/TKO", `FINISHES` içinde; `ko` ve `tko` duruyor).
+  Şema dosyası ana sürümle adlanır: `fight-analyzer.v2.schema.json`; v1 dosyası `x-deprecated` /
+  `x-superseded-by` ve açıklamasında "ESKİ SÜRÜM" ile işaretlendi, artık üretilmiyor. `contracts.export.schema_path`
+  belgenin `schema_version` ana sürümüne göre dosyayı seçer; `--check` yalnızca güncel dosyayı denetler. TS tip
+  üreticisi en yüksek numaralı dosyayı okur. Eski analizler açılır: kartlar saklanmıyordu, önbellekler şema
+  sürümüne bakmıyor (karalama işleriyle denendi).
+- **Arayüz (en az ve doğru olanı; asıl tasarım Bölüm 5):** `JudgingPanel.tsx` yeni sözleşmeye geçti.
+  - Karar kartı: sonuç satırı (bitiş, karar türü, teknik karar, sonuçsuz, diskalifiye, "Kayıt tamamlanmadı — R2
+    sonunda kartlarda önde: X", "Kesin tahmin yok: R1'de grappling ölçülemedi"), hakem toplamları, güven düzeyi ve
+    olasılık, güveni düşürenler, gerekçeler (kanıt anlarına tıklanır).
+  - Bitiş önerisi yalnızca `ending.method == unknown` iken: "Bitiş tespit edildi: R2 3:32, KO/TKO", sinyaller ve
+    süre kaynağı, yöntem (KO/TKO seçili; öneri submission ise submission) ve kazanan (öneride yoksa "Kazananı seç";
+    seçilmeden "Onayla" kapalı). "Onayla" `PUT /match` ile `MatchEnding` yazar (raunt ve süre öneriden).
+    "Düzelt" öneriyi "Maç bilgileri" formuna doldurup oraya kaydırır.
+  - Raunt tablosu: üç hakemin skoru, raunt sonucu ("Ölçülemedi" + en olası skor; "Puanlanamadı" + neden), güven
+    düzeyi ve olasılık; "Ayrıntı": karar veren kriter, hasar ve grappling üstünlüğü, baskınlık düzeyleri, olasılıklar,
+    en etkili saldırılar (videoda o ana gider), hakem başına gerekçeler ve kanıtlar, veri kalitesi.
+  - Raunt sınırı yoksa üstte uyarı ve "Raunt sınırlarını girin" (Maç ayarlarına kaydırır; hash yönlendirmesi
+    olduğu için bağlantı değil düğme).
+  - Metinler `labels.ts` → `JUDGING_LABELS` (gerekçe şablonları `ReasonCode` + `params`; `round_reason`'da `of`).
+    Görünüm mantığı `model/judging.ts` (metinsiz; `tests/judging.test.ts`). Süreler tam saniyeye aşağı yuvarlanır
+    (126,5 sn → 2:06, maç saati gibi).
+  - `MatchEditor`: "KO/TKO (ayrılmadı)" ve "Kasıtsız faulle durdurma" açık (raunt zorunlu, kazanan yok); bitişte
+    kazanan artık kendiliğinden kırmızıya ayarlanmıyor, "Kazananı seç" seçilmeden kaydedilmez.
+  - İki temada denetlendi (karalama sunucusu, Topuria–Volkanovski açık, Khabib–Poirier koyu; yalnızca anlamsal
+    tokenlar). Karalama kopyalarında "Onayla" ve raunt kaldırma denendi, sonra eski hâline getirildi (45531e64'ün
+    `match` alanı `null` yerine boş varsayılan oldu; anlamı aynı).
+- **Testler:** pytest'te `test_judging_engine.py`'ye 4 test (onaylı KO/TKO ve maç sonrası bölüm, raunt sınırı yok,
+  sonuç önbelleği, komut satırı tablosu), `test_contracts.py`'ye şema dosyası seçimi; `/judging` ve dışa aktarma
+  `test_pose_pipeline.py`'de, `test_corrections.py`'de. node: `tests/judging.test.ts` (4).
+- **Bilinen sınırlar:** Onaylanmamış önerinin kazananı KO/TKO önerisinde yalnızca olası knockdown ya da ağır vuruştan
+  gelir; Khabib–Poirier'de yöntem ve kazanan belirsiz kalıyor (sonuç grafiği OCR'ı gelecek iş). Raunt kartının
+  yerleşimi ve oynatmayla canlı kart Bölüm 5'te. Görünürlük ve "belirsiz" sonuç olasılıkları Bölüm 6'da kalibre
+  edilir. Üretim derlemesinin ana parçası 503 kB oldu (eklenen metinlerle ≈ 490 kB'tan): Vite 500 kB uyarısı veriyor,
+  derleme geçiyor; Bölüm 5'te sonuç ekranı ayrı parçaya bölünebilir.
+- `check.cmd` baştan temiz (5 Aralık 2026): pytest 378, şema ve TS tipleri güncel, tsc, oxlint, node --test 106,
+  derleme. Testlerde eski motorun 13 testi kalktı, yerine 5 test geldi. Karalama dışa aktarması (87536f3f) JSON
+  denetiminden sonra iptal edildi: MP4 yazımı ≈ 40 dk sürüyor ve `check.cmd` ile aynı anda çalışınca pytest çok
+  yavaşlıyor.
+
 ### Bölüm 4c için başlangıç notu (5 Aralık 2026)
+Yapıldı (5 Aralık 2026): sonuç yukarıda, "Hakem motoru: ABC 2025" → "(c) API, arayüz ve dışa aktarma". Aşağıdaki
+not plan olarak kalıyor.
+
 (c) yeni bir oturumda başlar: API, arayüz ve dışa aktarma entegrasyonu. Dal `v2/bolum-4` (`bf9c723` (a),
 `5f1e713` (b), ardından notlar); main'e birleştirilmedi ve push edilmedi, ikisi de yalnızca kullanıcının
 sözüyle. (c) aynı dalda sürer. Çalışma düzeni aynı: önce ilgili kodu oku, kısa özet ve plan, onay, sonra kod;
@@ -1154,20 +1214,20 @@ altında (`run3b.py`, `grids3b.py`, `coverage.py`, `dets_at.py`, `nms_probe.py`,
   gönderildi (27 Kasım 2026). Repo public: geçmiş dahil herkes görebilir; `local/`, `data/`, videolar ve
   model ağırlıkları git dışında kalmalı.
 
-### AI hakemlik (Aşama 9)
-- v2 Bölüm 4 bu motorun yerini alıyor ((c)'de kaldırılır, "Bölüm 4c için başlangıç notu"); farklar "Hakem
-  motoru: ABC 2025" başlığında.
-- Unified Rules 10-Point Must; kriter sırası katı: etkili vuruş/grappling →
-  (eşitse) etkili agresiflik → (eşitse) alan kontrolü → 10-10.
-- Deneme sayısı tek başına kazandırmaz (olası etki 1, yalnız temas 0,3, temassız
-  ≈0,05). 10-8 etki şartı (knockdown ya da ≥5 olası etkili vuruş ve rakibin 3 katı).
-- Üç sanal hakem aynı kanıtı farklı tartar (A vuruş, B grappling, C temkinli, 10-7 yok).
-- Raund sınırları, bitiş şekli ve puan kesintileri **kullanıcı girdisi**
-  (`MatchSetup`); sistem KO/TKO/submission'ı kendisi belirlemez. Bitiş girilmişse
-  kartlar yalnızca bilgi amaçlıdır.
-- Puan kararı yalnızca planlanan raundların hepsi işaretli ve puanlanabilirse;
-  raunt için ≥30 sn kayıt ve dövüşçü başına ≥15 sn ölçüm gerekir.
-- Güven en fazla "orta" (bağımsız doğrulama yok).
+### AI hakemlik (ABC 2025 hakem motoru, v2 Bölüm 4)
+Aşama 9'un motoru (katı kriter sırası, "üç kriterden ikisi" 10-8, tamamlanmış raunda 10-10, kanıt
+listeleriyle Türkçe gerekçeler) Bölüm 4c'de kaldırıldı; tek puanlama sistemi ABC 2025 motoru. Kurallar, farklar
+ve kararlar "Hakem motoru: ABC 2025 (v2 Bölüm 4)" başlığında. Kısaca:
+- `GET /jobs/{id}/judging` → `JudgingResult`; motorun girdisi tek yerde (`judging/analysis.py`), sonuç bellekte
+  önbellekli. Dışa aktarılan JSON'da `judging`; komut satırı `python -m fight_analyzer.judging <iş>`.
+- Etkinlik `E = w1·D_imm + w2·D_cum + w3·Dom`, son çare kriterleri sırasız, tamamlanmış raunda 10-10 yok, 10-8
+  önemli hasar ister; üç hakem (A kural metni, B hasar odaklı, C hacim ve kontrol); ağırlıklar
+  `judging/weights/abc_2025_v1.json`.
+- Monte Carlo güveni (300 örnek, seed 2025); düzey en fazla "Orta" (Bölüm 6'ya kadar).
+- Bitiş, kesinti ve sonuçsuz / diskalifiye kullanıcı girdisi; kayıttaki bitiş yalnızca öneri ("Onayla / Düzelt"),
+  onaylanana kadar hiçbir şeyi değiştirmez; onay varsayılan "KO/TKO".
+- "Ölçülemedi" (grappling çoğunlukla görülmedi) ve "Puanlanamadı" (kayıtta yok, dışlandı, veri yok); raunt sınırı
+  yoksa her raunt "Puanlanamadı".
 
 ### Arayüz ve tasarım sistemi (v2 Bölüm 1)
 Bölüm 1'de plana göre verilen kararlar (8 Kasım 2026):

@@ -13,7 +13,7 @@ from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field
 
-SCHEMA_VERSION = "1.15.0"
+SCHEMA_VERSION = "2.0.0"
 
 # Job ids are uuid4 hex strings.
 JOB_ID_PATTERN = r"^[0-9a-f]{32}$"

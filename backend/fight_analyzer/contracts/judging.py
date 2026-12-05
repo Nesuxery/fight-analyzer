@@ -1,9 +1,11 @@
-"""Round scoring under the Unified Rules of MMA (10-Point Must) by three virtual judges.
+"""The bout as the user entered it (MatchSetup) and the ABC 2025 judging engine's result
+(JudgingResult, GET /jobs/{id}/judging): every round scored by three virtual judges under the
+10-Point Must System, with its confidence, and the match outcome.
 
-Everything here is an AI estimate from 2D video analysis, never an official
-result. Round boundaries, the way the bout ended and point deductions cannot
-be read reliably from the video, so they are entered by the user (MatchSetup)
-and reported as such.
+Everything the engine gives is an AI estimate from 2D video analysis, never an official result.
+The way the bout ended and point deductions cannot be read reliably from the video: they are
+the user's input (a finish found in the recording is only a suggestion until the user confirms
+it). Schema 2.0.0 removed the scorecards of the earlier engine (Aşama 9).
 """
 
 from __future__ import annotations
@@ -14,8 +16,7 @@ from typing import Annotated
 from pydantic import Field, model_validator
 
 from .common import JOB_ID_PATTERN, Contract, DataOrigin, VersionedContract
-from .events import EventType
-from .fighters import Fighter, FighterId
+from .fighters import FighterId
 from .motion import PhaseTimes
 from .tracking import TrackQuality
 
@@ -26,6 +27,9 @@ DISCLAIMER = ("AI tahmini: 2B video analizinden üretilmiştir; resmi hakem kara
 class FinishMethod(StrEnum):
     unknown = "unknown"  # not entered: the system does not guess how the bout ended
     decision = "decision"  # went the distance: the scorecards decide
+    # KO or TKO, not told apart: what a confirmed finish suggestion stores by default (a knockdown
+    # does not mean a KO; the user may pick KO or TKO instead)
+    ko_tko = "ko_tko"
     ko = "ko"
     tko = "tko"
     submission = "submission"
@@ -37,7 +41,7 @@ class FinishMethod(StrEnum):
     accidental_foul = "accidental_foul"
 
 
-FINISHES = frozenset({FinishMethod.ko, FinishMethod.tko, FinishMethod.submission,
+FINISHES = frozenset({FinishMethod.ko_tko, FinishMethod.ko, FinishMethod.tko, FinishMethod.submission,
                       FinishMethod.disqualification, FinishMethod.referee_stoppage})
 
 
@@ -109,125 +113,6 @@ class MatchSetup(Contract):
         if any(d.round > self.scheduled_rounds for d in self.deductions):
             raise ValueError("deduction in a round beyond the scheduled rounds")
         return self
-
-
-class Criterion(StrEnum):
-    """Unified Rules judging criteria in their order of priority."""
-
-    effective_striking_grappling = "effective_striking_grappling"
-    effective_aggressiveness = "effective_aggressiveness"  # only when the first is even
-    cage_control = "cage_control"  # only when the first two are even
-
-
-class ConfidenceLevel(StrEnum):
-    low = "low"
-    medium = "medium"
-    high = "high"
-
-
-class FighterRoundEvidence(Contract):
-    """What the analysis measured for one fighter in one round (excluded parts left out)."""
-
-    fighter_id: FighterId
-    strike_attempts: int = Field(ge=0, description="Punch and knee attempts.")
-    kick_attempts: int = Field(ge=0)
-    possible_contact_strikes: int = Field(ge=0, description="Attempts whose limb overlapped the opponent in 2D.")
-    possible_impact_strikes: int = Field(
-        ge=0, description="Possible contact followed by the opponent's head snapping (sign of impact, unverified).")
-    possible_knockdowns: int = Field(ge=0, description="Scored by this fighter, with enough evidence.")
-    possible_takedowns: int = Field(ge=0)
-    takedowns_to_control: int = Field(ge=0, description="Takedowns followed by top position.")
-    control_s: float = Field(ge=0, description="Estimated top control on the ground.")
-    advance_s: float = Field(ge=0)
-    retreat_s: float = Field(ge=0)
-    measured_s: float = Field(ge=0, description="Time this fighter could be measured.")
-    identity_uncertain_s: float = Field(ge=0)
-    uncertain_events: int = Field(ge=0, description="Possible knockdowns/takedowns below the evidence threshold.")
-
-
-class KeyMoment(Contract):
-    event_id: str
-    time_s: float = Field(ge=0)
-    fighter_id: FighterId | None
-    type: EventType
-    label: str
-    confidence: float = Field(ge=0, le=1)
-    uncertain: bool = True
-
-
-class EdgeSummary(Contract):
-    edge: FighterId | None = Field(description="Who had the advantage, if the evidence shows one.")
-    text: str
-
-
-class RoundAssessment(Contract):
-    """Evidence and confidence of one round; the same for all judges."""
-
-    number: int = Field(ge=1, le=5)
-    marked: bool = Field(description="False: no rounds were marked and the whole video stands in for round 1.")
-    start_frame: int
-    end_frame: int
-    start_s: float
-    end_s: float
-    recorded_s: float = Field(description="Fight time in the recording (excluded parts removed).")
-    partial: bool = Field(description="Shorter than the scheduled round length.")
-    scorable: bool = Field(description="Enough measured fight time to score the round.")
-    unscorable_reason: str | None = None
-    evidence: list[FighterRoundEvidence] = Field(min_length=2, max_length=2)
-    key_moments: list[KeyMoment]
-    damage: EdgeSummary
-    grappling: EdgeSummary
-    not_measured: list[str]
-    confidence: float = Field(ge=0, le=1)
-    confidence_level: ConfidenceLevel
-    confidence_notes: list[str]
-
-
-class JudgeProfile(Contract):
-    judge_id: str
-    name: str
-    description: str
-
-
-class CriterionMargin(Contract):
-    criterion: Criterion
-    red: float
-    blue: float
-    decisive: bool = Field(description="The difference was large enough for this judge.")
-
-
-class JudgeRoundScore(Contract):
-    round: int
-    scored: bool = Field(description="False: not enough data; the round is left out of the totals.")
-    red: int = Field(ge=5, le=10)
-    blue: int = Field(ge=5, le=10)
-    winner: FighterId | None = Field(description="None: 10-10.")
-    deciding_criterion: Criterion | None
-    criteria: list[CriterionMargin]
-    deductions: dict[str, int] = Field(default_factory=dict, description="fighter_id -> points taken this round.")
-    reasons: list[str]
-
-
-class JudgeScorecard(Contract):
-    judge: JudgeProfile
-    rounds: list[JudgeRoundScore]
-    total_red: int
-    total_blue: int
-    winner: FighterId | None = Field(description="None: the card is a draw.")
-
-
-class RoundSummary(Contract):
-    """Round across the three judges."""
-
-    number: int
-    scored: bool
-    red: int = Field(description="Most common red score among the judges.")
-    blue: int
-    winner: FighterId | None
-    judges_agree: int = Field(ge=0, le=3, description="Judges that gave this winner (or 10-10).")
-    reason: str
-    confidence: float = Field(ge=0, le=1)
-    confidence_level: ConfidenceLevel
 
 
 class DecisionType(StrEnum):
@@ -571,39 +456,3 @@ class JudgingResult(VersionedContract):
     rounds: list[JudgedRound] = Field(max_length=5)
     outcome: MatchOutcome
     finish_suggestion: FinishSuggestion | None
-
-
-class VerdictStatus(StrEnum):
-    decision = "decision"  # computed from the three AI scorecards
-    finish = "finish"  # entered by the user; scorecards do not decide
-    no_contest = "no_contest"
-    not_computed = "not_computed"  # incomplete recording / unknown ending
-
-
-class MatchVerdict(Contract):
-    status: VerdictStatus
-    method: FinishMethod
-    decision_type: DecisionType | None
-    winner: FighterId | None
-    cards: list[str] = Field(description="Card totals, e.g. '29-28'.")
-    summary: str
-    reasons: list[str]
-    source: str = Field(description="'ai_estimate' or 'user_input'.")
-    confidence: float | None = Field(default=None, ge=0, le=1)
-    confidence_level: ConfidenceLevel | None = None
-    notes: list[str]
-
-
-class Scorecards(VersionedContract):
-    job_id: str = Field(pattern=JOB_ID_PATTERN)
-    data_origin: DataOrigin
-    ai_estimate: bool = Field(default=True, description="Always true: not an official result.")
-    disclaimer: str = DISCLAIMER
-    method: str
-    fighters: list[Fighter]
-    setup: MatchSetup
-    rounds: list[RoundAssessment]
-    round_summaries: list[RoundSummary]
-    judges: list[JudgeScorecard] = Field(min_length=3, max_length=3)
-    verdict: MatchVerdict
-    warnings: list[str]

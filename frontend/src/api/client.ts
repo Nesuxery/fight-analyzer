@@ -14,6 +14,7 @@ import type {
   HealthResponse,
   Job,
   JobList,
+  JudgingResult,
   MatchSetup,
   MomentumTimeline,
   MotionTimeline,
@@ -21,7 +22,6 @@ import type {
   PosePreview,
   RoundEdits,
   ScorebugRegion,
-  Scorecards,
   SegmentExclusions,
   SelectionCandidates,
   TrackingTimeline,
@@ -136,9 +136,10 @@ export const api = {
   /** Fight clock read from the scorebug, one sample per second, and the automatic rounds. */
   broadcast: (jobId: string, signal?: AbortSignal) =>
     request<BroadcastTimeline>(`/jobs/${encodeURIComponent(jobId)}/broadcast`, { signal }),
-  /** AI round scoring by three virtual judges (an estimate, not an official result). */
-  scorecards: (jobId: string, signal?: AbortSignal) =>
-    request<Scorecards>(`/jobs/${encodeURIComponent(jobId)}/scorecards`, { signal }),
+  /** AI judging under the ABC 2025 criteria: three virtual judges, confidence, finish suggestion and
+   *  match outcome (an estimate, never an official result). */
+  judging: (jobId: string, signal?: AbortSignal) =>
+    request<JudgingResult>(`/jobs/${encodeURIComponent(jobId)}/judging`, { signal }),
   /** Replace the user's excluded parts (replays etc.); the momentum follows at once. */
   setExclusions: (jobId: string, body: SegmentExclusions) =>
     request<Job>(`/jobs/${encodeURIComponent(jobId)}/exclusions`, {

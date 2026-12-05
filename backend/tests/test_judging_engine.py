@@ -2,8 +2,9 @@
 the rounds, the Monte Carlo confidence, the finish suggestion and the match outcome.
 
 The outcome tables give each judge's round scores directly (CardRound); the engine tests run
-a small synthetic analysis through features.report like the API does. The weights file is the
-real one (abc_2025_v1.json).
+a small synthetic analysis through features.report like the API does, and judge_analysis (the
+API's and the export's way in, v2 Bölüm 4c) with its result cache. The weights file is the real
+one (abc_2025_v1.json).
 """
 
 from __future__ import annotations
@@ -11,12 +12,14 @@ from __future__ import annotations
 import ast
 import itertools
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
 from fight_analyzer import features as fm
-from fight_analyzer.config import FeatureSettings, MotionSettings
+from fight_analyzer import judging, nonfight
+from fight_analyzer.config import FeatureSettings, JudgingSettings, MotionSettings
 from fight_analyzer.contracts import (
     BoutConfig,
     ConfidenceBand,
@@ -32,12 +35,14 @@ from fight_analyzer.contracts import (
     ExclusionReason,
     ExclusionSignal,
     ExclusionSource,
+    FINISHES,
     FighterId,
     FightEvent,
     FinishMethod,
     FinishSignal,
     JudgingResult,
     MatchEnding,
+    MatchSetup,
     OutcomeType,
     PointDeduction,
     ReasonCode,
@@ -50,6 +55,7 @@ from fight_analyzer.contracts import (
     TimeSource,
 )
 from fight_analyzer.judging import engine, outcome, rules
+from fight_analyzer.judging.__main__ import table
 from fight_analyzer.judging.montecarlo import EVEN, RoundDraws, draw_round, unseen_sigma
 from fight_analyzer.judging.round_input import FighterMeasures, Item, ItemKind, RoundInput
 from fight_analyzer.judging.weights import load
@@ -366,3 +372,71 @@ def test_deductions_come_off_the_cards_of_their_round():
     assert all((j.deducted_red, j.deducted_blue) == (1, 0) and j.reasons[1].code == ReasonCode.deduction
                for j in r1.judges)
     assert r1.confidence.p_red > 0.5  # the judges' view of the round, before the referee's deduction
+
+
+def test_a_confirmed_ko_tko_is_a_finish_with_its_winner():
+    """'Onayla' stores KO/TKO unless the user picks KO or TKO: a knockdown does not mean a KO."""
+    assert FinishMethod.ko_tko in FINISHES
+    with pytest.raises(ValueError):
+        MatchEnding(method=FinishMethod.ko_tko)  # a finish needs its winner
+    with pytest.raises(ValueError):
+        MatchEnding(method=FinishMethod.decision, winner=R)  # decisions are computed, never entered
+    with pytest.raises(ValueError):
+        MatchEnding(method=FinishMethod.accidental_foul)  # needs the round it was stopped in
+    ending = MatchEnding(method=FinishMethod.ko_tko, winner=B, round=2, time_s=212.0)
+    o = decide(listed(card(1, (10, 9)), card(2, (9, 10))), ending)
+    assert (o.type, o.winner, o.method, o.round, o.time_s, o.user_confirmed) == (
+        OutcomeType.finish, Corner.blue, FinishMethod.ko_tko, 2, 212.0, True)
+    assert o.summary_reasons[0].params["method"] == "ko_tko"
+    # the time after the stop is not fight time, as for KO and TKO
+    r1, r2 = segment(1, 0, 899), segment(2, 900, 1599, partial=True)
+    (*_, after) = nonfight.from_rounds([r1, r2], 3, ending, 2100)
+    assert (after.reason, after.start_frame, after.end_frame) == (ExclusionReason.post_fight, 1600, 2099)
+
+
+def test_without_rounds_every_round_is_not_scored():
+    """User answer of 5 Dec 2026: no round boundaries -> every round 'Puanlanamadı' (the interface
+    points to Maç ayarları); the whole video is never taken for round 1."""
+    res = engine.judge(a_case([punch("punch-a-1", R, 3.0)], rounds=()), W, FeatureSettings())
+    assert [(r.index, r.status, r.reasons[0].params["why"]) for r in res.rounds] == [
+        (n, RoundStatus.no_data, "not_recorded") for n in (1, 2, 3)]
+    assert res.finish_suggestion is None
+    assert (res.outcome.type, res.outcome.winner, res.outcome.through_round) == (OutcomeType.incomplete, None, None)
+
+
+def test_an_analysis_is_judged_once_until_one_of_its_inputs_changes():
+    ev, dmg = red_round_blue_knockout()
+    case = a_case(ev, dmg, segments=[post_fight(1600, 2099)])
+    rounds = [s.segment for s in case.rounds]
+    settings = SimpleNamespace(judging=JudgingSettings(), features=FeatureSettings(), motion=MotionSettings())
+    loads: list[int] = []
+
+    def ident():
+        loads.append(1)
+        return None  # identities from before the data-quality arrays: no tracking quality
+
+    def run(match=None, rounds_=rounds, tracking="t1"):
+        return judging.judge_analysis(case.job_id, case.inp, rounds_, case.bout, match, settings,
+                                      tracking_key=tracking, ident=ident)
+
+    a = run()
+    assert a == engine.judge(case, W, FeatureSettings())  # the Case the API and the export build is the engine's
+    assert run() is a and run(MatchSetup()) is a and loads == [1]  # from memory: the identity arrays not read again
+    ko = MatchSetup(ending=MatchEnding(method=FinishMethod.ko_tko, winner=B, round=2))
+    b = run(ko)
+    assert b is not a and (b.outcome.method, b.outcome.user_confirmed) == (FinishMethod.ko_tko, True)
+    deducted = run(MatchSetup(deductions=[PointDeduction(round=1, fighter_id=R, points=1)]))
+    assert (deducted.rounds[0].red, deducted.rounds[0].blue) == (9, 9)
+    moved = run(rounds_=[rounds[0].model_copy(update={"end_frame": 880}), rounds[1]])
+    assert moved is not a and moved.rounds[0].end_frame == 880
+    assert run(tracking="t2") is not a  # identities made again: the tracking quality may change
+    assert len(loads) == 5
+
+
+def test_the_command_line_table_names_the_estimate_and_the_rounds_it_could_not_score():
+    ev, dmg = red_round_blue_knockout()
+    res = engine.judge(a_case(ev[:8], frames=1600), W, FeatureSettings())  # R3 not in the recording
+    text = table(res, {Corner.red: "Kırmızı", Corner.blue: "Mavi"})
+    assert text.startswith("AI tahmini") and "abc_2025_v1" in text
+    assert "R1" in text and "Kırmızı 10-9" in text and "puanlanamadı" in text
+    assert "Kartlarda önde (R1 sonunda): Kırmızı" in text

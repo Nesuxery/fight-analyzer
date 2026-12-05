@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { api } from "../../api/client";
-import type { FighterId, FinishMethod, Job, MatchSetup, PointDeduction } from "../../contracts/generated";
+import type { FighterId, FinishMethod, Job, MatchEnding, MatchSetup, PointDeduction } from "../../contracts/generated";
 import { MATCH_EDITOR_LABELS as L } from "../../labels";
 import { formatClock } from "../../player/clock";
 import { editsOf, withMark } from "../match/roundEdit";
 
 export const FINISH_LABELS: Record<FinishMethod, string> = L.finish;
-const FINISHES = new Set<FinishMethod>(["ko", "tko", "submission", "disqualification", "referee_stoppage"]);
+const FINISHES = new Set<FinishMethod>(["ko_tko", "ko", "tko", "submission", "disqualification", "referee_stoppage"]);
+/** Endings stopped in a round: its round and time are asked (a winner only for finishes). */
+const STOPPED = new Set<FinishMethod>([...FINISHES, "accidental_foul", "no_contest"]);
 const EMPTY: MatchSetup = {
   scheduled_rounds: 3, round_length_s: 300, rounds: [], cleared_rounds: [], deductions: [],
   ending: { method: "unknown", winner: null, round: null, time_s: null },
@@ -15,13 +17,19 @@ const EMPTY: MatchSetup = {
 type Draft = Pick<MatchSetup, "ending" | "deductions">;
 const draftOf = (m: MatchSetup | null): Draft => ({ ending: (m ?? EMPTY).ending, deductions: (m ?? EMPTY).deductions });
 
+/** The stored match details with another ending (rounds and deductions kept): PUT /match. */
+export function withEnding(saved: MatchSetup | null, ending: MatchEnding): MatchSetup {
+  return { ...(saved ?? EMPTY), ending };
+}
+
 /**
  * "Maç bilgileri": marking a round by hand at the current frame (saved at once;
  * the rounds in effect are listed in "Maç ayarları"), and how the bout ended
  * and point deductions (official information the video cannot give; saved with
- * the button). Round count and length come from "Maç ayarları".
+ * the button). Round count and length come from "Maç ayarları". A finish suggestion the user
+ * wants to correct ("Düzelt") is put into the form with `prefill` (a new `n` each time).
  */
-export function MatchEditor({ jobId, saved, scheduled, frame, fps, frameCount, names, onSaved }: {
+export function MatchEditor({ jobId, saved, scheduled, frame, fps, frameCount, names, onSaved, prefill = null }: {
   jobId: string;
   saved: MatchSetup | null;
   scheduled: number;
@@ -30,6 +38,7 @@ export function MatchEditor({ jobId, saved, scheduled, frame, fps, frameCount, n
   frameCount: number;
   names: Record<"red" | "blue", string>;
   onSaved: (job: Job) => void;
+  prefill?: { ending: MatchEnding; n: number } | null;
 }) {
   const [draft, setDraft] = useState<Draft>(draftOf(saved));
   const [pending, setPending] = useState<{ number: number; start: number | null }>({ number: 1, start: null });
@@ -43,8 +52,15 @@ export function MatchEditor({ jobId, saved, scheduled, frame, fps, frameCount, n
     setBase(savedKey);
     setDraft(draftOf(saved));
   }
+  const [prefilled, setPrefilled] = useState(0);
+  if (prefill && prefill.n !== prefilled) {
+    setPrefilled(prefill.n);
+    setDraft((d) => ({ ...d, ending: prefill.ending }));
+  }
   const fighterName = (id: FighterId) => (id === "fighter_a" ? names.red : names.blue);
   const dirty = JSON.stringify(draft) !== savedKey;
+  const missingRound = draft.ending.method === "accidental_foul" && draft.ending.round === null;
+  const missingWinner = FINISHES.has(draft.ending.method) && draft.ending.winner === null;
   const roundNumbers = Array.from({ length: scheduled }, (_, k) => k + 1);
 
   const run = (p: Promise<Job>) => {
@@ -65,7 +81,10 @@ export function MatchEditor({ jobId, saved, scheduled, frame, fps, frameCount, n
   const setEnding = (patch: Partial<MatchSetup["ending"]>) => setDraft((d) => {
     const next = { ...d.ending, ...patch };
     if (!FINISHES.has(next.method)) next.winner = null;
-    else if (!next.winner) next.winner = "fighter_a";
+    if (!STOPPED.has(next.method)) {
+      next.round = null;
+      next.time_s = null;
+    }
     return { ...d, ending: next };
   });
   const addDeduction = () => setDraft((d) => ({
@@ -102,19 +121,22 @@ export function MatchEditor({ jobId, saved, scheduled, frame, fps, frameCount, n
         <label className="medit__field">
           {L.ending}
           <select value={ending.method} onChange={(e) => setEnding({ method: e.target.value as FinishMethod })}>
-            {(Object.keys(FINISH_LABELS) as FinishMethod[]).filter((m) => m !== "accidental_foul" || ending.method === m)
-              .map((m) => <option key={m} value={m}>{FINISH_LABELS[m]}</option>)}
+            {(Object.keys(FINISH_LABELS) as FinishMethod[]).map((m) => <option key={m} value={m}>{FINISH_LABELS[m]}</option>)}
           </select>
         </label>
-        {FINISHES.has(ending.method) && (
+        {STOPPED.has(ending.method) && (
           <>
-            <label className="medit__field">
-              {L.winner}
-              <select value={ending.winner ?? "fighter_a"} onChange={(e) => setEnding({ winner: e.target.value as FighterId })}>
-                <option value="fighter_a">{names.red}</option>
-                <option value="fighter_b">{names.blue}</option>
-              </select>
-            </label>
+            {FINISHES.has(ending.method) && (
+              <label className="medit__field">
+                {L.winner}
+                <select value={ending.winner ?? ""}
+                        onChange={(e) => setEnding({ winner: e.target.value ? e.target.value as FighterId : null })}>
+                  {ending.winner === null && <option value="">{L.pickWinner}</option>}
+                  <option value="fighter_a">{names.red}</option>
+                  <option value="fighter_b">{names.blue}</option>
+                </select>
+              </label>
+            )}
             <label className="medit__field">
               {L.endRound}
               <select value={ending.round ?? ""} onChange={(e) => setEnding({ round: e.target.value ? Number(e.target.value) : null })}>
@@ -124,7 +146,7 @@ export function MatchEditor({ jobId, saved, scheduled, frame, fps, frameCount, n
             </label>
             <label className="medit__field">
               {L.endTime}
-              <input type="text" inputMode="numeric" placeholder="3:32" defaultValue={ending.time_s != null
+              <input key={String(ending.time_s)} type="text" inputMode="numeric" placeholder="3:32" defaultValue={ending.time_s != null
                 ? `${Math.floor(ending.time_s / 60)}:${String(Math.floor(ending.time_s % 60)).padStart(2, "0")}` : ""}
                      onBlur={(e) => {
                        const m = /^(\d{1,2}):(\d{2})$/.exec(e.target.value.trim());
@@ -134,6 +156,8 @@ export function MatchEditor({ jobId, saved, scheduled, frame, fps, frameCount, n
           </>
         )}
       </div>
+      {ending.method === "accidental_foul" && <p className="medit__help">{L.foulHelp}</p>}
+      {prefill && prefill.n === prefilled && dirty && <p className="medit__note" role="status">{L.prefilled}</p>}
 
       <div className="medit__deds">
         <span className="medit__sub">{L.deductions}</span>
@@ -160,11 +184,13 @@ export function MatchEditor({ jobId, saved, scheduled, frame, fps, frameCount, n
       </div>
 
       <div className="medit__actions">
-        <button type="button" className="btn btn--primary btn--sm" disabled={!dirty || busy} onClick={save}>
+        <button type="button" className="btn btn--primary btn--sm" disabled={!dirty || busy || missingRound || missingWinner} onClick={save}>
           {busy ? L.saving : L.save}
         </button>
         {dirty && <button type="button" className="btn btn--ghost btn--sm" onClick={() => setDraft(draftOf(saved))}>{L.cancel}</button>}
       </div>
+      {missingRound && <p className="inline-warn">{L.foulRoundNeeded}</p>}
+      {missingWinner && <p className="inline-warn">{L.winnerNeeded}</p>}
       {problem && <p className="inline-warn">{problem}</p>}
     </section>
   );

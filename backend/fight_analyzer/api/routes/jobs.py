@@ -29,6 +29,7 @@ from fight_analyzer.contracts import (
     JobList,
     JobStatus,
     JobType,
+    JudgingResult,
     MatchSetup,
     MomentumTimeline,
     MotionTimeline,
@@ -36,7 +37,6 @@ from fight_analyzer.contracts import (
     PosePreview,
     QualityScope,
     RoundEdits,
-    Scorecards,
     ScorebugRegion,
     SegmentExclusions,
     SelectionCandidate,
@@ -51,7 +51,6 @@ from fight_analyzer.media.thumbnail import ensure_thumbnail, thumbnail_frame
 from fight_analyzer import corrections as corrections_mod
 from fight_analyzer import features as features_mod
 from fight_analyzer import judging, nonfight
-from fight_analyzer import rounds as rounds_mod
 from fight_analyzer.broadcast import clock as clock_mod
 from fight_analyzer.broadcast import store as broadcast_store
 from fight_analyzer.motion import exclusions as excl
@@ -331,7 +330,7 @@ def _events_of(settings, job: Job) -> motion_store.EventsData:
 
 def _inputs(store, settings, job: Job) -> features_mod.Inputs:
     """The effective analysis: the cached events with the user's corrections applied and the output
-    drops of the rounds in effect. The event list, the round features and the scorecards read it;
+    drops of the rounds in effect. The event list, the round features and the judging engine read it;
     the momentum is made from the same corrected events (pipeline/scoring.py)."""
     data = _events_of(settings, job)
     video = job.outputs.analysis_video.video
@@ -580,24 +579,19 @@ def broadcast_timeline(store: StoreDep, settings: SettingsDep, job_id: JobId) ->
                              confidence=conf, roi=data.roi, rounds=data.rounds)
 
 
-@router.get("/{job_id}/scorecards", response_model=Scorecards)
-def scorecards(store: StoreDep, settings: SettingsDep, job_id: JobId) -> Scorecards:
-    """AI round scoring by three virtual judges and the decision estimate (not an official result)."""
+@router.get("/{job_id}/judging", response_model=JudgingResult)
+def judging_result(store: StoreDep, settings: SettingsDep, job_id: JobId) -> JudgingResult:
+    """AI judging under the ABC 2025 criteria (v2 Bölüm 4): every round in effect scored by three
+    virtual judges, its confidence, the finish suggestion and the match outcome. An AI estimate,
+    never an official result. Computed from the effective analysis (the user's corrections, the
+    excluded parts and rounds in effect, the ending and deductions entered), in well under a
+    second; a result none of whose inputs changed comes from memory."""
     job = _job(store, job_id)
-    data = _events_of(settings, job)
-    av, tr = job.outputs.analysis_video, job.outputs.tracking
-    ident = identity_results.read_arrays(settings.cache_dir, tr.cache_key) if tr else None
-    # the same excluded parts as the statistics and the momentum on screen
-    exclusions = job.outputs.scoring.exclusions if job.outputs.scoring else job.exclusions
-    names = {f.fighter_id: f.display_name for f in job.fighters}
-    # the corrected events, as the counts and the momentum
-    events = _inputs(store, settings, job).events
-    inputs = judging.AnalysisInputs(
-        events=events, runs=data.runs, signals=data.signals, sample_hz=settings.motion.sample_hz,
-        ident_state=ident["state"] if ident is not None else None, fps=av.video.fps,
-        frame_count=av.video.frame_count, exclusions=list(exclusions), names=names)
-    setup = rounds_mod.judging_setup(job.match, job.bout, job.rounds)
-    return judging.compute(job_id, job.fighters, setup, inputs)
+    inp = _inputs(store, settings, job)
+    tr = job.outputs.tracking
+    return judging.judge_analysis(
+        job_id, inp, job.rounds, job.bout, job.match, settings, tracking_key=tr.cache_key if tr else None,
+        ident=lambda: identity_results.read_arrays(settings.cache_dir, tr.cache_key) if tr else None)
 
 
 @router.put("/{job_id}/exclusions", response_model=Job)

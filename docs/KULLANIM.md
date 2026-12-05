@@ -169,16 +169,16 @@ yazar ve yeni olay üretilmez.
 
 ## 4a. Hakem kartları (AI tahmini)
 
-Sonuç ekranındaki **"Hakem kartları (AI)"** sekmesi her raundu MMA Unified Rules'un
-10-Point Must sistemine göre üç sanal hakemle puanlar. **Bu bir AI tahminidir;
-resmi hakem kararı ya da resmi maç sonucu değildir.** Momentum puanlamada
-kullanılmaz.
+Sonuç ekranındaki **"Hakem kartları (AI)"** sekmesi her rauntu ABC'nin 2025 puanlama
+kriterlerine (hasar, baskınlık, süre) ve 10-Point Must sistemine göre üç sanal hakemle
+puanlar. **Bu bir AI tahminidir; resmi hakem kararı ya da resmi maç sonucu değildir.**
+Momentum puanlamada kullanılmaz.
 
 **Önce maç bilgilerini kontrol edin** (sekmenin altındaki "Maç ayarları" ve
 "Maç bilgileri"):
 - *Raunt sayısı* (çoğu maçta 3, şampiyonluk maçında 5): "Maç ayarları"nda.
 - *Raunt sınırları:* scorebug saati okunabildiyse otomatik bulunur
-  ("scorebug saatinden", güven yüzdesiyle). Raundun ilk saniyelerinde saat bir
+  ("scorebug saatinden", güven yüzdesiyle). Rauntun ilk saniyelerinde saat bir
   grafiğin altında kaldıysa başlangıç saatin ilk okunduğu andan geriye
   hesaplanır; satırda "başı saatten geriye hesaplandı" yazar ve güven biraz
   düşüktür. Düzeltmek için sınırı zaman
@@ -187,50 +187,68 @@ kullanılmaz.
   raunt ekler. Dokunduğun raunt "elle girildi" olur ve **otomatiği her zaman
   ezer**; "Otomatiğe dön" geri alır. Saat okunamadıysa rauntları buradan ya da
   "Maç bilgileri"ndeki "Başlangıç / Bitiş = şimdiki kare" ile işaretle.
-  Raunt yoksa tüm video tek raunt sayılır.
+  **Raunt sınırı yoksa her raunt "Puanlanamadı" görünür** (tüm video bir raunt
+  sayılmaz); sekmenin üstündeki "Raunt sınırlarını girin" düğmesi Maç ayarlarına götürür.
 - Eski bir analiz açılınca "Bu analiz eski sürümle yapıldı — yeniden işle"
-  bandı çıkar; "Yeniden işle" raunt tespitini ekler (pozlar önbellekten gelir,
+  bandı çıkar; "Yeniden işle" eksik adımları ekler (pozlar önbellekten gelir,
   kaynak video dosyası gerekir).
-- *Maç nasıl bitti?* KO, TKO, submission, diskalifiye, hakem/doktor durdurması,
-  no contest ya da puan kararı. Sistem bitiş şeklini videodan belirlemez.
-- *Puan kesintileri* (faul nedeniyle hakemin aldığı puanlar).
+- *Maç nasıl bitti?* KO/TKO (ayrılmadı), KO, TKO, submission, diskalifiye,
+  hakem/doktor durdurması, no contest, kasıtsız faulle durdurma ya da puan kararı.
+  Bitişte kazananı da seçin; kasıtsız faulle durdurmada durduğu rauntu girin.
+- *Puan kesintileri* (faul nedeniyle hakemin aldığı puanlar): o rauntta cezalı
+  dövüşçünün skorundan düşülür (kazanana kesinti 10-9'u 9-9, kaybedene 10-8 yapar).
+
+**Bitiş önerisi.** Kayıt erken bitiyorsa (son raunt süresinden önce bitti, saat
+durdu, ardından dövüş yok, hemen önce olası knockdown ya da submission girişimi)
+sekmenin başında "Bitiş tespit edildi: R2 3:32, KO/TKO" yazar. Bu bir öneridir;
+onaylanana kadar hiçbir şeyi (dışlanan bölümler, momentum, kayıtlı maç bilgileri)
+değiştirmez. **Onayla** yöntemi ve kazananı sorar: video KO ile TKO'yu ayıramaz
+(knockdown KO demek değildir), bu yüzden "KO/TKO" seçili gelir; biliyorsanız KO
+ya da TKO'yu seçin. Kazanan videodan çıkarılamadıysa onu da siz seçersiniz.
+**Düzelt** öneriyi "Maç bilgileri" formuna alır; raunt, süre ve yöntemi düzeltip
+kaydedin. Süre scorebug saatinden, saat yoksa rauntun videodaki dövüş süresinden gelir.
 
 **Nasıl puanlanır?**
-1. **Etkili vuruş ve etkili grappling** (birincil kriter): olası knockdown,
-   *olası etkili vuruş* (temasın hemen ardından rakibin başı gövdesine göre
-   savrulmuşsa), olası temaslı vuruş (daha düşük ağırlık), kontrole dönen
-   takedown, üst kontrol süresi. Temassız denemeler çok az ağırlık taşır; deneme
-   sayısı tek başına raund kazandırmaz.
-2. **Etkili agresiflik:** yalnızca birinci kriter denkse; rakibe doğru baskı ve
-   bitirmeye yönelik deneme.
-3. **Müsabaka alanı kontrolü:** yalnızca ilk ikisi denkse; ileri-geri hareket ve
-   üst pozisyon.
-4. Hiçbir fark yoksa **10-10**. **10-8** için etki şarttır, buna baskınlık ve/veya
-   süre eşlik etmelidir; **10-7** etki, baskınlık ve sürenin birlikte ezici olduğu
-   durumlar içindir.
+1. **Etkili teknikler** (hasar, baskınlık, süre): her dövüşçünün etkinliği anlık
+   hasar (knockdown, ağır kafa vuruşu, sarsılma, zorunlu geri çekilme, submission
+   tehlikesi), kümülatif hasar (isabetli önemli vuruşlar azalan getiriyle, çıktı
+   düşüşü, görünür hasar) ve baskınlık × süre (aktif kontrol, tek taraflı süre,
+   takedown, ters çevirme, submission girişimi) toplamıdır. Pasif kontrol çok az
+   değer taşır; savunma puanlanmaz; deneme sayısı tek başına raunt kazandırmaz.
+2. Etkili tekniklerde fark yoksa **saldırganlık** ya da **alan kontrolü**: farkı
+   büyük olan belirler, aralarında sıra yoktur.
+3. Tamamlanmış raunda **10-10 verilmez**: fark çok küçükse eşitlik bozulur ve raunt
+   "çok yakın" işaretlenir. 10-10 yalnızca yarım kalan rauntta olur.
+4. **10-8** önemli hasar ister (ya da ciddi baskınlık, bir miktar hasar ve rakibin
+   neredeyse hiç ofansı olmaması); hasarsız baskınlık 10-8 olmaz. **10-7** hasarda
+   ve baskınlıkta ezici üstünlük içindir.
 
-**Üç sanal hakem** aynı kanıtı kuralların izin verdiği aralıkta farklı tartar:
-Hakem A vuruş etkisine, Hakem B takedown ve kontrole biraz daha ağırlık verir;
-Hakem C daha net fark arar ve 10-8 için üç koşulu ister. Kartlar birleşince
-**oybirliğiyle**, **bölünmüş** ya da **çoğunluk kararı** (ve beraberlik türleri)
-hesaplanır.
+**Üç sanal hakem** aynı kuralları farklı ağırlıklarla uygular: Hakem A kural metni,
+Hakem B hasar odaklı, Hakem C hacim ve kontrol. Kartlar birleşince **oybirliği**,
+**bölünmüş** ya da **oy çokluğu kararı** (ve beraberlik türleri) çıkar. Kasıtsız
+faulle durdurmada yeterli raunt tamamlandıysa (3 rauntluk maçta 2, 5 rauntlukta 3)
+teknik karar, yoksa sonuçsuz.
 
-**Sonuç ne zaman hesaplanır?**
-- Bitiş girildiyse (KO, TKO vb.) kazanan sizin girdiğiniz bilgidir; kartlar
-  yalnızca bilgi amaçlı gösterilir ve kararı belirlemez.
-- Puan kararı için planlanan raundların hepsi işaretlenmiş ve puanlanabilmiş
-  olmalıdır. Kayıt eksikse ya da bitiş bilinmiyorsa sonuç hesaplanmaz ve nedeni
-  yazılır.
-- Bir raundun en az 30 sn'si kayıtta değilse ya da dövüşçülerden biri 15 sn'den
-  az ölçülebildiyse o raund puanlanmaz (veri uydurulmaz).
+**Raunt kartı ne der?**
+- Skor ve kazanan: üç hakemden en az ikisinin verdiği.
+- **"Ölçülemedi":** rauntun grappling'i çoğunlukla görülemedi (sarılınca poz modeli iki
+  dövüşçüye çoğu zaman tek iskelet veriyor). En olası skor ayrıntıda durur, güveni
+  düşüktür; maçın sonucunu değiştirebiliyorsa kazanan açıklanmaz ("Kesin tahmin yok").
+- **"Puanlanamadı":** raunt kayıtta yok, tamamı dışlandı ya da hiçbir ölçüm dövüşçüleri
+  ayırmadı.
+- Kayıt planlanan mesafeye varmıyor ve bitiş yoksa resmi kazanan gösterilmez: "Kayıt
+  tamamlanmadı — R2 sonunda kartlarda önde: X".
 
-**Güven seviyesi** ölçüm kapsamından (dövüşçülerin ne kadar ölçülebildiği),
-kimlik takibinden, kamera hareketinden, yerde geçen süreden, kanıtın türünden
-(etki mi, yalnızca deneme mi) ve hakemlerin uyumundan hesaplanır. Tespit
-sistemi bağımsız maç görüntüleriyle doğrulanmadığından güven en fazla "orta"
-gösterilir. Raund ayrıntısında ölçülen kanıt, en etkili anlar (tıklayınca
-videoda o ana gider), hasar ve güreş üstünlüğü özetleri ile ölçülemeyenler
-(gerçek hasar, submission girişimleri, pozisyon geçişleri, kafes konumu) listelenir.
+**Güven** 300 örnekli bir Monte Carlo'dan gelir: olaylar kendi güvenleriyle, sahiplik
+kendi güveniyle örneklenir; gösterilen yüzde, hakem panelinin aynı sonucu verdiği
+örneklerin payıdır. Görünürlük farkı (kameraya sırtı dönük dövüşçünün kaçan vuruşları),
+sonucu belirsiz vuruşlar ve "Kime ait belirsiz" olaylar güveni düşürür, skoru
+değiştirmez. Sistem bağımsız maç görüntüleriyle doğrulanmadığından düzey en fazla
+"Orta" gösterilir. Raunt ayrıntısında her hakemin gerekçeleri (tıklanabilir kanıt
+anlarıyla), hasar ve güreş üstünlüğü, en etkili saldırılar ve veri kalitesi listelenir.
+
+Komut satırında aynı sonuç: `python -m fight_analyzer.judging <iş_no>` (`--json` ile
+tamamı). Dışa aktarılan JSON'da `judging` alanında durur.
 
 ## 5. Bilinen sınırlamalar
 

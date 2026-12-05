@@ -309,7 +309,10 @@ def test_export_of_finished_analysis(env: Env, first: dict, clip: bytes):
     assert bundle["events"] == browser_events
     assert bundle["momentum_contributions"] == browser_momentum["contributions"]
     assert bundle["settings"]["motion"] and bundle["settings"]["overlay_style"]["kp_min_conf"] == 0.5
-    assert bundle["scorecards"]["ai_estimate"] is True and len(bundle["scorecards"]["judges"]) == 3
+    # the judging result as the browser gets it, built by the same helper (schema 2.0.0: `judging`)
+    assert "scorecards" not in bundle and bundle["schema_version"].startswith("2.")
+    assert bundle["judging"] == env.client.get(f"/api/v1/jobs/{job_id}/judging").json()
+    assert bundle["judging"]["ai_estimate"] is True and bundle["judging"]["ruleset"] == "abc_2025"
 
     # not ready: an analysis that has not finished cannot be exported
     waiting = env.upload(clip, name="queued.mp4")
@@ -374,8 +377,9 @@ def test_validation_tool_reports_against_labels(env: Env, first: dict):
     assert job["status"] == "completed"
 
 
-def test_match_setup_and_ai_scorecards(env: Env, first: dict):
-    """Rounds/ending are user input; scorecards are an AI estimate that refuses to score too little data."""
+def test_match_setup_and_ai_judging(env: Env, first: dict):
+    """Rounds and the ending are user input; the judging result is an AI estimate that does not
+    score a round nothing tells apart, and a finish the user entered comes before the cards."""
     job_id = first["job_id"]
     bad = {"scheduled_rounds": 3, "rounds": [{"number": 1, "start_frame": 999, "end_frame": 1000}]}
     assert env.client.put(f"/api/v1/jobs/{job_id}/match", json=bad, headers=JSON).status_code == 422
@@ -385,14 +389,19 @@ def test_match_setup_and_ai_scorecards(env: Env, first: dict):
              "ending": {"method": "decision"}}
     job = env.client.put(f"/api/v1/jobs/{job_id}/match", json=setup, headers=JSON).json()
     assert job["match"]["rounds"][0]["end_frame"] == 4 and job["status"] == "completed"  # nothing recomputed
-    sc = env.client.get(f"/api/v1/jobs/{job_id}/scorecards").json()
-    assert sc["ai_estimate"] is True and "resmi" in sc["disclaimer"] and len(sc["judges"]) == 3
-    assert sc["rounds"][0]["scorable"] is False  # one second of a still photo is not a round
-    assert sc["verdict"]["status"] == "not_computed" and sc["verdict"]["winner"] is None
-    ko = {**setup, "ending": {"method": "tko", "winner": "fighter_b", "round": 1, "time_s": 1}}
-    env.client.put(f"/api/v1/jobs/{job_id}/match", json=ko, headers=JSON)
-    v = env.client.get(f"/api/v1/jobs/{job_id}/scorecards").json()["verdict"]
-    assert v["status"] == "finish" and v["winner"] == "fighter_b" and v["source"] == "user_input"
+    assert env.client.get(f"/api/v1/jobs/{job_id}/scorecards").status_code == 404  # the old engine is gone
+    res = env.client.get(f"/api/v1/jobs/{job_id}/judging").json()
+    assert res["ai_estimate"] is True and "resmi" in res["disclaimer"] and res["schema_version"].startswith("2.")
+    # the bout format has three rounds (PUT /bout): R2 and R3 are not in the recording
+    assert [(r["status"], r["red"], r["reasons"][0]["params"]["why"]) for r in res["rounds"]] == [
+        ("no_data", None, "no_difference"), ("no_data", None, "not_recorded"), ("no_data", None, "not_recorded")]
+    assert res["outcome"]["type"] == "incomplete" and res["outcome"]["winner"] is None
+    for method in ("tko", "ko_tko"):
+        ko = {**setup, "ending": {"method": method, "winner": "fighter_b", "round": 1, "time_s": 1}}
+        assert env.client.put(f"/api/v1/jobs/{job_id}/match", json=ko, headers=JSON).status_code == 200
+        o = env.client.get(f"/api/v1/jobs/{job_id}/judging").json()["outcome"]
+        assert (o["type"], o["winner"], o["method"], o["user_confirmed"], o["round"], o["time_s"]) == (
+            "finish", "blue", method, True, 1, 1)
 
 
 def test_time_outside_the_rounds_is_excluded_at_once_and_can_be_turned_off(env: Env, first: dict):

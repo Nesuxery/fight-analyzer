@@ -1,151 +1,372 @@
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import type {
-  ConfidenceLevel,
-  Criterion,
-  DecisionType,
-  FighterId,
+  ConfidenceBand,
+  ConfidenceCap,
+  Corner,
+  EventTimeline,
+  FighterRound,
+  FinishSuggestion,
+  JudgedRound,
+  JudgingEdge,
+  JudgingReason,
+  JudgingResult,
   Job,
-  RoundAssessment,
-  Scorecards,
-  VerdictStatus,
+  MatchEnding,
+  MatchOutcome,
 } from "../../contracts/generated";
 import type { Clock } from "../../player/clock";
 import { formatClock } from "../../player/clock";
 import { api } from "../../api/client";
+import { DAMAGE_LABELS, EVENT_LIST_LABELS, JUDGING_LABELS as J, SELECTION_LABELS, formatDuration } from "../../labels";
+import type { CornerNames } from "../../labels";
+import {
+  CONFIRM_METHODS,
+  asksToConfirm,
+  confirmedEnding,
+  defaultConfirmMethod,
+  judgeIds,
+  outcomeKind,
+  percent,
+  roundCell,
+  roundClock,
+} from "../../model/judging";
+import type { ConfirmMethod } from "../../model/judging";
 import { MatchSettings } from "../match/MatchSettings";
 import { editsOf, removeRound, revertToAuto } from "../match/roundEdit";
-import { FINISH_LABELS, MatchEditor } from "./MatchEditor";
+import { FINISH_LABELS, MatchEditor, withEnding } from "./MatchEditor";
 
-const CRITERION_LABELS: Record<Criterion, string> = {
-  effective_striking_grappling: "Etkili vuruş / grappling",
-  effective_aggressiveness: "Etkili agresiflik",
-  cage_control: "Alan kontrolü",
-};
-const DECISION_LABELS: Record<DecisionType, string> = {
-  unanimous: "Oybirliğiyle karar (UD)",
-  split: "Bölünmüş karar (SD)",
-  majority: "Çoğunluk kararı (MD)",
-  unanimous_draw: "Oybirliğiyle beraberlik",
-  majority_draw: "Çoğunluk beraberliği",
-  split_draw: "Bölünmüş beraberlik",
-};
-const STATUS_LABELS: Record<VerdictStatus, string> = {
-  decision: "AI karar tahmini",
-  finish: "Bitiş (kullanıcı girdisi)",
-  no_contest: "No contest (kullanıcı girdisi)",
-  not_computed: "Sonuç hesaplanmadı",
-};
-const LEVEL_LABELS: Record<ConfidenceLevel, string> = { low: "Düşük", medium: "Orta", high: "Yüksek" };
+/** Where an event or damage signal is in the video (seconds), and what it was. */
+type Evidence = { time: number; label: string; corner: Corner | null };
 
-function Confidence({ value, level }: { value: number | null | undefined; level: ConfidenceLevel | null | undefined }) {
-  if (value == null || !level) return <span className="conf conf--none">—</span>;
+function evidenceIndex(events: EventTimeline | null): Map<string, Evidence> {
+  const out = new Map<string, Evidence>();
+  if (!events) return out;
+  for (const e of events.events) {
+    const corner = e.actor === "fighter_a" ? "red" : e.actor === "fighter_b" ? "blue" : null;
+    out.set(e.event_id, { time: (e.peak_ms ?? e.start_ms) / 1000, label: EVENT_LIST_LABELS.chips[e.type], corner });
+  }
+  for (const d of events.damage) {
+    const corner = d.by_fighter === "fighter_a" ? "red" : "blue";
+    out.set(d.signal_id, { time: d.time_ms / 1000, label: DAMAGE_LABELS.types[d.type], corner });
+  }
+  return out;
+}
+
+function Level({ level, p, title }: { level: ConfidenceBand; p: number; title?: string }) {
   return (
-    <span className={`conf conf--${level}`} title="Ölçüm kapsamı, kimlik takibi, kanıt türü ve hakem uyumundan hesaplanır">
-      {LEVEL_LABELS[level]} <small className="num">%{Math.round(value * 100)}</small>
+    <span className={`jconf jconf--${level}`} title={title ?? J.levelHelp}>
+      {J.levels[level]} <small className="num">%{percent(p)}</small>
     </span>
   );
 }
 
-function RoundDetails({ round, sc, names, clock }: {
-  round: RoundAssessment;
-  sc: Scorecards;
-  names: Record<FighterId, string>;
+function Caps({ caps }: { caps: ConfidenceCap[] }) {
+  const shown = caps.filter((c) => c !== "max_level");
+  if (shown.length === 0) return null;
+  return <p className="jcaps"><span>{J.capsTitle}:</span> {shown.map((c) => J.caps[c]).join(" · ")}</p>;
+}
+
+function EvidenceChips({ ids, index, clock }: { ids: string[]; index: Map<string, Evidence>; clock: Clock }) {
+  const found = ids.map((id) => index.get(id)).filter((e): e is Evidence => e !== undefined).slice(0, 6);
+  if (found.length === 0) return null;
+  return (
+    <span className="jchips" aria-label={J.details.evidence}>
+      {found.map((e, k) => (
+        <button key={k} type="button" className="excl__seek jchip" title={J.details.seek(formatClock(e.time))}
+                onClick={() => clock.seek(Math.max(0, e.time - 1))}>
+          {formatClock(e.time)}
+        </button>
+      ))}
+    </span>
+  );
+}
+
+function Reasons({ reasons, names, index, clock }: {
+  reasons: JudgingReason[];
+  names: CornerNames;
+  index: Map<string, Evidence>;
   clock: Clock;
 }) {
-  const scores = sc.judges.map((j) => ({ judge: j.judge, score: j.rounds.find((r) => r.round === round.number)! }));
   return (
-    <div className="jround__body">
-      {!round.scorable && <p className="inline-warn">{round.unscorable_reason}</p>}
-      <div className="jround__cols">
-        <table className="jev">
-          <caption>Ölçülen kanıt ({formatClock(round.recorded_s)} kayıt{round.partial ? ", eksik raund" : ""})</caption>
-          <thead><tr><th /><th>{names.fighter_a}</th><th>{names.fighter_b}</th></tr></thead>
-          <tbody>
-            {([
-              ["Olası knockdown", "possible_knockdowns"],
-              ["Olası etkili vuruş", "possible_impact_strikes"],
-              ["Olası temaslı vuruş", "possible_contact_strikes"],
-              ["Yumruk/diz denemesi", "strike_attempts"],
-              ["Tekme denemesi", "kick_attempts"],
-              ["Olası takedown (kontrole dönen)", "possible_takedowns"],
-              ["Üst kontrol (sn)", "control_s"],
-              ["İlerleme / geri çekilme (sn)", "advance_s"],
-              ["Ölçülebilen süre (sn)", "measured_s"],
-              ["Kimlik belirsiz (sn)", "identity_uncertain_s"],
-            ] as const).map(([label, key]) => (
-              <tr key={key}>
-                <th scope="row">{label}</th>
-                {round.evidence.map((e) => {
-                  const v = key === "possible_takedowns" ? `${e.possible_takedowns} (${e.takedowns_to_control})`
-                    : key === "advance_s" ? `${Math.round(e.advance_s)} / ${Math.round(e.retreat_s)}`
-                      : typeof e[key] === "number" && !Number.isInteger(e[key]) ? Math.round(e[key] as number) : e[key];
-                  return <td key={e.fighter_id} className="num">{v}</td>;
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <div className="jround__text">
-          <p><strong>Hasar:</strong> {round.damage.text}</p>
-          <p><strong>Güreş ve yer oyunu:</strong> {round.grappling.text}</p>
-          {round.key_moments.length > 0 && (
-            <div>
-              <strong>En etkili anlar</strong>
-              <ul className="jkeys">
-                {round.key_moments.map((k) => (
-                  <li key={k.event_id}>
-                    <button type="button" className="excl__seek" onClick={() => clock.seek(Math.max(0, k.time_s - 1))}>
-                      {formatClock(k.time_s, true)}
-                    </button>
-                    {k.label} {k.uncertain && <span className="tag tag--muted">Olası</span>}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
+    <ul className="jreasons">
+      {reasons.map((r, k) => (
+        <li key={k}>
+          {J.reason(r, names)} <EvidenceChips ids={r.evidence_event_ids} index={index} clock={clock} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** "Bitiş tespit edildi: R2 3:32, KO/TKO. Onayla / Düzelt" (v2 Bölüm 4.5): the user picks the method. */
+function Suggestion({ s, names, busy, onConfirm, onCorrect }: {
+  s: FinishSuggestion;
+  names: CornerNames;
+  busy: boolean;
+  onConfirm: (ending: MatchEnding) => void;
+  onCorrect: (ending: MatchEnding) => void;
+}) {
+  const [method, setMethod] = useState<ConfirmMethod>(defaultConfirmMethod(s));
+  const [winner, setWinner] = useState<Corner | null>(s.winner);
+  const ending = confirmedEnding(s, method, winner);
+  return (
+    <div className="jsuggest">
+      <p className="jsuggest__signals">
+        {J.timeSource[s.time_source]} · {s.signals.map((x) => J.signals[x]).join(" · ")}
+      </p>
+      <p className="jsuggest__winner">{J.outcome.suggestedWinner(s.winner ? names[s.winner] : null)}</p>
+      <div className="jsuggest__form">
+        <label className="medit__field">
+          {J.confirm.method}
+          <select value={method} onChange={(e) => setMethod(e.target.value as ConfirmMethod)} title={J.confirm.methodHelp}>
+            {CONFIRM_METHODS.map((m) => <option key={m} value={m}>{FINISH_LABELS[m]}</option>)}
+          </select>
+        </label>
+        <label className="medit__field">
+          {J.confirm.winner}
+          <select value={winner ?? ""} onChange={(e) => setWinner(e.target.value ? e.target.value as Corner : null)}>
+            {winner === null && <option value="">{J.confirm.pickWinner}</option>}
+            <option value="red">{names.red}</option>
+            <option value="blue">{names.blue}</option>
+          </select>
+        </label>
+        <button type="button" className="btn btn--primary btn--sm" disabled={busy || ending === null}
+                onClick={() => ending && onConfirm(ending)}>
+          {busy ? J.confirm.saving : J.confirm.confirm}
+        </button>
+        <button type="button" className="btn btn--sm" disabled={busy} title={J.confirm.correctHelp}
+                onClick={() => onCorrect(ending ?? { method, winner: null, round: s.round, time_s: s.time_s })}>
+          {J.confirm.correct}
+        </button>
       </div>
-      <div className="jjudges">
-        {scores.map(({ judge, score }) => (
-          <div key={judge.judge_id} className="jjudge">
-            <div className="jjudge__head">
-              <strong>{judge.name}</strong>
-              <span className="num">{score.scored ? `${score.red}-${score.blue}` : "puanlanmadı"}</span>
-              {score.deciding_criterion && (
-                <span className="tag tag--muted tag--plain">{CRITERION_LABELS[score.deciding_criterion]}</span>
-              )}
-            </div>
-            <ul>{score.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
-          </div>
-        ))}
-      </div>
-      <details className="jnotes">
-        <summary>Güven notları ve ölçülemeyenler</summary>
-        <ul>{round.confidence_notes.map((n, i) => <li key={i}>{n}</li>)}</ul>
-        <ul>{round.not_measured.map((n, i) => <li key={i}>{n}</li>)}</ul>
-      </details>
+      <p className="jsuggest__help">{J.confirm.methodHelp} {J.outcome.suggestedNote}</p>
     </div>
   );
 }
 
-/** AI scorecards of three virtual judges and the decision estimate (never an official result). */
-export function JudgingPanel({ job, sc, problem, frame, clock, onSaved, onJob }: {
+function outcomeTitle(o: MatchOutcome, s: FinishSuggestion | null, names: CornerNames): string {
+  const who = (c: Corner | null) => (c ? names[c] : null);
+  const type = o.decision_type ? J.decisionTypes[o.decision_type] : "";
+  switch (outcomeKind(o)) {
+    case "finish":
+      return J.outcome.finish(who(o.winner) ?? "—", o.method ? J.method[o.method] : "", o.round, roundClock(o.time_s));
+    case "finish_suggested":
+      return J.outcome.suggested(o.round ?? s?.round ?? 0, roundClock(o.time_s),
+                                 s ? J.suggestedMethod[s.method] : J.suggestedMethod.unknown);
+    case "decision":
+      return J.outcome.decision(who(o.winner), type);
+    case "technical_decision":
+      return J.outcome.technical(who(o.winner), type);
+    case "no_contest":
+      return J.outcome.noContest;
+    case "dq":
+      return J.outcome.dq(who(o.winner) ?? "—");
+    case "incomplete":
+      return J.outcome.incomplete(o.through_round, who(o.leader));
+    case "withheld": {
+      const r = o.summary_reasons.find((x) => x.code === "unmeasured_pivotal");
+      return J.outcome.withheld(String(r?.params.rounds ?? ""));
+    }
+  }
+}
+
+function Outcome({ result, names, index, clock, suggestion }: {
+  result: JudgingResult;
+  names: CornerNames;
+  index: Map<string, Evidence>;
+  clock: Clock;
+  suggestion: ReactNode;
+}) {
+  const o = result.outcome;
+  const kind = outcomeKind(o);
+  const ids = judgeIds(result);
+  const totals = ids.map((id) => o.judge_totals.find((t) => t.judge_id === id)).filter((t) => t !== undefined);
+  return (
+    <div className={`jverdict jverdict--${kind}`}>
+      <div className="jverdict__row">
+        <span className="tag tag--muted tag--plain">{J.outcome.title}</span>
+        <span className="tag tag--amber tag--plain">{J.estimate}</span>
+        {o.confidence && <Level level={o.confidence.level} p={o.confidence.p_result}
+                                title={kind === "finish_suggested" ? J.suggestionLevelHelp : undefined} />}
+      </div>
+      <p className="jverdict__summary">{outcomeTitle(o, result.finish_suggestion, names)}</p>
+      {kind === "finish" && (
+        <p className="jverdict__cards">
+          {J.outcome.finishSource}{o.time_source && o.time_source !== "user" ? ` · ${J.timeSource[o.time_source]}` : ""}
+        </p>
+      )}
+      {suggestion}
+      {totals.length > 0 && (
+        <p className="jverdict__cards num">
+          {J.outcome.cards}: {totals.map((t) => `${t.judge_id} ${t.red}-${t.blue}`).join(" · ")}
+          {o.through_round && o.through_round < result.scheduled_rounds ? ` (${J.outcome.cardsThrough(o.through_round)})` : ""}
+        </p>
+      )}
+      {kind !== "finish_suggested" && <Reasons reasons={o.summary_reasons} names={names} index={index} clock={clock} />}
+      {o.confidence && <Caps caps={o.confidence.caps} />}
+      {o.confidence && o.confidence.pivotal_rounds.length > 0 && (
+        <p className="jcaps">{J.pivotal(o.confidence.pivotal_rounds)}</p>
+      )}
+    </div>
+  );
+}
+
+function Edge({ title, edge, names }: { title: string; edge: JudgingEdge | null; names: CornerNames }) {
+  if (!edge) return null;
+  return (
+    <div className="jfact">
+      <span className="jfact__label">{title}</span>
+      <span>{J.details.edge(edge.side ? names[edge.side] : null, J.details.strength[edge.strength])}</span>
+    </div>
+  );
+}
+
+function FighterFacts({ f, names }: { f: FighterRound; names: CornerNames }) {
+  return (
+    <div className="jfact">
+      <span className={`jfact__label jfact__label--${f.corner}`}>{names[f.corner]}</span>
+      <span>
+        {J.details.dominance}: {J.details.dominanceLevel[f.dominance_level]}
+        {f.significant_damage ? ` · ${J.details.significantDamage}` : ""} · {J.details.timeShare} %{percent(f.effective_time_share)}
+      </span>
+    </div>
+  );
+}
+
+function RoundDetails({ round, names, index, clock }: {
+  round: JudgedRound;
+  names: CornerNames;
+  index: Map<string, Evidence>;
+  clock: Clock;
+}) {
+  const q = round.data_quality;
+  const c = round.confidence;
+  const share = (v: number | null | undefined) => (v === null || v === undefined ? "—" : `%${percent(v)}`);
+  return (
+    <div className="jround__body">
+      <h4 className="jround__title">
+        {J.details.title(round.index, J.status[round.status])}
+        {round.decided_by && <span className="tag tag--muted tag--plain">{J.decidedBy[round.decided_by]}</span>}
+      </h4>
+      {round.reasons.length > 0 && <Reasons reasons={round.reasons} names={names} index={index} clock={clock} />}
+      {round.judges.length > 0 && (
+        <>
+          <div className="jround__cols">
+            <div className="jfacts">
+              <Edge title={J.details.damageEdge} edge={round.damage_edge} names={names} />
+              <Edge title={J.details.grapplingEdge} edge={round.grappling_edge} names={names} />
+              {round.fighters.map((f) => <FighterFacts key={f.corner} f={f} names={names} />)}
+              {c && (
+                <div className="jfact">
+                  <span className="jfact__label">{J.table.confidence}</span>
+                  <span>
+                    <Level level={c.level} p={c.p_result} />{" "}
+                    {J.probability(names.red, percent(c.p_red))} · {J.probability(names.blue, percent(c.p_blue))} · {J.tenEight(percent(c.p_ten_eight))}
+                  </span>
+                </div>
+              )}
+              {c && <Caps caps={c.caps} />}
+            </div>
+            <div>
+              <strong className="jround__sub" title={J.details.topAttacksHelp}>{J.details.topAttacks}</strong>
+              <ul className="jkeys">
+                {round.top_attacks.map((a) => {
+                  const e = index.get(a.event_id);
+                  return (
+                    <li key={a.event_id}>
+                      {e ? (
+                        <button type="button" className="excl__seek" title={J.details.seek(formatClock(e.time))}
+                                onClick={() => clock.seek(Math.max(0, e.time - 1))}>
+                          {formatClock(e.time)}
+                        </button>
+                      ) : <span className="jkeys__missing">{J.details.unknownEvent}</span>}
+                      <span className={`jdot jdot--${a.corner}`} aria-hidden="true" />
+                      {e?.label ?? a.event_id} · {names[a.corner]}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+          <div className="jjudges">
+            {round.judges.map((j) => (
+              <div key={j.judge_id} className="jjudge">
+                <div className="jjudge__head">
+                  <strong title={J.judgesHelp}>{J.table.judge(j.judge_id)}</strong>
+                  <small>{J.judges[j.judge_id] ?? ""}</small>
+                  <span className="num">{j.red === null ? "—" : `${j.red}-${j.blue}`}</span>
+                  <span className="tag tag--muted tag--plain">{J.decidedBy[j.decided_by]}</span>
+                </div>
+                <Reasons reasons={j.reasons} names={names} index={index} clock={clock} />
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+      {q && (
+        <details className="jnotes">
+          <summary>{J.details.quality}</summary>
+          <ul>
+            <li>{J.details.fightTime(formatDuration(q.fight_s))}</li>
+            <li>{J.details.qualityLine(share(q.measured_share), share(q.unknown_share), share(q.hidden_share))}</li>
+            <li>{J.details.catchLine(`${names.red} ${share(q.catch_red)}`, `${names.blue} ${share(q.catch_blue)}`)}</li>
+            <li>{J.details.countsLine(q.unattributed_events, q.unknown_outcome_strikes)}</li>
+            {q.legacy_outcomes && <li>{J.details.legacy}</li>}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}
+
+function PanelCell({ round, names }: { round: JudgedRound; names: CornerNames }) {
+  const cell = roundCell(round);
+  switch (cell.kind) {
+    case "score":
+      return <>{cell.winner ? names[cell.winner] : J.even} <span className="num">{cell.red}-{cell.blue}</span></>;
+    case "unmeasured":
+      return (
+        <>
+          <span className="tag tag--amber tag--plain" title={J.unmeasuredHelp}>{J.unmeasured}</span>
+          {cell.red !== null && <small> {J.mostLikely(`${cell.red}-${cell.blue}`)}</small>}
+        </>
+      );
+    case "split":
+      return <>{J.split}</>;
+    case "not_scored":
+      return <><span className="tag tag--muted tag--plain">{J.notScored}</span> <small>{J.notScoredWhy[cell.why]}</small></>;
+  }
+}
+
+/** AI judging under the ABC 2025 criteria (v2 Bölüm 4): never an official result. */
+export function JudgingPanel({ job, result, problem, frame, clock, events, onSaved, onJob }: {
   job: Job;
-  sc: Scorecards | null;
+  result: JudgingResult | null;
   problem: string | null;
   frame: number;
   clock: Clock;
-  /** Scorecards should be computed again. */
+  /** The event list on screen: times of the evidence and of the most effective attacks. */
+  events: EventTimeline | null;
+  /** The result should be fetched again. */
   onSaved: () => void;
-  /** The job as saved by the API (bout format, rounds): shown at once. */
+  /** The job as saved by the API (bout format, rounds, ending): shown at once. */
   onJob: (job: Job) => void;
 }) {
   const [open, setOpen] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [settingsProblem, setSettingsProblem] = useState<string | null>(null);
+  const [prefill, setPrefill] = useState<{ ending: MatchEnding; n: number } | null>(null);
+  const settingsRef = useRef<HTMLDivElement>(null);
+  const editorRef = useRef<HTMLDivElement>(null);
   const video = job.outputs.analysis_video!.video;
   const edits = editsOf(job.match);
   const auto = job.outputs.broadcast?.rounds ?? [];
+  const index = useMemo(() => evidenceIndex(events), [events]);
+  const names: CornerNames = {
+    red: job.fighters[0]?.display_name ?? SELECTION_LABELS.defaultNames.red,
+    blue: job.fighters[1]?.display_name ?? SELECTION_LABELS.defaultNames.blue,
+  };
   const saveJob = (p: Promise<Job>) => {
     setBusy(true);
     setSettingsProblem(null);
@@ -153,109 +374,111 @@ export function JudgingPanel({ job, sc, problem, frame, clock, onSaved, onJob }:
            (e: unknown) => setSettingsProblem(e instanceof Error ? e.message : String(e)))
       .finally(() => setBusy(false));
   };
-  const names: Record<FighterId, string> = {
-    fighter_a: job.fighters[0]?.display_name ?? "Kırmızı", fighter_b: job.fighters[1]?.display_name ?? "Mavi",
+  const reveal = (el: HTMLElement | null) => {
+    el?.scrollIntoView({ block: "start", behavior: "smooth" });
+    el?.focus({ preventScroll: true });
   };
-  const v = sc?.verdict;
+  const suggestion = result && asksToConfirm(job.match?.ending, result.finish_suggestion) ? result.finish_suggestion : null;
+  const ids = result ? judgeIds(result) : [];
+  const totalOf = (id: string) => result?.outcome.judge_totals.find((t) => t.judge_id === id);
+  const through = result?.outcome.through_round ?? null;
   return (
-    <section className="jpanel" aria-label="Hakem kartları">
-      <p className="jpanel__disclaimer" role="note">
-        <strong>AI tahmini.</strong> {sc?.disclaimer ?? "Resmi hakem kararı ya da resmi maç sonucu değildir."} Momentum
-        puanlamada kullanılmaz.
-      </p>
+    <section className="jpanel" aria-label={J.region}>
+      <p className="jpanel__disclaimer" role="note"><strong>{J.estimate}.</strong> {J.disclaimer}</p>
       {problem && <p className="inline-warn">{problem}</p>}
-      {!sc ? <p className="xpanel__empty">Skor kartları hesaplanıyor…</p> : (
+      {job.rounds.length === 0 && (
+        <div className="jnorounds" role="status">
+          <span>{J.noRounds}</span>
+          <button type="button" className="btn btn--sm" onClick={() => reveal(settingsRef.current)}>{J.noRoundsAction}</button>
+        </div>
+      )}
+      {!result ? <p className="xpanel__empty">{problem ? J.failed : J.loading}</p> : (
         <>
-          <div className={`jverdict jverdict--${v!.status}`}>
-            <div className="jverdict__row">
-              <span className="tag tag--muted tag--plain">{STATUS_LABELS[v!.status]}</span>
-              {v!.decision_type && <span className="tag tag--amber tag--plain">{DECISION_LABELS[v!.decision_type]}</span>}
-              {v!.status === "finish" && <span className="tag tag--amber tag--plain">{FINISH_LABELS[v!.method]}</span>}
-              <Confidence value={v!.confidence} level={v!.confidence_level} />
-            </div>
-            <p className="jverdict__summary">{v!.summary}</p>
-            {v!.cards.length > 0 && <p className="jverdict__cards num">{v!.cards.join(" · ")}</p>}
-            {v!.reasons.length > 0 && <ul className="jverdict__reasons">{v!.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>}
-            {v!.notes.length > 0 && <ul className="jverdict__notes">{v!.notes.map((r, i) => <li key={i}>{r}</li>)}</ul>}
-          </div>
+          <Outcome result={result} names={names} index={index} clock={clock} suggestion={suggestion && (
+            <Suggestion key={`${suggestion.round}-${suggestion.time_s}-${suggestion.method}`} s={suggestion} names={names}
+                        busy={busy}
+                        onConfirm={(ending) => saveJob(api.setMatch(job.job_id, withEnding(job.match ?? null, ending)))}
+                        onCorrect={(ending) => {
+                          setPrefill((p) => ({ ending, n: (p?.n ?? 0) + 1 }));
+                          reveal(editorRef.current);
+                        }} />
+          )} />
 
           <table className="jtable">
+            <caption>{J.table.caption}</caption>
             <thead>
               <tr>
-                <th>Raund</th>
-                {sc.judges.map((j) => <th key={j.judge.judge_id} title={j.judge.description}>{j.judge.name}</th>)}
-                <th>Raund sonucu</th>
-                <th>Güven</th>
+                <th>{J.table.round}</th>
+                {ids.map((id) => <th key={id} title={J.judges[id]}>{J.table.judge(id)}</th>)}
+                <th>{J.table.panel}</th>
+                <th>{J.table.confidence}</th>
                 <th />
               </tr>
             </thead>
             <tbody>
-              {sc.rounds.map((r, k) => {
-                const s = sc.round_summaries[k]!;
-                return (
-                  <tr key={r.number} className={open === r.number ? "is-open" : ""}>
-                    <th scope="row">
-                      R{r.number}{!r.marked && <small> (işaretsiz)</small>}
-                      <small className="num"> {formatClock(r.start_s)}–{formatClock(r.end_s)}</small>
-                    </th>
-                    {sc.judges.map((j) => {
-                      const js = j.rounds[k]!;
-                      return <td key={j.judge.judge_id} className="num">{js.scored ? `${js.red}-${js.blue}` : "—"}</td>;
-                    })}
-                    <td>
-                      {s.scored
-                        ? <>{s.winner ? names[s.winner] : "10-10"} <span className="num">{s.red}-{s.blue}</span> <small>({s.judges_agree}/3)</small></>
-                        : "Puanlanmadı"}
-                    </td>
-                    <td><Confidence value={s.scored ? s.confidence : null} level={s.scored ? s.confidence_level : null} /></td>
-                    <td>
-                      <button type="button" className="btn btn--sm btn--ghost" aria-expanded={open === r.number}
-                              onClick={() => setOpen(open === r.number ? null : r.number)}>
-                        {open === r.number ? "Kapat" : "Ayrıntı"}
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-              <tr className="jtable__total">
-                <th scope="row">Toplam</th>
-                {sc.judges.map((j) => (
-                  <td key={j.judge.judge_id} className="num">
-                    {j.total_red}-{j.total_blue} {j.winner ? `(${names[j.winner]})` : "(berabere)"}
+              {result.rounds.map((r) => (
+                <tr key={r.index} className={open === r.index ? "is-open" : ""}>
+                  <th scope="row">R{r.index} {r.status !== "no_data" && <small>{J.status[r.status]}</small>}</th>
+                  {ids.map((id) => {
+                    const j = r.judges.find((x) => x.judge_id === id);
+                    const text = j && j.red !== null ? `${j.red}-${j.blue}` : "—";
+                    return (
+                      <td key={id} className={`num${r.unmeasured ? " jtable__unsure" : ""}`}
+                          title={r.unmeasured && j ? J.mostLikely(text) : undefined}>{text}</td>
+                    );
+                  })}
+                  <td><PanelCell round={r} names={names} /></td>
+                  <td>{r.confidence ? <Level level={r.confidence.level} p={r.confidence.p_result} /> : "—"}</td>
+                  <td>
+                    <button type="button" className="btn btn--sm btn--ghost" aria-expanded={open === r.index}
+                            onClick={() => setOpen(open === r.index ? null : r.index)}>
+                      {open === r.index ? J.table.close : J.table.details}
+                    </button>
                   </td>
-                ))}
-                <td colSpan={3} />
-              </tr>
+                </tr>
+              ))}
+              {result.outcome.judge_totals.length > 0 && (
+                <tr className="jtable__total">
+                  <th scope="row">{through && through < result.rounds.length ? J.table.totalThrough(through) : J.table.total}</th>
+                  {ids.map((id) => {
+                    const t = totalOf(id);
+                    return <td key={id} className="num">{t ? `${t.red}-${t.blue}` : "—"}</td>;
+                  })}
+                  <td colSpan={3} />
+                </tr>
+              )}
             </tbody>
           </table>
-          {open !== null && (
-            <RoundDetails round={sc.rounds.find((r) => r.number === open)!} sc={sc} names={names} clock={clock} />
+          {open !== null && result.rounds.some((r) => r.index === open) && (
+            <RoundDetails round={result.rounds.find((r) => r.index === open)!} names={names} index={index} clock={clock} />
           )}
-          <ul className="jwarnings">{sc.warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
           <details className="jnotes">
-            <summary>Hakem profilleri ve yöntem</summary>
-            <p>{sc.method}</p>
-            <ul>{sc.judges.map((j) => <li key={j.judge.judge_id}><strong>{j.judge.name}:</strong> {j.judge.description}</li>)}</ul>
+            <summary>{J.ruleset(result.ruleset, result.weights_version, result.samples)}</summary>
+            <p>{J.judgesHelp}</p>
+            <p>{J.levelHelp}</p>
           </details>
         </>
       )}
-      <MatchSettings bout={job.bout} rounds={job.rounds} broadcast={job.outputs.broadcast ?? null}
-                     roundNotes={job.round_notes} headingLevel={3} busy={busy} problem={settingsProblem}
-                     onBout={(b) => saveJob(api.setBout(job.job_id, { ...b, names: null }))}
-                     actions={{
-                       onSeek: (r) => clock.seek((r.start_frame + 0.5) / video.fps),
-                       onRemove: (r) => saveJob(api.setRounds(job.job_id, removeRound(edits, r.index, auto))),
-                       canRevert: (r) => r.source === "manual" && auto.some((a) => a.index === r.index),
-                       onRevert: (r) => saveJob(api.setRounds(job.job_id, revertToAuto(edits, r.index))),
-                     }}
-                     restore={{
-                       numbers: edits.cleared_rounds.filter((n) => !job.rounds.some((r) => r.index === n)),
-                       onRestore: (n) => saveJob(api.setRounds(job.job_id, revertToAuto(edits, n))),
-                     }} />
-      <MatchEditor jobId={job.job_id} saved={job.match ?? null} scheduled={job.bout.scheduled_rounds} frame={frame}
-                   fps={video.fps} frameCount={video.frame_count}
-                   names={{ red: names.fighter_a, blue: names.fighter_b }}
-                   onSaved={(updated) => { onJob(updated); onSaved(); }} />
+      <div ref={settingsRef} tabIndex={-1} className="jpanel__anchor">
+        <MatchSettings bout={job.bout} rounds={job.rounds} broadcast={job.outputs.broadcast ?? null}
+                       roundNotes={job.round_notes} headingLevel={3} busy={busy} problem={settingsProblem}
+                       onBout={(b) => saveJob(api.setBout(job.job_id, { ...b, names: null }))}
+                       actions={{
+                         onSeek: (r) => clock.seek((r.start_frame + 0.5) / video.fps),
+                         onRemove: (r) => saveJob(api.setRounds(job.job_id, removeRound(edits, r.index, auto))),
+                         canRevert: (r) => r.source === "manual" && auto.some((a) => a.index === r.index),
+                         onRevert: (r) => saveJob(api.setRounds(job.job_id, revertToAuto(edits, r.index))),
+                       }}
+                       restore={{
+                         numbers: edits.cleared_rounds.filter((n) => !job.rounds.some((r) => r.index === n)),
+                         onRestore: (n) => saveJob(api.setRounds(job.job_id, revertToAuto(edits, n))),
+                       }} />
+      </div>
+      <div ref={editorRef} tabIndex={-1} className="jpanel__anchor">
+        <MatchEditor jobId={job.job_id} saved={job.match ?? null} scheduled={job.bout.scheduled_rounds} frame={frame}
+                     fps={video.fps} frameCount={video.frame_count} names={names} prefill={prefill}
+                     onSaved={(updated) => { onJob(updated); onSaved(); }} />
+      </div>
     </section>
   );
 }

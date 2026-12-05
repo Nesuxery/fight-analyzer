@@ -84,3 +84,24 @@ def test_exported_json_schema_is_up_to_date():
     assert schema_export.SCHEMA_PATH.read_text(encoding="utf-8") == schema_export.render(), (
         "shared/schemas is stale; run python -m fight_analyzer.contracts.export"
     )
+
+
+def test_a_document_is_checked_against_the_schema_of_its_major_version():
+    """Schema 2.0.0 (v2 Bölüm 4c) replaced the scorecards with the judging result. The 1.x file
+    stays, marked as old and no longer generated, for files exported before."""
+    import json
+
+    current = schema_export.schema_path(SCHEMA_VERSION)
+    assert current == schema_export.SCHEMA_PATH and current.name == "fight-analyzer.v2.schema.json"
+    old = schema_export.schema_path("1.14.0")
+    assert old.name == "fight-analyzer.v1.schema.json"
+    old_schema = json.loads(old.read_text(encoding="utf-8"))
+    assert old_schema["x-deprecated"] is True and old_schema["x-superseded-by"] == current.name
+    assert old_schema["x-schema-version"] == "1.15.0" and "scorecards" in old_schema["$defs"]["AnalysisExport"]["properties"]
+    new_schema = json.loads(current.read_text(encoding="utf-8"))
+    assert "x-deprecated" not in new_schema and "Scorecards" not in new_schema["$defs"]
+    assert "judging" in new_schema["$defs"]["AnalysisExport"]["properties"]
+    with pytest.raises(FileNotFoundError):
+        schema_export.schema_path("3.0.0")
+    with pytest.raises(ValueError):
+        schema_export.schema_path("v2")

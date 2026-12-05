@@ -1589,7 +1589,7 @@
   color: var(--text-1);
 }
 
-/* ---------- phase 9: rounds and AI scorecards ---------- */
+/* ---------- rounds on the timeline; AI judging (v2 Bölüm 4: ABC 2025 engine) ---------- */
 .tl__round {
   position: absolute;
   top: -6px;
@@ -1631,20 +1631,63 @@
   background: var(--surface);
 }
 
-.jverdict--decision { border-color: var(--border-strong); }
+.jverdict--finish,
+.jverdict--decision,
+.jverdict--technical_decision,
+.jverdict--dq { border-color: var(--border-strong); }
+.jverdict--finish_suggested,
+.jverdict--withheld { border-color: var(--warning); }
 .jverdict__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .jverdict__summary { margin: 0; font-family: var(--font-display); font-size: var(--fs-16); font-weight: var(--fw-semibold); }
 .jverdict__cards { margin: 0; color: var(--text-2); font-size: var(--fs-13); }
-.jverdict__reasons,
-.jverdict__notes,
-.jwarnings { margin: 0; padding-left: 18px; color: var(--text-3); font-size: var(--fs-13); line-height: 1.5; }
-.jverdict__notes { color: var(--warning); }
 
-.conf { font-size: var(--fs-12); font-weight: var(--fw-semibold); }
-.conf--low { color: var(--danger); }
-.conf--medium { color: var(--warning); }
-.conf--high { color: var(--success); }
-.conf--none { color: var(--text-3); }
+/* reasons: template text from labels.ts, evidence times as seek buttons */
+.jreasons { margin: 0; padding-left: 18px; color: var(--text-2); font-size: var(--fs-13); line-height: 1.5; }
+.jreasons li + li { margin-top: 2px; }
+.jchips { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); vertical-align: middle; }
+.jchip { font-size: var(--fs-12); }
+.jcaps { margin: 0; color: var(--text-3); font-size: var(--fs-12); line-height: 1.45; }
+.jcaps span { color: var(--text-2); font-weight: var(--fw-medium); }
+
+/* confidence level: never "high" before the Bölüm 6 validation */
+.jconf { font-size: var(--fs-12); font-weight: var(--fw-semibold); white-space: nowrap; }
+.jconf small { font-weight: var(--fw-medium); }
+.jconf--very_close,
+.jconf--low { color: var(--danger); }
+.jconf--medium { color: var(--warning); }
+.jconf--high { color: var(--success); }
+
+/* "Bitiş tespit edildi: R2 3:32, KO/TKO. Onayla / Düzelt" */
+.jsuggest {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--warning-soft);
+}
+.jsuggest p { margin: 0; font-size: var(--fs-13); line-height: 1.45; }
+.jsuggest__signals,
+.jsuggest__help { color: var(--text-2); }
+.jsuggest__winner { color: var(--text-1); font-weight: var(--fw-medium); }
+.jsuggest__form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); }
+
+/* no round boundaries: every round "Puanlanamadı", a way to Maç ayarları */
+.jnorounds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-control);
+  background: var(--warning-soft);
+  color: var(--text-1);
+  font-size: var(--fs-13);
+}
+
+.jpanel__anchor { border-radius: var(--radius-card); scroll-margin-top: var(--space-4); }
+.jpanel__anchor:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: 2px; }
 
 .jtable {
   width: 100%;
@@ -1659,7 +1702,9 @@
   text-align: left;
 }
 
+.jtable caption { padding-bottom: var(--space-1); color: var(--text-3); font-size: var(--fs-12); text-align: left; }
 .jtable thead th { color: var(--text-3); font-weight: var(--fw-medium); }
+.jtable__unsure { color: var(--text-3); font-style: italic; }
 .jtable tr.is-open { background: var(--surface-muted); }
 .jtable small { color: var(--text-3); }
 .jtable__total th,
@@ -1680,16 +1725,21 @@
   gap: 14px;
 }
 
-.jround__text p { margin: 0 0 var(--space-2); font-size: var(--fs-13); line-height: 1.5; }
+.jround__title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--fs-14); }
+.jround__sub { color: var(--text-2); font-size: var(--fs-12); }
 
-.jev { width: 100%; border-collapse: collapse; font-size: var(--fs-13); }
-.jev caption { margin-bottom: var(--space-1); color: var(--text-3); text-align: left; }
-.jev th,
-.jev td { padding: 3px 6px; border-bottom: 1px solid var(--border); text-align: left; }
-.jev th[scope="row"] { color: var(--text-3); font-weight: var(--fw-medium); }
+.jfacts { display: grid; gap: 6px; align-content: start; }
+.jfact { display: flex; flex-wrap: wrap; gap: 2px var(--space-2); font-size: var(--fs-13); line-height: 1.45; }
+.jfact__label { color: var(--text-3); font-weight: var(--fw-medium); }
+.jfact__label--red { color: var(--red-fg); }
+.jfact__label--blue { color: var(--blue-fg); }
 
 .jkeys { margin: var(--space-1) 0 0; padding: 0; list-style: none; font-size: var(--fs-13); }
 .jkeys li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 0; }
+.jkeys__missing { color: var(--text-3); font-size: var(--fs-12); }
+.jdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+.jdot--red { background: var(--red-fg); }
+.jdot--blue { background: var(--blue-fg); }
 
 .jjudges {
   display: grid;
@@ -1706,7 +1756,8 @@
 }
 
 .jjudge__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-1); }
-.jjudge ul { margin: 0; padding-left: var(--space-4); color: var(--text-2); line-height: 1.45; }
+.jjudge small { color: var(--text-3); }
+.jjudge .jreasons { padding-left: var(--space-4); }
 .jnotes { color: var(--text-3); font-size: var(--fs-13); }
 .jnotes summary { cursor: pointer; color: var(--text-2); }
 
@@ -1721,6 +1772,7 @@
 
 .medit__title { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--fs-14); }
 .medit__help { margin: var(--space-1) 0 0; color: var(--text-3); font-size: var(--fs-13); line-height: 1.5; }
+.medit__note { margin: 0; color: var(--text-1); font-size: var(--fs-13); font-weight: var(--fw-medium); }
 .medit__grid,
 .medit__mark,
 .medit__rounds,

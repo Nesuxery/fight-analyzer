@@ -30,9 +30,14 @@ runs on your own machine; no video leaves it.
 - **Corrections:** the user can delete a false detection, set the owner, outcome or target of an
   event, add a missed one or flag a visible injury. Corrections are stored apart from the
   detection, survive reprocessing and flow into every count, card and the momentum.
-- **Scoring:** an explainable momentum ledger and three virtual judges (10-Point Must). Every
-  value carries a confidence and is labelled as an AI estimate, never as an official result.
-- **Exports:** an MP4 with skeletons and effects, per-frame CSV and a JSON of all events.
+- **Judging:** an engine after the 2025 ABC criteria (damage, dominance, duration): three virtual
+  judges score every round under the 10-Point Must System, a Monte Carlo gives the confidence,
+  a finish found in the recording is suggested for the user to confirm, and the match outcome
+  follows. Rounds whose grappling could not be seen are marked so instead of guessed. Every value
+  carries a confidence and is labelled as an AI estimate, never as an official result. A separate,
+  explainable momentum ledger never enters the scoring.
+- **Exports:** an MP4 with skeletons and effects, per-frame CSV and a JSON of all events, round
+  features and the judging result.
 
 ### Engineering
 
@@ -50,7 +55,8 @@ runs on your own machine; no video leaves it.
 
 ### Status and limits
 
-Work in progress (v2: judging by the 2025 ABC criteria is next). A single broadcast camera and 2D
+Work in progress (v2: the 2025 ABC judging engine is in; the result screen and validation are
+next). A single broadcast camera and 2D
 skeletons limit what can be measured: when two fighters are tied up the pose model often sees one
 skeleton for both, so much of the grappling is marked "not measured" (with a separate, clearly
 labelled estimate). Thresholds were tuned on two broadcasts and are not yet validated against
@@ -76,12 +82,11 @@ Kayıtlı MMA maç videolarını **yerelde** analiz eden tek kullanıcılı uygu
 video yükleme, iki dövüşçü seçimi, video üzerinde renkli iskeletler, hareket
 istatistikleri, deneysel momentum yüzdeleri ve olay zaman çizelgesi.
 
-> **Mevcut durum: v2 Bölüm 3 (olaylar ve metrikler) sürüyor;** kararlar ve ölçümler
+> **Mevcut durum: v2 Bölüm 4 (ABC 2025 hakem motoru) sürüyor;** kararlar ve ölçümler
 > [NOTES.md](NOTES.md)'de, plan [docs/v2-plan.md](docs/v2-plan.md)'de. Aşağıdaki özet v1'in
-> son aşamalarını anlatır. **Aşama 9 – MMA hakemlik motoru (AI tahmini).** Unified Rules
-> 10-Point Must ile raund bazında puanlama, üç sanal hakem, karar türleri ve
-> güven seviyesi; bitişler (KO/TKO/submission/DQ/durdurma) kullanıcı girdisiyle,
-> puan kararından ayrı (bkz. "AI hakemlik"). Resmi sonuç değildir.
+> son aşamalarını anlatır. **Aşama 9 – MMA hakemlik motoru (AI tahmini)** v2 Bölüm 4'te
+> ABC 2025 kriterlerine göre yeniden yazıldı (bkz. "AI hakemlik: ABC 2025 hakem motoru").
+> Resmi sonuç değildir.
 > Aşama 8 – gerçek kliplerle doğrulama ve kullanıma hazırlık: Elle etiketli küçük örnekle doğrulama aracı ve raporu (bkz.
 > "Doğrulama ve dayanıklılık"), tekrar/ağır çekim için bölüm dışlama,
 > dayanıklılık ve yerel güvenlik sıkılaştırmaları, kısa kullanım kılavuzu
@@ -182,7 +187,7 @@ frontend/src/
   model/       ekran görünüm modelleri (null = ölçüm yok)
   contracts/   generated.ts (şemadan), overlayStyle.ts (stil dosyasından) üretilir
   styles/      tasarım belirteçleri ve ekran stilleri
-shared/schemas/         fight-analyzer.v1.schema.json (tek doğruluk kaynağı)
+shared/schemas/         fight-analyzer.v2.schema.json (tek doğruluk kaynağı; v1: eski sürüm, 2.0.0 öncesi dosyalar için)
 shared/overlay-style.json  tarayıcı ve MP4 için renkler, eşik, uzuvlar, efekt süreleri
 shared/fixtures/        frame-metrics.json (tarayıcı ↔ dışa aktarma ortak test dosyası)
 validation/             labels/ (elle etiketler), reports/ (doğrulama raporları)
@@ -320,8 +325,8 @@ yok) · `GET /jobs/{id}/momentum` (puan defteri, parametreler, paylar) ·
 `POST /jobs/{id}/swap` (kırmızı/mavi tarafları tek işlemde değiştirir) ·
 `PUT /jobs/{id}/exclusions` (kullanıcının dışladığı bölümler; momentum istek içinde yenilenir) ·
 `PUT /jobs/{id}/exclusions/auto` (geri alınan otomatik bölümler; momentum istek içinde yenilenir) ·
-`PUT /jobs/{id}/match` (raundlar, bitiş, kesintiler) · `GET /jobs/{id}/scorecards`
-(AI hakem kartları) ·
+`PUT /jobs/{id}/match` (raundlar, bitiş, kesintiler) · `GET /jobs/{id}/judging`
+(ABC 2025 hakem motoru: raunt skorları, güven, bitiş önerisi, maç sonucu) ·
 `POST /jobs/{id}/exports` (dışa aktarma işi başlatır; gövde: `ExportRequest`; analiz
 başına aynı anda bir tane) ·
 `GET /jobs/{id}/exports` (analizin dışa aktarmaları) ·
@@ -937,9 +942,8 @@ geri alınır.
   Kimlik adımı 2,7 → 6,4 sn (poz çıkarımı 3091 sn: toplam süreye etkisi ≈ %0,1).
 - **Sınırlar:** tek yayınla ayarlandı; şort renkleri çok farklıydı. Geçici numara
   değişimi sayısı düşmedi (kesim sayısı arttı; bu bir izleyici ölçüsüdür).
-  Bulanıklık/çözünürlük eşikleri bu yayında tetiklenmedi. Dışa aktarılan JSON'da
-  raunt bazlı kalite özeti yok (Bölüm 4'te `JudgingResult.data_quality` ile
-  gelecek).
+  Bulanıklık/çözünürlük eşikleri bu yayında tetiklenmedi. Raunt bazlı kalite özeti
+  dışa aktarılan JSON'da `judging.rounds[].data_quality.track` içinde (Bölüm 4c).
 
 ## Raunt özellikleri ve olay düzeltmeleri (v2 Bölüm 3c)
 
@@ -961,59 +965,59 @@ Ayrıntılı kararlar NOTES.md "Raunt özellikleri ve düzeltme katmanı" başl�
   /jobs/{id}/corrections`, `DELETE /jobs/{id}/corrections/{no}`): sil, sahibini
   değiştir, sonuç ve hedef, eksik olay ekle, görünür hasar. Ayrı SQLite tablosunda
   durur; önbellekteki tespit değişmez. Etkin olay listesi tek yerde kurulur ve sayımlar,
-  raunt özellikleri, AI kartları, momentum ve dışa aktarma onu kullanır. Yeniden
+  raunt özellikleri, hakem motoru, momentum ve dışa aktarma onu kullanır. Yeniden
   işlemeden sonra olay aynı tür ve dövüşçüyle yakın karede yeniden bulunur; bulunamayan
   düzeltme silinmez, "karşılığı bulunamadı" olarak gösterilir. "Tarafları değiştir"
   düzeltmeleri kişiyle birlikte taşır.
 - **"Kime ait belirsiz" olaylar** hiçbir dövüşçünün sayımına (yan panel, MP4/CSV,
   raunt özellikleri) ve momentuma girmez; ayrı sayılır. Sahibi düzeltilince sayılır.
 
-## AI hakemlik (Aşama 9)
+## AI hakemlik: ABC 2025 hakem motoru (v2 Bölüm 4)
 
-`backend/fight_analyzer/judging/`, `GET /jobs/{id}/scorecards`, sonuç ekranında
-"Hakem kartları (AI)" sekmesi. Ayrıntılı kullanım: [docs/KULLANIM.md](docs/KULLANIM.md)
-bölüm 4a. Her çıktı `ai_estimate: true` ve "resmi hakem kararı değildir" notunu taşır.
+`backend/fight_analyzer/judging/`, `GET /jobs/{id}/judging` (`JudgingResult`), sonuç ekranında
+"Hakem kartları (AI)" sekmesi, komut satırında `python -m fight_analyzer.judging <iş_no>
+[--json]` (veri klasörü `FA_DATA_DIR`). Kurallar ve kararlar NOTES.md "Hakem motoru: ABC 2025"
+başlığında, kullanım [docs/KULLANIM.md](docs/KULLANIM.md) bölüm 4a'da. Her çıktı
+`ai_estimate: true` ve "resmi sonuç değildir" notunu taşır; momentum hiçbir yerde okunmaz.
+Aşama 9'un motoru (kriter sırası, "üç kriterden ikisi" 10-8, tamamlanmış raunda 10-10) bu
+bölümde kaldırıldı.
 
-- **Kullanıcı girdisi (`PUT /jobs/{id}/match`, `MatchSetup`):** planlanan raund
-  sayısı ve süresi, raund sınırları (kare), bitiş şekli (bilinmiyor, puan kararı,
-  KO, TKO, submission, diskalifiye, hakem/doktor durdurması, no contest; bitişlerde
-  kazanan zorunlu), puan kesintileri. Kaydetmek hiçbir şeyi yeniden hesaplatmaz;
-  kartlar önbellekteki analizden istek anında hesaplanır.
-- **Raund kanıtı** (dışlanan bölümler hariç): olası knockdown ve takedown (güven
-  ≥ 0,5; altındakiler gösterilir, puanlanmaz), kontrole dönen takedown, üst
-  kontrol süresi, vuruş denemeleri, olası temas ve **olası etki**, ilerleme/geri
-  çekilme, ölçülebilen süre, kimlik belirsizliği. Olası etki yeni bir ölçüdür
-  (`EVENTS_VERSION 2`): olası temaslı vuruşun tepe anından sonraki 0,25 sn içinde
-  rakibin başı omuzlarına göre ≥ 0,3 gövde boyu savrulursa (hemen önceki hareketi
-  düşülerek). Sentetik testte isabet/blok/erken baş hareketi ayrılıyor; 9 dakikalık
-  gerçek maçta 60 ölçülebilir temasın 1'i eşiği geçti. Eşik doğrulanmadı.
-- **Kriter sırası:** 1) etkili vuruş/grappling (etki 1, yalnız temas 0,3, temassız
-  deneme ≈ 0,05, knockdown 4,5–5, takedown 2–3 + kontrole dönerse ek, kontrol
-  saniyesi) — belirleyici farkı varsa raundu o belirler; 2) etkili agresiflik
-  (baskı + deneme) yalnızca 1 denkse; 3) alan kontrolü (net ileri hareket + üst
-  pozisyon) yalnızca 1–2 denkse; hiçbiri ayırmazsa 10-10. 10-8: etki şart
-  (knockdown ya da ≥5 olası etkili vuruş ve rakibin 3 katı) + baskınlık/süre;
-  10-7: etki, baskınlık, süre birlikte + çoklu knockdown. Momentum kullanılmaz.
-- **Üç hakem:** A vuruş etkisine, B takedown/kontrole biraz daha ağırlık verir, A
-  10-8 için iki koşulla yetinir; C daha büyük fark ister, 10-8 için üç koşul ve
-  daha güçlü baskınlık arar, 10-7 vermez. Kartlar → oybirliği/bölünmüş/çoğunluk
-  kararı ve beraberlik türleri. Puan kesintileri ilgili raunt puanından düşülür.
-- **Ne zaman sonuç yok:** bitiş girilmişse sonuç kullanıcının bitişidir, kartlar
-  bilgi amaçlıdır; puan kararı ancak planlanan raundların hepsi işaretli ve
-  puanlanabilirse hesaplanır; aksi halde "hesaplanmadı" ve nedeni (kayıt sonunda
-  olası knockdown varsa olası bitiş uyarısı). Raunt en az 30 sn kayıt ve dövüşçü
-  başına 15 sn ölçüm ister; yoksa puanlanmaz, toplama girmez.
-- **Güven:** ölçüm kapsamı, kimlik belirsizliği, eksik raund, yerde geçen süre
-  (üstten vuruşlar sayılmıyor), kamera ölçümü, işaretsiz raund, kanıt türü ve
-  hakem uyumundan; bağımsız doğrulama olmadığı için en fazla "orta".
-- **Gerçek maçla deneme** (kullanıcının 9 dakikalık Topuria–Volkanovski analizinin
-  kopyası; skor tabelası saatinden R1 00:11–05:11, R2 05:18–08:50 işaretlendi):
-  bitiş girilmeden "hesaplanmadı: 2/3 raund"; KO (Topuria, R2 3:32) girilince
-  sonuç "Topuria KO ile kazandı (kullanıcı girdisi)". Kartlar her iki raundu
-  Volkanovski'ye 10-9 verdi (olası temas 22–17, 21–16; olası etki 0–0 ve 1–0) ve
-  her hakem "etkili vuruş kanıtı zayıf" uyarısı ekledi; raund güveni %42–46.
-  2. rauntaki nakavt knockdown olarak tespit edilmedi. Bu kartlar maçın gerçek
-  akışını yansıtmayabilir; tek bir örnek doğruluk göstermez.
+- **Girdi:** etkin analiz (düzeltmeler uygulanmış olaylar, hasar sinyalleri, dışlanan
+  bölümler), etkin rauntlar ve raunt özellikleri, maç biçimi, kullanıcının bitişi ve puan
+  kesintileri, raunt başına izleme kalitesi. Motorun girdisi (`Case`) tek yerde kurulur
+  (`judging/analysis.py`); API, dışa aktarma ve komut satırı aynısını kullanır. Sonuç bellekte
+  önbelleğe alınır (anahtar: olay ve düzeltme anahtarı, özellik ve motor sürümü, rauntlar,
+  bitiş, kesintiler, dışlanan bölümler, ağırlık dosyası, seed); bir maç 60–150 ms.
+- **Raunt:** üç sanal hakem (A kural metni, B hasar odaklı, C hacim ve kontrol) etkinliği
+  `E = w1·D_imm + w2·D_cum + w3·Dom` ile hesaplar (anlık hasar, kümülatif hasar, baskınlık ×
+  süre; vuruş ve grappling aynı ölçekte). Etkili tekniklerde fark yoksa saldırganlık ya da alan
+  kontrolünden farkı büyük olan belirler (aralarında sıra yok); tamamlanmış raunda 10-10
+  verilmez, eşitlik bozulur ve raunt "çok yakın" olur. 10-8 önemli hasar ister (ya da ciddi
+  baskınlık + bir miktar hasar + rakibin ofansı neredeyse yok); hasarsız baskınlık 10-8 olmaz.
+  Hakemin puan kesintileri o raunttan düşülür. Tüm ağırlık ve eşikler sürümlü dosyada:
+  `judging/weights/abc_2025_v1.json`.
+- **Durumlar:** kayıtta olmayan, tamamı dışlanan ya da hiçbir ölçümün ayırmadığı raunt
+  "Puanlanamadı"; grappling'in çoğu görülemediyse (bilinmeyen pay ≥ %50) "Ölçülemedi", en olası
+  skor ayrıntıda. Raunt sınırı yoksa her raunt "Puanlanamadı" (tüm video bir raunt sayılmaz).
+- **Güven:** 300 örnekli Monte Carlo (sabit seed) olayları kendi güvenleriyle, sahipliği
+  kendi güveniyle örnekler: raunt başına P(kırmızı), P(10-8+), maç olasılıkları. Görünürlük
+  farkı, sonucu belirsiz vuruşlar ve "Kime ait belirsiz" olaylar yalnızca güveni düşürür.
+  Bağımsız doğrulamaya (Bölüm 6) kadar düzey en fazla "Orta"; kartlardaki skor deterministik
+  nokta tahminidir.
+- **Maç sonucu:** onaylı bitiş kartlardan önce gelir. Kayıtta bulunan bitiş ("Bitiş tespit
+  edildi: R2 3:32, KO/TKO") kullanıcı onaylayana kadar öneridir ve hiçbir şeyi değiştirmez;
+  video KO ile TKO'yu ayıramadığı için onay varsayılan olarak "KO/TKO" (`FinishMethod.ko_tko`)
+  kaydeder. Karar türleri (oybirliği, bölünmüş, oy çokluğu ve beraberlikleri), kasıtsız faulle
+  durdurmada teknik karar ya da sonuçsuz; kayıt planlanan mesafeye varmıyorsa "Kayıt tamamlanmadı
+  — R2 sonunda kartlarda önde: X"; "Ölçülemedi" bir raunt sonucu değiştirebiliyorsa "Kesin
+  tahmin yok".
+- **Gerekçeler:** kod + sayılar + kanıt olay kimlikleri; metni arayüz `labels.ts`
+  şablonlarından üretir, metin katmanı skoru değiştirmez.
+- **Örnek kayıtlar** (karalama kopyaları; işlev denemesi, doğruluk göstermez):
+  Topuria–Volkanovski R1 10-9 Volkanovski (üç hakem; resmi kartlar da 3-0 Volkanovski), R2 yarım
+  9-10 Topuria, bitiş önerisi R2 3:32 KO/TKO Topuria (resmi: R2 3:32 KO). Khabib–Poirier: üç
+  raunt "Ölçülemedi", öneri R3 2:06 (video süresinden), yöntem ve kazanan belirsiz (resmi:
+  submission, R3 2:06).
 
 ## Doğrulama ve dayanıklılık (Aşama 8)
 
@@ -1220,7 +1224,7 @@ Kaynak: `backend/fight_analyzer/contracts/`. JSON Schema
 | `MotionTimeline`, `FighterSignals` | 10 Hz örnekler: geçerlilik, aktivite, el/ayak hızı, rakibe yaklaşma hızı, ilerleme/geri çekilme, duruş; kamera hareketinin bilindiği örnekler; dövüşçüler arası mesafe |
 | `MomentumTimeline`, `MomentumContribution`, `MomentumParameters` | puan defteri (kaynak, olay, zaman, miktar, puan), tasarım parametreleri, kırmızı payı ve "veri yetersiz" örnekleri |
 | `EventsSummary`, `ScoringSummary` | iş çıktısı özetleri (dövüşçü başına sayılar, kamera ölçüm oranı; parametreler, son pay) |
-| `MatchSetup` → `RoundMark`, `MatchEnding`, `PointDeduction`; `Scorecards` → `RoundAssessment`, `FighterRoundEvidence`, `KeyMoment`, `JudgeScorecard`, `JudgeRoundScore`, `RoundSummary`, `MatchVerdict` | maç bilgileri (kullanıcı girdisi) ve AI hakem kartları: raund kanıtı, üç hakem, raund özetleri, karar/bitiş, güven, uyarılar (`ai_estimate: true`) |
+| `MatchSetup` → `RoundMark`, `MatchEnding`, `PointDeduction`; `JudgingResult` → `JudgedRound`, `JudgeRound`, `FighterRound`, `RoundConfidence`, `RoundDataQuality`, `JudgingReason`, `MatchOutcome`, `FinishSuggestion` | maç bilgileri (kullanıcı girdisi) ve ABC 2025 hakem motorunun sonucu: raunt durumu, üç hakemin skoru ve gerekçeleri (kod + sayılar + kanıt), hasar ve grappling üstünlüğü, en etkili saldırılar, Monte Carlo güveni, veri kalitesi; maç sonucu, karar türü, bitiş önerisi (`ai_estimate: true`). Şema 2.0.0'da Aşama 9'un `Scorecards`'ı kaldırıldı; dışa aktarılan JSON'da alan `judging` |
 | `SegmentExclusions`, `AutoExclusionEdits` → `ExcludedSegment`, `AutoExclusion` | dışlanan bölümler (başlangıç/bitiş karesi, neden, kaynak elle/otomatik, güven, sinyaller); kullanıcınınkiler `Job.exclusions`, otomatikler `Job.auto_exclusions` (geri alınanlar dahil), uygulanan liste `ScoringSummary.exclusions` ve `MomentumTimeline.exclusions` |
 | `ExportRequest` → `ExportOptions`, `ExportSummary`, `ExportFile`, `SourceKeys`, `AnalysisExport` | videoya işlenecek göstergeler (iskelet, efektler, momentum, sayaçlar, mesafe, diğer kişiler); dışa aktarma işinin çıktısı (kare sayısı, ses, dosyalar, kaynak önbellek anahtarları); dışa aktarılan JSON |
 | `CorrectionRequest`, `EventCorrection`, `CorrectionList` | kullanıcının olay düzeltmeleri (tür, tespit edilen olaya referans, yeni değerler) ve şu an hangi olaya uygulandıkları |

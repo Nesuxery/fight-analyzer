@@ -402,8 +402,8 @@ def test_corrections_through_the_api_follow_into_events_features_momentum_and_ca
     listing = client.get(f"{url}/corrections").json()
     assert [c["correction"]["kind"] for c in listing["corrections"]] == ["owner", "delete", "visible_injury"]
     assert all(c["status"] == "applied" for c in listing["corrections"])
-    cards = client.get(f"{url}/scorecards")
-    assert cards.status_code == 200
+    judged = client.get(f"{url}/judging")
+    assert judged.status_code == 200 and judged.json()["ai_estimate"] is True
 
     # undo everything: the detection applies again
     for c in listing["corrections"]:

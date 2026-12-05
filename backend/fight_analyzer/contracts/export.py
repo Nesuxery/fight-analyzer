@@ -2,6 +2,11 @@
 
     python -m fight_analyzer.contracts.export          # write
     python -m fight_analyzer.contracts.export --check  # exit 1 if out of date
+
+The file is named after the major version (fight-analyzer.v2.schema.json). The file of an
+earlier major version stays in shared/schemas, marked as old and no longer generated, so files
+exported before can still be checked against it (`schema_path` picks the file by a document's
+`schema_version`).
 """
 
 from __future__ import annotations
@@ -28,7 +33,6 @@ from . import (
     FeatureReport,
     ExportRequest,
     MatchSetup,
-    Scorecards,
     SegmentExclusions,
     MomentumTimeline,
     MotionTimeline,
@@ -53,16 +57,27 @@ TOP_LEVEL_MODELS = (HealthResponse, Job, JobList, PoseSequence, PoseChunk, PoseP
                     PoseCacheManifest, UploadLimits, ErrorResponse, EventTimeline,
                     SelectionCandidates, FighterSelection, FighterNames, TrackingTimeline,
                     MotionTimeline, MomentumTimeline, ExportRequest, AnalysisExport,
-                    SegmentExclusions, MatchSetup, Scorecards, BoutConfig, RoundEdits, ScorebugRegion,
+                    SegmentExclusions, MatchSetup, BoutConfig, RoundEdits, ScorebugRegion,
                     BroadcastTimeline, AutoExclusionEdits, TrackQualityReport, CorrectionRequest,
                     CorrectionList, FeatureReport, JudgingResult)
 
-SCHEMA_PATH = (
-    Path(__file__).resolve().parents[3]
-    / "shared"
-    / "schemas"
-    / f"fight-analyzer.v{SCHEMA_VERSION.split('.')[0]}.schema.json"
-)
+SCHEMA_DIR = Path(__file__).resolve().parents[3] / "shared" / "schemas"
+
+
+def schema_path(version: str) -> Path:
+    """The schema file a document of `version` (its `schema_version`) is checked against: one
+    file per major version. Only the current one is generated (and checked by --check); an
+    earlier one stays as it was last written, marked as old, for files exported before."""
+    major = version.split(".")[0]
+    if not major.isdigit():
+        raise ValueError(f"not a schema version: {version!r}")
+    path = SCHEMA_DIR / f"fight-analyzer.v{int(major)}.schema.json"
+    if not path.is_file():
+        raise FileNotFoundError(f"no schema for version {version}: {path.name}")
+    return path
+
+
+SCHEMA_PATH = SCHEMA_DIR / f"fight-analyzer.v{int(SCHEMA_VERSION.split('.')[0])}.schema.json"
 
 
 def build_schema() -> dict:

@@ -4,13 +4,20 @@
 // export uses too; the CSS custom properties serve DOM elements drawn over the video).
 //   npm run gen:types      write the files
 //   npm run check:types    exit 1 if a file is out of date
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { compile } from "json-schema-to-typescript";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const schemaFile = "shared/schemas/fight-analyzer.v1.schema.json";
+// One schema file per major version; the types follow the newest (an older one stays only to
+// check files exported before it, see backend/fight_analyzer/contracts/export.py).
+const majorOf = (name) => Number(/^fight-analyzer\.v(\d+)\.schema\.json$/.exec(name)?.[1] ?? -1);
+const newest = (await readdir(path.resolve(here, "../../shared/schemas")))
+  .filter((name) => majorOf(name) >= 0)
+  .sort((a, b) => majorOf(b) - majorOf(a))[0];
+if (!newest) throw new Error("no schema file in shared/schemas");
+const schemaFile = `shared/schemas/${newest}`;
 const schemaPath = path.resolve(here, "../..", schemaFile);
 const outPath = path.resolve(here, "../src/contracts/generated.ts");
 const styleFile = "shared/overlay-style.json";

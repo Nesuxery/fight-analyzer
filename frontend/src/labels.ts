@@ -3,19 +3,32 @@
 import type { Screen } from "./app/router";
 import type {
   BroadcastNoteCode,
+  ConfidenceBand,
+  ConfidenceCap,
+  Corner,
   CorrectionKind,
   DamageType,
+  DecidedBy,
+  DecisionType,
+  DominanceLevel,
+  EdgeStrength,
   EventType,
   ExclusionReason,
   ExclusionSignal,
   FinishMethod,
+  FinishSignal,
   Job,
   JobStatus,
+  JudgingReason,
   PipelineStage,
+  ReasonCode,
   RoundNoteCode,
   RoundSource,
+  RoundStatus,
   StrikeOutcome,
+  SuggestedFinish,
   TargetZone,
+  TimeSource,
 } from "./contracts/generated";
 import type { Side } from "./model/analysis";
 
@@ -1143,12 +1156,309 @@ export const EXCLUSION_LABELS = {
   save: "Dışla",
 };
 
+/** Names of the two corners as the judging texts use them. */
+export type CornerNames = Record<Corner, string>;
+type Param = string | number | null | undefined;
+type Params = Record<string, Param>;
+
+const jNum = (v: Param, digits = 2) => (typeof v === "number" ? formatNumber(v, digits) : "—");
+const jPct = (v: Param) => (typeof v === "number" ? `%${Math.round(v * 100)}` : "—");
+const jHundred = (v: Param) => (typeof v === "number" ? String(Math.round(v * 100)) : "—");
+const jSide = (v: Param, n: CornerNames) => (v === "red" ? n.red : v === "blue" ? n.blue : "—");
+const jRounds = (v: Param) => (v === null || v === undefined || v === "" ? "—"
+  : String(v).split(",").map((x) => `R${x}`).join(", "));
+/** "R1'de", "R3'te": the locative suffix after the spoken number. */
+const jRoundAt = (v: Param) => {
+  const list = v === null || v === undefined || v === "" ? [] : String(v).split(",");
+  const last = Number(list[list.length - 1]);
+  return list.length === 0 ? "—" : `${jRounds(v)}${[3, 4, 5].includes(last) ? "'te" : "'de"}`;
+};
+const jClock = (v: Param) => {
+  if (typeof v !== "number") return "";
+  const s = Math.max(0, Math.floor(v + 1e-6));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
+/** Damage sign names inside a sentence (no case conversion in code: the page is lang="tr"). */
+const DAMAGE_INLINE: Record<DamageType, string> = {
+  knockdown: "olası knockdown",
+  heavy_head_strike: "ağır kafa vuruşu",
+  wobble: "sarsılma",
+  forced_retreat: "zorunlu geri çekilme",
+  output_drop: "çıktı düşüşü",
+  submission_danger: "submission tehlikesi",
+  visible_injury: "görünür hasar",
+};
+const jDamageKinds = (p: Params, side: Corner) => Object.entries(p)
+  .filter(([k, v]) => k.startsWith(`${side}_`) && typeof v === "number" && v > 0
+    && (k.slice(side.length + 1) in DAMAGE_INLINE))
+  .map(([k, v]) => `${v} ${DAMAGE_INLINE[k.slice(side.length + 1) as DamageType]}`)
+  .join(", ");
+
+const METHOD_TEXT: Record<FinishMethod, string> = {
+  unknown: "yöntemi girilmedi",
+  decision: "puan kararı",
+  ko_tko: "KO/TKO",
+  ko: "nakavt (KO)",
+  tko: "teknik nakavt (TKO)",
+  submission: "submission",
+  disqualification: "diskalifiye",
+  referee_stoppage: "hakem / doktor durdurması",
+  no_contest: "sonuçsuz",
+  accidental_foul: "kasıtsız faulle durdurma",
+};
+const SUGGESTED_TEXT: Record<SuggestedFinish, string> = { ko_tko: "KO/TKO", submission: "Submission", unknown: "yöntemi belirsiz" };
+const TIE_BREAK_BY: Record<string, string> = {
+  effective: "etkinlik farkı",
+  last_resort: "son çare kriterlerinden büyük olanı",
+  landed: "önemli isabet sayısı",
+  attempts: "önemli deneme sayısı",
+};
+const NO_DATA_WHY: Record<string, string> = {
+  not_recorded: "raunt kayıtta yok",
+  excluded: "rauntun tamamı dışlandı",
+  no_difference: "veri yok — dövüşçüleri ayıran hiçbir ölçüm yok (tamamlanmış raunda 10-10 verilmez)",
+};
+
+/** A reason's text from its code and numbers (the engine gives no text, v2 Bölüm 4.6). */
+const REASONS: Record<ReasonCode, (p: Params, n: CornerNames, round: number | null) => string> = {
+  effective_techniques: (p, n) =>
+    `Etkili teknikler (hasar, baskınlık, süre): etkinlik ${n.red} ${jNum(p.red)} – ${n.blue} ${jNum(p.blue)}, fark ${jPct(typeof p.margin === "number" ? Math.abs(p.margin) : null)}.`,
+  aggressiveness: (p, n) =>
+    `Etkili tekniklerde fark yok; saldırganlık belirledi (0–100): ${n.red} ${jHundred(p.red)} – ${n.blue} ${jHundred(p.blue)}.`,
+  area_control: (p, n) =>
+    `Etkili tekniklerde fark yok; alan kontrolü belirledi (0–100): ${n.red} ${jHundred(p.red)} – ${n.blue} ${jHundred(p.blue)}.`,
+  tie_break: (p, n) =>
+    `Çok yakın: eşitlik ${TIE_BREAK_BY[String(p.by)] ?? "ilk farkla"} bozuldu (${n.red} ${jNum(p.red)} – ${n.blue} ${jNum(p.blue)}). Tamamlanmış raunda 10-10 verilmez.`,
+  even_partial: () => "Yarım kalan raunt, kimse üstünlük kuramadı: 10-10.",
+  tie_unbroken: () => "Hiçbir ölçüm dövüşçüleri ayırmadı.",
+  damage: (p, n) => {
+    const side = (c: Corner) => {
+      const kinds = jDamageKinds(p, c);
+      return `${n[c]} anlık ${jNum(p[`${c}_immediate`])} · kümülatif ${jNum(p[`${c}_cumulative`])}${kinds ? ` (${kinds})` : ""}`;
+    };
+    return `Hasar: ${side("red")}; ${side("blue")}.`;
+  },
+  strikes: (p, n) => {
+    const side = (c: Corner) => {
+      const unknown = p[`${c}_unknown_share`];
+      return `${n[c]} beklenen isabet ${jNum(p[`${c}_landed`], 1)} (önemli ${jNum(p[`${c}_significant_landed`], 0)}/${jNum(p[`${c}_significant_attempts`], 0)}${typeof unknown === "number" && unknown > 0 ? `; ${jPct(unknown)} belirsiz sonuçlu vuruşlardan` : ""})`;
+    };
+    return `Vuruşlar: ${side("red")}; ${side("blue")}.`;
+  },
+  dominance: (p, n) => {
+    const side = (c: Corner) =>
+      `${n[c]} aktif kontrol ${jNum(p[`${c}_active_control_s`], 0)} sn, yer kontrolü ${jNum(p[`${c}_control_s`], 0)} sn, tek taraflı ${jNum(p[`${c}_one_sided_s`], 0)} sn, takedown ${jNum(p[`${c}_takedowns`], 0)}, submission girişimi ${jNum(p[`${c}_submission_attempts`], 0)}, etkili süre ${jPct(p[`${c}_time_share`])}`;
+    return `Baskınlık ve süre: ${side("red")}; ${side("blue")}.`;
+  },
+  ten_eight_damage: (p, n) =>
+    `10-8: ${jSide(p.side, n)} önemli hasar verdi${p.knockdown ? " (knockdown)" : ""}; raunt farkı ${jPct(p.margin)}.`,
+  ten_eight_dominance: (p, n) =>
+    `10-8: ${jSide(p.side, n)} ciddi baskınlık (etkili süre ${jPct(p.time_share)}) ve bir miktar hasar; rakibin ofansı neredeyse yok (dakikada ${jNum(p.loser_pace, 1)} deneme).`,
+  ten_seven: (p, n) =>
+    `10-7: ${jSide(p.side, n)} hasarda ve baskınlıkta ezici (etkili süre ${jPct(p.time_share)}${p.knockdown ? ", knockdown" : ""}).`,
+  ten_eight_margin_short: (p, n) =>
+    `${jSide(p.side, n)} önemli hasar verdi ama raunt farkı (${jPct(p.margin)}) 10-8 için kısa (en az ${jPct(p.needed)}): 10-9.`,
+  no_ten_eight_without_damage: (p, n) =>
+    `${jSide(p.side, n)} baskındı ama hasar yok: hasarsız baskınlık 10-8 olmaz.`,
+  deduction: (p, n) => {
+    const parts = (["red", "blue"] as const).filter((c) => typeof p[c] === "number" && (p[c] as number) > 0)
+      .map((c) => `${n[c]} −${p[c]}`);
+    return `Hakemin puan kesintisi: ${parts.join(", ") || "—"}${p.rounds ? ` (${jRounds(p.rounds)})` : ""}.`;
+  },
+  insufficient_data: (p) =>
+    `Yetersiz veri: raundun yalnızca ${jPct(p.measured_share)} kadarında iki dövüşçü de ölçülebildi; en olası skor gösteriliyor, güveni düşük.`,
+  grappling_unmeasured: (p) =>
+    `Grappling ölçülemedi: sürenin ${jPct(p.unknown_share)} kadarında durum bilinmiyor${typeof p.hidden_share === "number" && p.hidden_share > 0 ? ` (${jPct(p.hidden_share)} sarılı tahmini, ölçüm değil)` : ""}. Skor görülen kısma dayanıyor; görülmeyen grappling kimsenin lehine sayılmadı.`,
+  round_unmeasured: (p) =>
+    `Ölçülemedi: grappling sürenin ${jPct(p.unknown_share)} kadarında görülemedi (eşik ${jPct(p.threshold)}). En olası skor ayrıntıda, güveni düşük.`,
+  no_data: (p) => `Puanlanamadı: ${NO_DATA_WHY[String(p.why)] ?? "veri yok"}.`,
+  finish: (p, n, round) => p.confirmed
+    ? `${jSide(p.side, n)} ${METHOD_TEXT[p.method as FinishMethod] ?? String(p.method)} ile kazandı${round ? `, R${round}${p.time_s != null ? ` ${jClock(p.time_s)}` : ""}` : ""} (kullanıcı girdisi). Bitiş kartlardan önce gelir.`
+    : `Kayıtta bitiş bulundu: R${round ?? "?"} ${jClock(p.time_s)}, ${SUGGESTED_TEXT[p.method as SuggestedFinish] ?? String(p.method)}${p.side ? `, ${jSide(p.side, n)}` : ""}. Onaylanana kadar öneridir.`,
+  rounds_won: (p, n) =>
+    `${jSide(p.side, n)} ${jRounds(p.rounds)} rauntlarını aldı${p.other_rounds ? `, rakibi ${jRounds(p.other_rounds)}` : ""}. Kartlar: ${p.cards}.`,
+  round_reason: (p, n, round) => {
+    const of = p.of as ReasonCode;
+    const text = of in REASONS && of !== "round_reason" ? REASONS[of](p, n, round) : "";
+    return `R${round ?? "?"} — ${text}`;
+  },
+  draw: (p) => `Kartlar berabere: ${p.cards}.`,
+  recording_incomplete: (p) =>
+    `Kayıt planlanan ${p.scheduled} rauntun sonuna varmıyor${p.through_round ? `; kartlar R${p.through_round} sonuna kadar sayıldı` : ""}. Resmi kazanan gösterilmez.`,
+  rounds_unscored: (p) => `Puanlanamayan rauntlar: ${jRounds(p.rounds)}.`,
+  unmeasured_pivotal: (p) => `Kesin tahmin yok: ${jRoundAt(p.rounds)} grappling ölçülemedi ve sonucu değiştirebilir.`,
+  assumed_decision: () => "Bitiş şekli girilmedi; tüm rauntlar kayıtta olduğu için puan kararı varsayıldı.",
+  technical_decision: (p, _n, round) =>
+    `Kasıtsız faulle R${round ?? "?"} içinde durdu; ${p.completed} raunt tamamlanmıştı (gereken ${p.needed}): teknik karar, yarım kalan raunt da puanlandı.`,
+  no_contest: (p) => p.accidental_foul
+    ? `Kasıtsız faulle erken durdu: ${p.completed} raunt tamamlanmıştı, teknik karar için ${p.needed} gerekir. Sonuçsuz.`
+    : "Sonuçsuz (kullanıcı girdisi). Kazanan yok.",
+  disqualification: (p, n) => `${jSide(p.side, n)} rakibinin diskalifiyesiyle kazandı (kullanıcı girdisi).`,
+};
+
+/** The "Hakem kartları (AI)" tab (v2 Bölüm 4c): the ABC 2025 judging engine's result. */
+export const JUDGING_LABELS = {
+  region: "Hakem kartları",
+  estimate: "AI tahmini",
+  disclaimer: "Resmi hakem kararı ya da resmi maç sonucu değildir. Momentum puanlamada kullanılmaz.",
+  loading: "Hakem kartları hesaplanıyor…",
+  failed: "Hakem kartları alınamadı.",
+  ruleset: (ruleset: string, weights: string, samples: number) =>
+    `Kural seti ${ruleset === "abc_2025" ? "ABC 2025" : ruleset} · ağırlıklar ${weights} · güven ${samples} örnekli Monte Carlo`,
+  reason: (r: JudgingReason, n: CornerNames) => REASONS[r.code](r.params, n, r.round ?? null),
+  noRounds: "Raunt sınırları yok: her raunt “Puanlanamadı” görünür. Tüm video bir raunt sayılmaz.",
+  noRoundsAction: "Raunt sınırlarını girin",
+  outcome: {
+    title: "Maç sonucu",
+    finish: (who: string, method: string, round: number | null, clock: string) =>
+      `${who} kazandı — ${method}${round ? `, R${round}${clock ? ` ${clock}` : ""}` : ""}`,
+    finishSource: "Kullanıcı girdisi · kartlardan önce gelir",
+    suggested: (round: number, clock: string, method: string) => `Bitiş tespit edildi: R${round} ${clock}, ${method}`,
+    suggestedWinner: (who: string | null) => (who ? `Önerilen kazanan: ${who}` : "Kazanan videodan çıkarılamadı."),
+    suggestedNote: "Onaylanmadan hiçbir şeyi değiştirmez: dışlanan bölümler, momentum ve kayıtlı maç bilgileri aynı kalır.",
+    decision: (who: string | null, type: string) => (who ? `${who} — ${type}` : type),
+    technical: (who: string | null, type: string) => `Teknik karar: ${who ? `${who} — ${type}` : type}`,
+    noContest: "Sonuçsuz (no contest)",
+    dq: (who: string) => `${who} diskalifiyeyle kazandı`,
+    incomplete: (through: number | null, leader: string | null) =>
+      through === null ? "Kayıt tamamlanmadı — puanlanan raunt yok"
+        : `Kayıt tamamlanmadı — R${through} sonunda kartlarda ${leader ? `önde: ${leader}` : "eşitlik"}`,
+    withheld: (rounds: string) => `Kesin tahmin yok: ${jRoundAt(rounds)} grappling ölçülemedi`,
+    cards: "Hakem kartları",
+    cardsThrough: (n: number) => `R${n} sonuna kadar`,
+  },
+  decisionTypes: {
+    unanimous: "Oybirliği kararı",
+    split: "Bölünmüş karar",
+    majority: "Oy çokluğu kararı",
+    unanimous_draw: "Oybirliğiyle beraberlik",
+    majority_draw: "Oy çokluğuyla beraberlik",
+    split_draw: "Bölünmüş beraberlik",
+  } satisfies Record<DecisionType, string>,
+  method: METHOD_TEXT,
+  suggestedMethod: SUGGESTED_TEXT,
+  timeSource: {
+    clock: "süre scorebug saatinden",
+    video: "süre videodaki dövüş süresinden (saat okunamadı)",
+    round_end: "raunt sonunda",
+    user: "süre kullanıcı girdisi",
+  } satisfies Record<TimeSource, string>,
+  signals: {
+    round_short: "son raunt süresi dolmadan bitti",
+    between_rounds: "raunt arasında bitti, sonraki raunt yok",
+    clock_stopped: "saat süre varken durdu",
+    post_fight: "ardından dövüş görünmüyor",
+    recording_continues: "video dövüşsüz sürüyor",
+    late_knockdown: "hemen önce olası knockdown",
+    late_damage: "hemen önce ağır kafa vuruşu ya da sarsılma",
+    late_submission: "hemen önce submission girişimi ya da tehlikesi",
+  } satisfies Record<FinishSignal, string>,
+  confirm: {
+    method: "Yöntem",
+    methodHelp: "Video KO ile TKO'yu ayıramaz: knockdown KO demek değildir (ardından yerde vuruşla durdurma çoğu zaman TKO'dur). Biliyorsan KO ya da TKO'yu seç.",
+    winner: "Kazanan",
+    pickWinner: "Kazananı seç",
+    confirm: "Onayla",
+    correct: "Düzelt",
+    correctHelp: "Öneriyi Maç bilgileri formuna alır; raunt, süre ve yöntemi düzeltip kaydedebilirsin.",
+    saving: "Kaydediliyor…",
+  },
+  table: {
+    round: "Raunt",
+    judge: (id: string) => `Hakem ${id}`,
+    panel: "Raunt sonucu",
+    confidence: "Güven",
+    details: "Ayrıntı",
+    close: "Kapat",
+    total: "Toplam",
+    totalThrough: (n: number) => `Toplam (R${n} sonuna kadar)`,
+    caption: "Üç sanal hakemin raunt skorları (puan kesintileri düşülmüş). Toplamlar kartların saydığı rauntlardan.",
+  },
+  judges: { A: "Kural metni", B: "Hasar odaklı", C: "Hacim ve kontrol" } as Record<string, string>,
+  judgesHelp: "Üç hakem aynı kuralları farklı ağırlıklarla uygular: A kural metni, B hasar odaklı (anlık hasar +%20, kümülatif −%10), C hacim ve kontrol (anlık hasar −%10, kümülatif ve baskınlık +%15).",
+  status: {
+    complete: "Tamamlandı",
+    partial: "Yarım",
+    excluded: "Dışlandı",
+    no_data: "Puanlanamadı",
+  } satisfies Record<RoundStatus, string>,
+  notScored: "Puanlanamadı",
+  notScoredWhy: {
+    not_recorded: "kayıtta yok",
+    excluded: "tamamı dışlandı",
+    no_difference: "veri yok",
+  } as Record<string, string>,
+  unmeasured: "Ölçülemedi",
+  unmeasuredHelp: "Rauntta grappling çoğunlukla görülemedi (iki dövüşçü sarılınca poz modeli çoğu zaman tek iskelet veriyor). En olası skor ayrıntıda; sonucu değiştirebiliyorsa kazanan açıklanmaz.",
+  split: "Hakemler ayrıştı",
+  even: "Berabere",
+  mostLikely: (score: string) => `en olası ${score}`,
+  levels: { very_close: "Çok yakın", low: "Düşük", medium: "Orta", high: "Yüksek" } satisfies Record<ConfidenceBand, string>,
+  levelHelp: "Monte Carlo: olaylar kendi güvenleriyle, sahiplik kendi güveniyle örneklenir; olasılık, hakem panelinin aynı sonucu verdiği örneklerin payıdır. Bağımsız doğrulama yapılana kadar düzey en fazla “Orta”.",
+  suggestionLevelHelp: "Bitiş önerisinin güveni kayıttaki sinyallerden hesaplanır (raunt erken bitti, saat durdu, ardından dövüş yok, hemen önce knockdown…); Monte Carlo değildir. Doğrulama yapılana kadar düzey en fazla “Orta”.",
+  probability: (who: string, pct: number) => `${who} %${pct}`,
+  tenEight: (pct: number) => `10-8 ya da daha geniş %${pct}`,
+  caps: {
+    close: "çok yakın raunt: eşitlik bozularak karar verildi",
+    judges_split: "hakemler aynı sonucu vermedi",
+    visibility: "kameranın az gördüğü dövüşçünün kaçan vuruşları raundu çevirebilir",
+    unknown_outcomes: "sonucu belirsiz vuruşlar raundu çevirebilir",
+    unattributed: "kime ait belirsiz olaylar raundu çevirebilir",
+    grappling_unmeasured: "grappling ölçülemedi",
+    insufficient_data: "yetersiz veri",
+    unmeasured: "Ölçülemedi",
+    legacy_outcomes: "eski analiz: vuruş sonuçları yok, yeniden işle",
+    max_level: "doğrulama yapılmadı: en fazla Orta",
+    close_rounds: "çok yakın rauntlar sonucu değiştirebilir",
+    low_data_rounds: "verisi zayıf rauntlar sonucu değiştirebilir",
+    suggested: "bitiş henüz onaylanmadı",
+  } satisfies Record<ConfidenceCap, string>,
+  capsTitle: "Güveni düşüren",
+  pivotal: (rounds: number[]) => `Sonucu değiştirebilecek rauntlar: ${rounds.map((r) => `R${r}`).join(", ")}`,
+  decidedBy: {
+    effective_techniques: "Etkili teknikler",
+    aggressiveness: "Saldırganlık",
+    area_control: "Alan kontrolü",
+    tie_break: "Eşitlik bozma (çok yakın)",
+    even: "10-10",
+  } satisfies Record<DecidedBy, string>,
+  details: {
+    title: (n: number, status: string) => `R${n} ayrıntısı · ${status}`,
+    damageEdge: "Hasar üstünlüğü",
+    grapplingEdge: "Güreş ve yer oyunu üstünlüğü",
+    edge: (who: string | null, strength: string) => (who ? `${who} (${strength})` : strength),
+    strength: { none: "yok", slight: "hafif", clear: "belirgin", large: "büyük", unmeasured: "ölçülemedi" } satisfies Record<EdgeStrength, string>,
+    dominance: "Baskınlık düzeyi",
+    dominanceLevel: { none: "yok", some: "biraz", serious: "ciddi (10-8 düzeyi)", overwhelming: "ezici (10-7 düzeyi)" } satisfies Record<DominanceLevel, string>,
+    significantDamage: "önemli hasar",
+    timeShare: "Etkili süre payı",
+    topAttacks: "En etkili saldırılar",
+    topAttacksHelp: "Hakem A'nın etkinlik hesabına en çok katkı yapan saldırılar; bir vuruş ve yarattığı hasar sinyali tek saldırıdır.",
+    evidence: "Kanıt",
+    seek: (at: string) => `${at} anına git`,
+    unknownEvent: "olay listede yok",
+    quality: "Veri kalitesi",
+    qualityLine: (measured: string, unknown: string, hidden: string) =>
+      `Ölçülebilir süre ${measured} · grappling bilinmiyor ${unknown} (sarılı tahmini ${hidden})`,
+    catchLine: (red: string, blue: string) => `Kameranın vuruşları yakalama tahmini: ${red} – ${blue}`,
+    countsLine: (unattributed: number, unknownStrikes: number) =>
+      `Kime ait belirsiz ${unattributed} olay (kimseye sayılmadı) · sonucu belirsiz ${unknownStrikes} vuruş`,
+    legacy: "Bu analiz vuruş sonuçlarından önce yapıldı; yeniden işlenince puanlama daha sağlıklı olur.",
+    fightTime: (s: string) => `Dövüş süresi ${s}`,
+  },
+};
+
 /** "Maç bilgileri": how the bout ended and point deductions (texts moved here in Bölüm 2). */
 export const MATCH_EDITOR_LABELS = {
   region: "Maç bilgileri",
   title: "Maç bilgileri",
   userInput: "Kullanıcı girdisi",
-  help: "Bitiş şekli ve puan kesintileri videodan güvenilir biçimde çıkarılamaz; buraya girdiğin resmi bilgiler olduğu gibi kullanılır. Raunt sayısı Maç ayarlarından, raunt sınırları zaman çizelgesinden gelir.",
+  help: "Bitiş şekli ve puan kesintileri videodan güvenilir biçimde çıkarılamaz; buraya girdiğin resmi bilgiler olduğu gibi kullanılır ve kartlardan önce gelir. Raunt sayısı Maç ayarlarından, raunt sınırları zaman çizelgesinden gelir.",
+  prefilled: "Bitiş önerisi forma alındı: kontrol et, gerekirse düzelt ve kaydet.",
+  foulRoundNeeded: "Kasıtsız faulle durdurmada durduğu rauntu seç.",
+  pickWinner: "Kazananı seç",
+  winnerNeeded: "Bitişte kazananı seç.",
+  foulHelp: "Yeterli raunt tamamlandıysa (3 rauntluk maçta 2, 5 rauntlukta 3) teknik karar: yarım raunt da puanlanır ve kartlar karar verir; tamamlanmadıysa sonuçsuz.",
   rounds: "Rauntlar",
   notMarked: "bulunmadı",
   markRound: "Raunt",
@@ -1171,6 +1481,7 @@ export const MATCH_EDITOR_LABELS = {
   finish: {
     unknown: "Bilinmiyor / girilmedi",
     decision: "Puan kararı (maç süresini tamamladı)",
+    ko_tko: "KO/TKO (ayrılmadı)",
     ko: "Nakavt (KO)",
     tko: "Teknik nakavt (TKO)",
     submission: "Submission",

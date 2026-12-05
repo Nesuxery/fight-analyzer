@@ -6,8 +6,10 @@ summaries the browser is showing are copied into the export's parameters; the
 export then reads exactly those cache entries, through the same functions the
 API serves the browser with, so the MP4/CSV numbers are the browser's numbers.
 The user's corrections of the events are copied too and applied the same way
-(features.prepare): counters, effects, the JSON events and the scorecards use the
-corrected events; the JSON also lists the corrections and the round features.
+(features.prepare): counters, effects, the JSON events and the judging result use the
+corrected events; the JSON also lists the corrections and the round features. The judging result
+is built by the same helper as GET /jobs/{id}/judging (judging.judge_analysis) from the rounds
+in effect, the bout format, the ending and the deductions copied when the export was requested.
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ from pydantic import Field
 from fight_analyzer.contracts import (
     AnalysisExport,
     AnalysisVideo,
+    BoutConfig,
     DataOrigin,
     EventsSummary,
     ExportFile,
@@ -34,6 +37,7 @@ from fight_analyzer.contracts import (
     Job,
     PipelineStage,
     ProgressUnit,
+    RoundSegment,
     ScoringSummary,
     SourceKeys,
 )
@@ -75,6 +79,9 @@ class ExportSnapshot(Contract):
     scoring: ScoringSummary
     names: dict[str, str] = Field(description="Display names: red, blue.")
     corrections: list[EventCorrection] = Field(default_factory=list, description="The user's corrections of the events.")
+    rounds: list[RoundSegment] | None = Field(
+        default=None, description="The rounds in effect (Job.rounds); None in exports requested before 2.0.0.")
+    bout: BoutConfig | None = Field(default=None, description="The bout format (Job.bout); None before 2.0.0.")
 
 
 def snapshot_params(job: Job, options: ExportOptions, corrections: Sequence[EventCorrection] = ()) -> dict:
@@ -84,11 +91,12 @@ def snapshot_params(job: Job, options: ExportOptions, corrections: Sequence[Even
         else dict(DEFAULT_NAMES)
     snap = ExportSnapshot(source_job_id=job.job_id, analysis_video=o.analysis_video, pose_key=o.pose.cache_key,
                           tracking_key=o.tracking.cache_key, events=o.events, scoring=o.scoring, names=names,
-                          corrections=list(corrections))
+                          corrections=list(corrections), rounds=list(job.rounds),
+                          bout=job.bout.model_copy(update={"names": None}))
     return {"source_job_id": job.job_id, "options": options.model_dump(mode="json"), "names": names,
             "selection": job.selection.model_dump(mode="json") if job.selection else None,
             "source": job.source.model_dump(mode="json") if job.source else None,
-            # the setup the judges use on screen: bout format and effective rounds (manual over automatic)
+            # bout format, effective rounds (manual over automatic), the ending and the deductions as on screen
             "match": rounds_mod.judging_setup(job.match, job.bout, job.rounds).model_dump(mode="json"),
             "snapshot": snap.model_dump(mode="json")}
 
@@ -138,7 +146,10 @@ def run_export(ctx: JobContext) -> None:
                                               snap.scoring.exclusions)
     # the same corrected events and damage signals as the result screen: output drops for the rounds the judges use
     match = MatchSetup.model_validate(params.get("match") or {})
-    windows = [(r.number, r.start_frame, r.end_frame) for r in match.rounds]
+    rounds = snap.rounds if snap.rounds is not None else \
+        [rounds_mod.manual_segment(m, vid.fps, match.round_length_s) for m in match.rounds]
+    bout = snap.bout or BoutConfig(scheduled_rounds=match.scheduled_rounds, round_length_s=match.round_length_s)
+    windows = judging.analysis.windows(rounds)
     inp = features_mod.prepare(data, snap.corrections, fps=vid.fps, frame_count=vid.frame_count,
                                segments=momentum.exclusions, windows=windows,
                                sample_hz=ctx.settings.motion.sample_hz, f=ctx.settings.features,
@@ -176,12 +187,9 @@ def run_export(ctx: JobContext) -> None:
             counts=snap.events.fighters, exclusions=momentum.exclusions,
             excluded_event_ids=sorted(excluded_ids), csv_columns=files.CSV_COLUMNS, corrections=inp.states,
             features=features_mod.report(job_id, inp, windows, ctx.settings.features, ctx.settings.motion))
-        fighters = bundle.fighters
-        inputs = judging.AnalysisInputs(
-            events=events, runs=data.runs, signals=data.signals, sample_hz=ctx.settings.motion.sample_hz,
-            ident_state=ident["state"], fps=vid.fps, frame_count=frame_count, exclusions=list(momentum.exclusions),
-            names={f.fighter_id: f.display_name for f in fighters})
-        bundle.scorecards = judging.compute(job_id, fighters, match, inputs)
+        bundle.judging = judging.judge_analysis(job_id, inp, rounds, bout, match, ctx.settings,
+                                                tracking_key=snap.tracking_key, ident=lambda: ident,
+                                                report=bundle.features)
         files.write_bundle(tmp[ExportFileKind.bundle], bundle)
 
         style = load_style()

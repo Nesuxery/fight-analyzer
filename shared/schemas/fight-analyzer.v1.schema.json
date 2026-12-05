@@ -9421,7 +9421,7 @@
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "MMA Fight Analyzer data contracts, schema version 1.15.0.",
+  "description": "MMA Fight Analyzer data contracts, schema version 1.15.0. ESKİ SÜRÜM: artık üretilmiyor; yalnızca 2.0.0 öncesinde dışa aktarılmış dosyaları (schema_version 1.x) doğrulamak için duruyor. Güncel şema: fight-analyzer.v2.schema.json.",
   "properties": {
     "AnalysisExport": {
       "$ref": "#/$defs/AnalysisExport"
@@ -9519,6 +9519,7 @@
   },
   "title": "FightAnalyzerContracts",
   "type": "object",
+  "x-deprecated": true,
   "x-keypoint-order": [
     "nose",
     "left_eye",
@@ -9538,5 +9539,6 @@
     "left_ankle",
     "right_ankle"
   ],
-  "x-schema-version": "1.15.0"
+  "x-schema-version": "1.15.0",
+  "x-superseded-by": "fight-analyzer.v2.schema.json"
 }

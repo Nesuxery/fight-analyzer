@@ -4,8 +4,8 @@ import { navigate } from "../../app/router";
 import type {
   CorrectionList,
   EventTimeline,
-  Scorecards,
   Job,
+  JudgingResult,
   MomentumTimeline,
   MotionTimeline,
   RoundEdits,
@@ -119,9 +119,9 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
   // Which stretch of the bout the side panels refer to (the momentum is always the playhead value).
   const [wantedScope, setScope] = useState<Scope>({ kind: "playhead" });
   const [problem, setProblem] = useState<string | null>(null);
-  const [scorecards, setScorecards] = useState<Scorecards | null>(null);
-  const [scProblem, setScProblem] = useState<string | null>(null);
-  const [scVersion, setScVersion] = useState(0);
+  const [judged, setJudged] = useState<JudgingResult | null>(null);
+  const [judgingProblem, setJudgingProblem] = useState<string | null>(null);
+  const [judgingVersion, setJudgingVersion] = useState(0);
   // Everything below refers to the presented frame: snap.time is its media time.
   const frame = frameAt(snap.time, video.fps, video.frame_count);
   const poses = usePoseFrames(job.job_id, video.frame_count, tracking.cache_key);
@@ -170,18 +170,19 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
     return () => c.abort();
   }, [job.job_id, scoringKey]);
 
-  // AI scorecards: computed by the server from the cached analysis, the match details and the rounds in effect
+  // AI judging (ABC 2025): computed by the server from the effective analysis, the match details and the
+  // rounds in effect (from memory when none of them changed)
   const matchKey = JSON.stringify([job.match ?? null, job.bout.scheduled_rounds, job.bout.round_length_s,
                                    job.rounds.map((r) => [r.index, r.start_frame, r.end_frame])]);
   useEffect(() => {
     if (!eventsKey) return;
     const c = new AbortController();
-    setScProblem(null);
-    api.scorecards(job.job_id, c.signal).then(setScorecards, (e: unknown) => {
-      if (!c.signal.aborted) setScProblem(e instanceof Error ? e.message : String(e));
+    setJudgingProblem(null);
+    api.judging(job.job_id, c.signal).then(setJudged, (e: unknown) => {
+      if (!c.signal.aborted) setJudgingProblem(e instanceof Error ? e.message : String(e));
     });
     return () => c.abort();
-  }, [job.job_id, eventsKey, scoringKey, matchKey, scVersion]);
+  }, [job.job_id, eventsKey, scoringKey, correctionsKey, matchKey, judgingVersion]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -252,7 +253,7 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
   const shownEvents = useMemo(() => tEvents.filter((e) => !e.deleted), [tEvents]);
   const savedCorrection = (updated: Job) => {
     setFresh(updated);
-    setScVersion((n) => n + 1);
+    setJudgingVersion((n) => n + 1);
   };
   const editing: EventEditing = {
     onEdit: (id) => {
@@ -331,7 +332,7 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
     setRoundProblem(null);
     api.setRounds(job.job_id, edits).then((updated) => {
       setFresh(updated);
-      setScVersion((n) => n + 1);
+      setJudgingVersion((n) => n + 1);
     }, (e: unknown) => setRoundProblem(e instanceof Error ? e.message : String(e))).finally(() => setRoundBusy(false));
   };
   const roundEditing: RoundEditing = {
@@ -524,8 +525,8 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
                          fps={video.fps} clock={clock} time={snap.time} names={names} />
           </div>
         ) : tab === "judging" ? (
-          <JudgingPanel job={job} sc={scorecards} problem={scProblem} frame={frame} clock={clock}
-                        onSaved={() => setScVersion((n) => n + 1)} onJob={setFresh} />
+          <JudgingPanel job={job} result={judged} problem={judgingProblem} frame={frame} clock={clock} events={events}
+                        onSaved={() => setJudgingVersion((n) => n + 1)} onJob={setFresh} />
         ) : (
           <ExportPanel job={job} />
         )}

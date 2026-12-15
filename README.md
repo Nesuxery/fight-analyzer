@@ -240,7 +240,9 @@ data/                   çalışma verisi (git dışı):
   kalan süre" ve geçmiş listesindeki sonuç, sonucun anına (onaylı durdurmanın raunt sonu, yoksa
   videonun sonu) gelince açılır. "İzlenen" gösterilen en ileri karedir (oynatma ya da atlama).
   Zaman çizelgesi, olaylar, momentum ve istatistikler bütün kalır. Karar satırında "Sonucu göster"
-  / "Sonucu gizle"; sayfa başlığında yalnızca adlar.
+  / "Sonucu gizle"; sonucun anında ya da ötesinde yeniden gizlemek izleneni sıfırlar ve videoyu
+  sonucun açıldığı raundun başına götürür (sonuç ancak yeniden oynatılınca açılır). Sayfa başlığında
+  yalnızca adlar.
 - **Karar kartı** (v2 Bölüm 5.4): oynatma sonucun anına gelince videonun üstünde açılır (onaylı
   durdurmada video orada durur): kazanan, yöntem ve süre, üç hakemin toplamı (sayarak gelir;
   durdurmada "R1 sonuna kadar"), "Neden kazandı?", güven ve "AI tahmini — resmi sonuç değildir".

@@ -365,7 +365,13 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
   const end = useMemo(() => endFrame(judged, job.rounds, lastFrame, Math.round(video.fps / 2)),
                       [judged, job.rounds, lastFrame, video.fps]);
   const steps = useMemo(() => revealSteps(job.rounds, end), [job.rounds, end]);
-  const { reveal, whole, show: showResult, hide: hideResult } = useReveal(job.job_id, frame, steps, end);
+  const { reveal, whole, show: showResult, hide: hideResult } = useReveal(job.job_id, frame, steps, end, job.rounds);
+  // hiding again past the result's moment goes back to the start of the round it opens in
+  const rehideResult = () => {
+    setCardOpen(false);
+    const rewind = hideResult();
+    if (rewind !== null) clock.seek((rewind + 0.5) / video.fps);
+  };
   const shownCells = useMemo(() => gateCells(cells, job.rounds, reveal, end), [cells, job.rounds, reveal, end]);
   const revealView: RevealView = { whole, round: (n) => roundShown(n, job.rounds, reveal, end), onShow: showResult };
 
@@ -531,7 +537,7 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
                     if (r) clock.seek((r.start_frame + 0.5) / video.fps);
                   }} />
       {judged && <DecisionLine result={judged} names={names} demo={false} onConfirm={() => toTab("summary")}
-                               reveal={{ whole, onShow: showResult, onHide: () => { setCardOpen(false); hideResult(); } }}
+                               reveal={{ whole, onShow: showResult, onHide: rehideResult }}
                                onCard={() => setCardOpen(true)} />}
       <div className="result__stage">
         {job.outdated.length > 0 && (

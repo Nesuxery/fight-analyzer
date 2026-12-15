@@ -1672,7 +1672,7 @@ export const REVEAL_LABELS = {
   hiddenHelp: "Raunt kartları raunt bittikçe, maçın sonucu sonuna gelince açılır.",
   show: "Sonucu göster",
   hide: "Sonucu gizle",
-  hideTitle: "Sonucu yeniden gizle: izlenen kısım sıfırlanır, kartlar oynattıkça yeniden açılır.",
+  hideTitle: "Sonucu yeniden gizle: izlenen kısım sıfırlanır, kartlar oynattıkça yeniden açılır. Sonucun ötesindeysen video sonucun açıldığı raundun başına döner.",
   cell: "Sonuç gizli: raundun sonunu izleyince görünür.",
   totals: "Sonuç gizli: toplamlar maçın sonunda görünür.",
   round: "İzleyince görünür",

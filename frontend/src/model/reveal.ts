@@ -82,6 +82,30 @@ export function watch(r: Reveal, frame: number, steps: readonly number[]): { rev
 /** "Sonucu gizle" again: nothing counts as watched until the playhead moves. */
 export const rehide = (r: Reveal): Reveal => ({ ...r, hide: true, watched: 0 });
 
+/** The start of the round the whole result opens in (the last round starting by the result's
+ * moment: a stoppage's round, else the last round); the video's start without rounds. */
+export function revealRoundStart(rounds: readonly RoundSpan[], end: number): number {
+  return rounds.filter((r) => r.start_frame <= end)
+    .reduce((m, r) => Math.max(m, r.start_frame), 0);
+}
+
+/** "Sonucu gizle" again with the playhead at `frame`: nothing counts as watched, and past the
+ * result's moment the playback goes back to the start of the round the result opens in, so the
+ * result opens again only when it is played through (user decision, 16 Dec 2026). `rewind`: the
+ * frame to go to, null when the playhead stays. */
+export function rehideAt(r: Reveal, frame: number, rounds: readonly RoundSpan[], end: number):
+  { reveal: Reveal; rewind: number | null } {
+  return { reveal: rehide(r), rewind: frame >= end ? revealRoundStart(rounds, end) : null };
+}
+
+/** After a rewind, a frame at or past `guard` (the result's moment) is not watched until the
+ * playback has been back before it: the video may still present a frame from before the rewind.
+ * Once a frame before the moment is shown the guard is gone, and going past it counts again. */
+export function passGuard(guard: number | null, frame: number): { guard: number | null; counts: boolean } {
+  if (guard === null) return { guard: null, counts: true };
+  return frame >= guard ? { guard, counts: false } : { guard: null, counts: true };
+}
+
 /** Whether the history list may show an analysis' result: off, or watched up to the end that its
  * result screen last computed (an analysis never opened stays hidden). */
 export const storedWhole = (r: Reveal): boolean => !r.hide || (r.end !== null && r.watched >= r.end);

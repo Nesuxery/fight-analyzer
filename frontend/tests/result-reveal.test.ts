@@ -9,8 +9,11 @@ import {
   endFrame,
   gateCells,
   parseReveal,
+  passGuard,
   rehide,
+  rehideAt,
   revealKey,
+  revealRoundStart,
   revealSteps,
   roundShown,
   serializeReveal,
@@ -172,4 +175,50 @@ test("the judging tab: mirror rows from the round's features, the phase split as
   assert.deepEqual(shares.map((s) => [s.key, s.share]), [["distance", 0.4], ["clinch", 0.1], ["ground", 0.3], ["unknown", 0.2]]);
   assert.deepEqual(phaseShares(null), []);
   assert.deepEqual(phaseShares({ distance_s: 0, clinch_s: 0, ground_s: 0, scramble_s: 0, unknown_s: 0, hidden_s: 0 }), []);
+});
+
+test("hiding again past the result's moment goes back to the start of the round it opens in", () => {
+  const seen = { hide: false, watched: 3200, end: LAST };
+  // a decision: the result opens at the video's end, in the last round (R3 starts at 2200)
+  assert.equal(revealRoundStart(SPANS, LAST), 2200);
+  assert.deepEqual(rehideAt(seen, LAST, SPANS, LAST), { reveal: { hide: true, watched: 0, end: LAST }, rewind: 2200 });
+  // a stoppage in R2 (its end 1999 is the moment): back to R2's start, also from the post-fight footage
+  assert.equal(rehideAt(seen, 1999, SPANS, 1999).rewind, 1200);
+  assert.equal(rehideAt(seen, 3000, SPANS, 1999).rewind, 1200);
+  // before the moment the playhead stays: the result opens only when it is played through anyway
+  assert.equal(rehideAt(seen, 1500, SPANS, LAST).rewind, null);
+  assert.equal(rehideAt(seen, 1998, SPANS, 1999).rewind, null);
+  // without rounds: from the video's start
+  assert.equal(rehideAt(seen, LAST, [], LAST).rewind, 0);
+  assert.equal(revealRoundStart([], LAST), 0);
+});
+
+test("after the rewind a frame still shown from before it does not open the result again", () => {
+  const steps = revealSteps(SPANS, 1999); // a stoppage in R2
+  let guard: number | null = 1999; // set by hiding again past the moment
+  let r = rehide({ hide: true, watched: 2400, end: 1999 });
+  const show = (frame: number) => {
+    const g = passGuard(guard, frame);
+    guard = g.guard;
+    if (g.counts) r = watch(r, frame, steps).reveal;
+  };
+  show(2401); // the video presents one more frame of the old position before the seek lands
+  assert.equal(r.watched, 0);
+  assert.equal(shownWhole(r, 1999), false);
+  show(1200); // the rewind: R2's start
+  assert.equal(guard, null);
+  assert.equal(r.watched, 1200);
+  assert.deepEqual(gateCells(stripCells(result([round(1), round(2, { status: "partial" })], {
+    type: "finish", winner: "blue", method: "ko_tko", round: 2, time_s: 212, user_confirmed: true }), 3),
+    SPANS, r, 1999).map((c) => c.kind), ["score", "hidden", "hidden"]); // R1 stays, R2 and the result wait
+  show(1998);
+  assert.equal(shownWhole(r, 1999), false);
+  show(1999); // played through: open again
+  assert.equal(shownWhole(r, 1999), true);
+  // once back before the moment, skipping past it counts again (a skip is watching, answer 1)
+  guard = null;
+  r = rehide(r);
+  show(1500);
+  show(3000);
+  assert.equal(shownWhole(r, 1999), true);
 });

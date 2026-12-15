@@ -1,7 +1,7 @@
 # Proje notları: önemli kararlar ve kalan işler
 
-Son güncelleme: 6 Aralık 2026 (v2 Bölüm 5b: karar kartı, "Sonucu gizle", Hakem kartları sekmesi; şema
-2.2.0, motor 3; ayrıntı "Sonuç deneyimi (v2 Bölüm 5)" başlığında). Ayrıntılı
+Son güncelleme: 16 Aralık 2026 (v2 Bölüm 5b onaylandı ve yeniden gizleme düzeltildi; sıradaki (c),
+notlar "(c) için notlar"da; ayrıntı "Sonuç deneyimi (v2 Bölüm 5)" başlığında). Ayrıntılı
 teknik açıklama [README.md](README.md), kullanım [docs/KULLANIM.md](docs/KULLANIM.md).
 v2 kuralları kökteki [CLAUDE.md](CLAUDE.md) dosyasında; bu notlarla çeliştiği yerde
 CLAUDE.md geçerlidir.
@@ -1377,8 +1377,13 @@ maddeleri ve yukarıdaki notlar. Şema **2.2.0**, motor sürümü **3**.
     "kısmi" / "bitişte kalan süre" (Özet'te ve seçim ekranında), geçmiş satırı.
   - Gizliyken şerit, Özet listesi ve Hakem kartları planlanan her rauntu gösterir: motor rauntları
     durdurmaya kadar listelediği için eksik satır bitişi ele verirdi (incelemede bulundu).
-  - "Sonucu göster" ve "Sonucu gizle" karar satırında. Yeniden gizlemek izleneni sıfırlar; oynatma
-    anı sonucun anının ötesindeyse ilk hareketle yine açılır (tasarım gereği).
+  - "Sonucu göster" ve "Sonucu gizle" karar satırında. Yeniden gizlemek izleneni sıfırlar. Oynatma
+    anı sonucun anındaysa ya da ötesindeyse video sonucun açıldığı raundun başına döner
+    (`rehideAt`, `revealRoundStart`: durdurmada durduğu raunt, kararda son raunt, raunt yoksa videonun
+    başı). Sonuç ancak yeniden oynatılarak geçilince açılır (kullanıcı düzeltmesi, 16 Aralık 2026).
+    Geri dönüşten sonra sonucun anını ve ötesini gösteren kareler, oynatma o anın gerisine inene
+    kadar sayılmaz (`passGuard`). Video geri dönüş tamamlanmadan eski konumdan bir kare daha
+    gösterebilir. Gerisine indikten sonra ileri atlamak yine sayılır (cevap 1).
   - Sayfa başlığı en fazla adlar: "Kırmızı – Mavi · Fight Analyzer".
   - Bütün kalanlar (karar 1-A): zaman çizelgesi (dışlanan "Maç sonrası" bölümü ve ipucu dahil), olay
     listesi, momentum, istatistikler, Veri kalitesi.
@@ -1473,8 +1478,18 @@ maddeleri ve yukarıdaki notlar. Şema **2.2.0**, motor sürümü **3**.
   1,3:1 "Geçiş" dilimi; Ayrıntı düğmesinin adı ve başlık düzeyi; veri kalitesinde %10 sınırı ve
   ulaşılamayan yedek yol; sahne regex'i; kare önbelleğinde Windows yarışı. Tasarım gereği ya da
   ulaşılamaz bulunanlar: oynatırken ileri atlamanın kartı açması, sonun ötesinde yeniden gizlemenin
-  hemen açılması, aynı ekranda iş değişimi, `/judging/outcome`'ın maliyeti, şemada varsayılanlı
-  alanların "required" görünmesi.
+  hemen açılması (onaydan sonra düzeltildi: geri dönüş), aynı ekranda iş değişimi, `/judging/outcome`'ın
+  maliyeti, şemada varsayılanlı alanların "required" görünmesi.
+- **(b) onayı ve yanıtlar (16 Aralık 2026):** (b) onaylandı.
+  1. "İzlenen" tanımı kalır: gösterilen en ileri kare; ileri atlamak da sayılır.
+  2. "Tekrar izle" başlangıçları uygun: durdurmada 10 sn öncesi, kararda ilk rauntun başı.
+  - Düzeltme: sonucun ötesindeyken "Sonucu gizle", izleneni sıfırlayıp videoyu sonucun açıldığı
+    raundun başına götürür (yukarıda). Testler `result-reveal.test.ts`'te (8): geri dönüş noktası
+    (karar, durdurma, maç sonrası, raunt yok), anın gerisinde geri dönüş olmaması, geri dönüşten
+    sonra eski konumdan gelen karenin sonucu açmaması, yeniden oynatılınca açılması, gerisine
+    indikten sonra atlamanın sayılması. Demo'da denendi: 05:00'ten R1'in başına (00:00) döndü,
+    sonuç gizlendi, kart kapandı. Gerçek videoda aynı kanca ve saat çağrısı var. Oturum penceresi
+    açık olmadığından (bölme gizli, video kare bildirmiyor) oynatmayla denenemedi.
 - **Bilinen sınırlar:**
   - Kareler ilk istekte 0,6–1,5 sn sürer (cv2 ile anahtar kareden çözme).
   - Geçmiş satırı, sonucun anını sonuç ekranının son hesabından okur. Bitiş ekran dışında
@@ -1497,6 +1512,32 @@ maddeleri ve yukarıdaki notlar. Şema **2.2.0**, motor sürümü **3**.
   (gizleme kuralıyla aynı mantık: raunt sonu, sonucun anı).
 - Kullanıcı kartı ve resmi sonuç kişiye aittir: `FighterId` ile saklanır, `swap_corners`'a eklenir,
   testlenir.
+- Resmi sonuç ayrı kayıttır, AI kartlarını değiştirmez; bitiş girilmemişse "Bitişi resmi sonuçtan
+  uygula" düğmesi (karar 3-A). Kullanıcı kartı ve resmi sonuç da sonucu gösterir. "Sonucu gizle"
+  açıkken AI sonucu nasıl açılıyorsa öyle açılmalı ya da kullanıcının kendi girdisi olduğu için hep
+  görünür olmalı: (c) planında sorulacak.
+- PDF Pillow ile raster (A4, 300 dpi; karar 4-A), skor kartı her zaman açık temada. Yazı tipi Windows
+  yazı tiplerinden (MP4 metni gibi), Inter yalnızca woff2.
+- Şema bir küçük sürüm daha artar (2.3.0): `AnalysisExport`'a kullanıcı kartı ve resmi sonuç,
+  `ExportOptions.scoreboard`.
+- **Onaylı plandaki (c) maddeleri (5 Aralık 2026 planı):**
+  1. Kendi kartın: her raunt için 10-10, 10-9, 10-8 ya da 10-7 ve kazanan. Kazanan `FighterId`
+     olarak saklanır (taraf değiştirmede kişiyle taşınır, `swap_corners`'a eklenir ve testlenir).
+     AI hakemlerin yanında gösterilir; farklı rauntlar vurgulanır.
+  2. Resmi sonuç: yöntem, kazanan, raunt, zaman ve isteğe bağlı üç resmi hakem kartı (raunt bazında,
+     isimli olabilir). AI ile uyum özeti: kazanan, yöntem, raunt bazında uyum, toplamlar. Taraf
+     değiştirmede kişiyle taşınır; Bölüm 6 için JSON'a girer.
+  3. Raunt kartından girişler: "Kesinti ekle" (dövüşçü, puan, not; raunt otomatik dolar) ve "Görünür
+     hasar ekle" (mevcut düzeltme akışı).
+  4. Dışa aktarma:
+     - anında indirmeler: skor kartı PNG ve PDF (her zaman açık tema, Pillow, yeni bağımlılık yok),
+       raunt istatistikleri CSV, hakem sonucu JSON;
+     - MP4'e isteğe bağlı "Skor şeridi" katmanı (`ExportOptions.scoreboard`, varsayılan kapalı);
+       hücreler videoda raunt bittikçe dolar;
+     - `AnalysisExport`'a kullanıcı kartı ve resmi sonuç; şema 2.3.0.
+- (c) yeni bir oturumda başlayacak. Başlangıç: bu bölüm, yukarıdaki "Plana kullanıcı yanıtları"
+  (3-A, 4-A, 5-B) ve CLAUDE.md "Puanlama yeri". Çalışma düzeni aynı: önce kod okunur ve plan çıkarılır;
+  onaydan sonra kod; aşama sonunda commit, notlar, rapor.
 
 ### Sonraki oturumlar için başlangıç notu (27 Kasım 2026)
 (b) onaylandı; 3b kararları uygulandı (yukarıda) ve onaylandı (27 Kasım 2026); gizli rakip tahmini

@@ -191,7 +191,7 @@ function DemoView({ data, state, clock, actions }: {
   // "Sonucu gizle" and the decision card, as on a real analysis (the Demo's own preference)
   const end = useMemo(() => endFrame(judged, DEMO_ROUNDS, DEMO_LAST, Math.round(DEMO_FPS / 2)), [judged]);
   const steps = useMemo(() => revealSteps(DEMO_ROUNDS, end), [end]);
-  const { reveal, whole, show: showResult, hide: hideResult } = useReveal("demo", frame, steps, end);
+  const { reveal, whole, show: showResult, hide: hideResult } = useReveal("demo", frame, steps, end, DEMO_ROUNDS);
   const revealView: RevealView = { whole, round: (n) => roundShown(n, DEMO_ROUNDS, reveal, end), onShow: showResult };
   const [cardOpen, setCardOpen] = useState(false);
   const cardOpenRef = useRef(false);
@@ -264,7 +264,11 @@ function DemoView({ data, state, clock, actions }: {
                   totals={stripTotals(judged)} totalsHidden={!whole} current={current}
                   demo actions={actions} onRound={() => clock.seek(0)} />
       {judged && <DecisionLine result={judged} names={data.names} demo
-                               reveal={{ whole, onShow: showResult, onHide: () => { setCardOpen(false); hideResult(); } }}
+                               reveal={{ whole, onShow: showResult, onHide: () => {
+                                 setCardOpen(false);
+                                 const rewind = hideResult();
+                                 if (rewind !== null) clock.seek((rewind + 0.5) / DEMO_FPS);
+                               } }}
                                onCard={() => setCardOpen(true)} />}
       <div className="result__stage">
         <VideoStage frame={data.frame} getTime={getTime} draw={draw} label={R.demoStage}>

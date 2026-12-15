@@ -104,7 +104,8 @@ saklanır. Video ve üzerindeki iskelet ve efekt renkleri iki temada aynıdır.
    raundun kartları o raundun sonunu gösterdiğinizde, maçın sonucu ve toplamlar sonucun
    anına (onaylı bitişin raunt sonu, yoksa videonun sonu) geldiğinizde açılır; o ana kadar
    karar satırında "Sonuç gizli" yazar. "Sonucu göster" hepsini hemen açar, "Sonucu gizle"
-   yeniden gizler (izlenen kısım sıfırlanır). Tercih analiz başına hatırlanır; geçmiş
+   yeniden gizler (izlenen kısım sıfırlanır; sonucu geçmişseniz video sonucun açıldığı
+   raundun başına döner, sonuç ancak yeniden oynatılınca açılır). Tercih analiz başına hatırlanır; geçmiş
    listesinde de sonuç ancak açıldıysa görünür. Zaman çizelgesi, olaylar ve istatistikler
    her zaman bütündür. Sonucun anına gelince videonun üstünde **karar kartı** açılır:
    kazanan, yöntem ve süre, üç hakemin toplamı, kısa gerekçe ve güven; "Kartları incele",

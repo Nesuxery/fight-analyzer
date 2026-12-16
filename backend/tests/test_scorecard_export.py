@@ -132,9 +132,18 @@ def test_the_strip_fills_round_by_round_and_the_totals_at_the_result():
     assert [c.kind for c in cells] == ["score", "stopped", "not_fought"] and totals
     assert board.state_key(2998) < board.state_key(2999) < board.state_key(5899) == board.state_key(8999)
 
-    decision = scoreboard.board(fixture_result(FIXTURE["cases"][0]), SPANS, FIXTURE["last_frame"], 29.97)
-    assert decision.end == 8999 - 15  # the video's last half second (rounded like the browser)
-    assert decision.at(8799)[0][2].kind == "score" and not decision.at(8799)[1]
+    # a decision: on the video the totals open at the end of the last round (user decision, 16 Dec 2026), the
+    # result screen waits for the video's last half second
+    res = fixture_result(FIXTURE["cases"][0])
+    decision = scoreboard.board(res, SPANS, FIXTURE["last_frame"], 29.97)
+    assert decision.end == 8799 and scoreboard.end_frame(res, SPANS, FIXTURE["last_frame"], 15) == 8999 - 15
+    assert [c.kind for c in decision.at(8798)[0]] == ["score", "score", "hidden"] and not decision.at(8798)[1]
+    assert [c.kind for c in decision.at(8799)[0]] == ["score", "score", "score"] and decision.at(8799)[1]
+    # a technical decision too (its last listed round); an incomplete recording still waits for the video's end
+    technical = scoreboard.board(fixture_result(FIXTURE["cases"][6]), SPANS, FIXTURE["last_frame"], 30)
+    assert technical.end == 8799
+    incomplete = scoreboard.board(fixture_result(FIXTURE["cases"][7]), SPANS, FIXTURE["last_frame"], 30)
+    assert incomplete.end == 8999 - 15
 
 
 def _metrics(n: int) -> FrameMetrics:

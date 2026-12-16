@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { api } from "../../api/client";
 import type {
   DecisionType, FighterId, FinishMethod, Job, JudgingResult, OfficialResult,
@@ -135,6 +135,7 @@ export function OfficialPanel({ job, result, names, whole, onShow, onJob, onSave
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const errId = useId();
   const run = (p: Promise<Job>, after?: () => void) => {
     setBusy(true);
     setProblem(null);
@@ -221,13 +222,18 @@ export function OfficialPanel({ job, result, names, whole, onShow, onJob, onSave
                 <input type="text" maxLength={60} value={name} placeholder={L.judgeLabel(k + 1)} aria-label={L.judgeName(k + 1)}
                        onChange={(e) => setDraft({ ...draft, names: draft.names.map((x, i) => (i === k ? e.target.value : x)) })} />
                 {draft.scores[k]!.map((text, rr) => {
+                  // only the scores a judge gives a round; an invalid one says so right under its box
                   const bad = parseScore(text) === null;
+                  const id = `${errId}-${k}-${rr}`;
                   return (
-                    <input key={rr} type="text" inputMode="numeric" className={`official__score num${bad ? " is-bad" : ""}`}
-                           value={text} aria-label={L.judgeScore(k + 1, rr + 1)} aria-invalid={bad || undefined}
-                           title={bad ? L.badScore : undefined}
-                           onChange={(e) => setDraft({ ...draft, scores: draft.scores.map((row, i) => (i !== k ? row
-                             : row.map((x, j) => (j === rr ? e.target.value : x)))) })} />
+                    <span key={rr} className="official__cell">
+                      <input type="text" inputMode="numeric" className={`official__score num${bad ? " is-bad" : ""}`}
+                             value={text} aria-label={L.judgeScore(k + 1, rr + 1)} aria-invalid={bad || undefined}
+                             aria-describedby={bad ? id : undefined}
+                             onChange={(e) => setDraft({ ...draft, scores: draft.scores.map((row, i) => (i !== k ? row
+                               : row.map((x, j) => (j === rr ? e.target.value : x)))) })} />
+                      {bad && <small id={id} className="official__err">{L.badScore}</small>}
+                    </span>
                   );
                 })}
               </div>

@@ -7,7 +7,9 @@ model/reveal.ts → endFrame, roundShown):
   cell shows the method and the time, the rounds after it were not fought ("yapılmadı");
 - on the video a round's cell fills once its last frame has played; the totals, the stopped round and
   the rounds after it once the result's moment has played: the end of the stopped round, else the
-  video's last half second (a video may stop a frame short of its stated length).
+  video's last half second (a video may stop a frame short of its stated length). The MP4 differs in one
+  place (user decision, 16 Dec 2026): a bout the cards decided opens its totals at the end of its last
+  round (`video_end_frame`), so the viewer sees them; the result screen waits for the video's end.
 shared/fixtures/stoppage.json checks the cells against the browser's.
 """
 
@@ -17,7 +19,15 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
-from fight_analyzer.contracts import Corner, FinishMethod, JudgedRound, JudgingResult, ReasonCode, RoundStatus
+from fight_analyzer.contracts import (
+    Corner,
+    FinishMethod,
+    JudgedRound,
+    JudgingResult,
+    OutcomeType,
+    ReasonCode,
+    RoundStatus,
+)
 from fight_analyzer.judging.outcome import Stoppage, stoppage
 
 CellKind = Literal["score", "unmeasured", "split", "not_scored", "stopped", "not_fought", "hidden"]
@@ -121,6 +131,21 @@ def end_frame(result: JudgingResult, spans: Sequence[Span], last_frame: int, tai
     return min(span.end_frame, last_frame) if span is not None else max(0, last_frame - tail)
 
 
+DECIDED_BY_CARDS = frozenset({OutcomeType.decision, OutcomeType.technical_decision})
+
+
+def video_end_frame(result: JudgingResult, spans: Sequence[Span], last_frame: int, tail: int = 0) -> int:
+    """The result's moment on the exported video: as `end_frame`, but a bout the cards decided
+    (a decision, a technical decision) opens its totals at the end of the last round the engine lists
+    (user decision, 16 Dec 2026: at the video's end they would show for half a second)."""
+    if result.outcome.type in DECIDED_BY_CARDS:
+        listed = {r.index for r in result.rounds}
+        last = max((s.end_frame for s in spans if s.index in listed), default=None)
+        if last is not None:
+            return min(last, last_frame)
+    return end_frame(result, spans, last_frame, tail)
+
+
 def round_shown(index: int, spans: Sequence[Span], frame: int, end: int) -> bool:
     """Whether a round's cell is shown once `frame` has played (model/reveal.ts → roundShown with
     "Sonucu gizle" on and the frame as the furthest watched)."""
@@ -168,4 +193,5 @@ def half_second(fps: float) -> int:
 def board(result: JudgingResult, spans: Sequence[Span], last_frame: int, fps: float) -> Board:
     t, through = totals(result)
     return Board(cells=tuple(cells(result)), totals=tuple(t), through=through, spans=tuple(spans),
-                 end=end_frame(result, spans, last_frame, half_second(fps)), demo=result.data_origin.value == "demo")
+                 end=video_end_frame(result, spans, last_frame, half_second(fps)),
+                 demo=result.data_origin.value == "demo")

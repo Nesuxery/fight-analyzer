@@ -1587,7 +1587,8 @@ maddeleri ve yukarıdaki notlar. Şema **2.3.0**, motor sürümü **4**.
   - Durdurulan rauntta (sonuç açıkken) seçim yerine "—"; Demo'da sütun yok (iş kaydı yok).
 - **Resmi sonuç** (`OfficialPanel.tsx`, `model/official.ts`; Özet'te Maç bilgilerinin altında):
   - Form: yöntem, kazanan (kararda "Yok (beraberlik)"), karar türü, raunt ve süre, üç hakemin adı ve
-    raunt skorları ("10-9" kırmızı önce; okunamayan kutu işaretlenir, kayıt kapanır).
+    raunt skorları (tek kutu, kırmızı önce: yalnızca 10-10, 10-9, 10-8, 10-7 ve tersleri; geçersizse
+    kutunun altında uyarı, kayıt kapanır; sunucu da aynı kuralla denetler, `OfficialJudge`).
   - Görünüm: resmi sonuç satırı, kartlar ve toplamları, **AI ile uyum**: kazanan ve yöntem (aynı / farklı /
     AI kesin sonuç vermedi / "senin girdin (AI tahmini değil)": onaylı bitişte AI'nın bitişi kullanıcının
     girdisidir), raunt raunt aynı kazanan (resmi panel = raundu puanlayan resmi hakemlerin çoğunluğu;
@@ -1656,8 +1657,15 @@ maddeleri ve yukarıdaki notlar. Şema **2.3.0**, motor sürümü **4**.
     veri dosyası; skor kartında var).
 - **Bilinen sınırlar:** gizliyken AI'nın listelemediği bir raunda (ör. bitiş önerisinden sonra) girilen puan,
   sonuç açılınca tabloda görünmez ve toplama girmez (gizleyince yeniden düzenlenebilir); önizleme ilk istekte ≈ 1 sn; skor kartı ve şerit Windows yazı tiplerini kullanır;
-  MP4'te kararla biten maçta toplamlar videonun son yarım saniyesinde açılır (gizleme kuralıyla aynı);
-  kendi kartı Demo'da yok; resmi skor kutuları kırmızı önce yazılır (iki ayrı seçim yerine tek alan).
+  kendi kartı Demo'da yok.
+- **(c) onayı ve yanıtlar (16 Aralık 2026):** (c) onaylandı.
+  1. MP4'te kararla (ya da teknik kararla) biten maçta toplamlar son raundun bitişinde açılır
+     (`export/scoreboard.py` → `video_end_frame`; motorun listelediği son raunt). Sonuç ekranındaki gizleme
+     kuralı değişmedi (videonun sonu); eksik kayıtta MP4 de videonun sonunu bekler. Testi var.
+  2. Resmi skorlar tek kutuda kalır, ama yalnızca hakemin verebileceği skorlar kabul edilir: 10-10, 10-9,
+     10-8, 10-7 ve tersleri (9-10, 8-10, 7-10). Geçersiz skorun uyarısı kutunun hemen altında
+     (`aria-describedby` ile bağlı). Tarayıcıda `model/official.ts` → `parseScore`, sunucuda `OfficialJudge`
+     (kendi kartla aynı doğrulama, `_judge_scores`). Kesinti sonrası 9-9 gibi skorlar artık girilemez.
 
 ### Sonraki oturumlar için başlangıç notu (27 Kasım 2026)
 (b) onaylandı; 3b kararları uygulandı (yukarıda) ve onaylandı (27 Kasım 2026); gizli rakip tahmini

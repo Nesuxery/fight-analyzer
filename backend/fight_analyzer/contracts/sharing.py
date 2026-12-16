@@ -37,7 +37,8 @@ class ExportOptions(Contract):
     others: bool = Field(default=False, description="Other people (referee, spectators) in grey.")
     scoreboard: bool = Field(default=False, description=(
         "The AI score strip under the top band: a round's cell fills once its end has played, the totals and the "
-        "ending at the result's moment (as 'Sonucu gizle' opens them). Off by default (schema 2.3.0)."))
+        "ending at the result's moment (as 'Sonucu gizle' opens them; a bout the cards decided at the end of its "
+        "last round). Off by default (schema 2.3.0)."))
 
 
 class ExportRequest(Contract):

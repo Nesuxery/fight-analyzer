@@ -43,10 +43,15 @@ def test_an_official_result_is_consistent():
     OfficialResult(method="decision", decision_type="split_draw")
     OfficialResult(method="decision")  # a draw without its type
     OfficialResult(method="accidental_foul", winner=R, round=3, decision_type="unanimous")
-    # an official card as published: deductions included (9-9, 10-8 by a deduction)
+    # an official card takes the scores a judge gives a round, for either fighter (user decision, 16 Dec 2026)
     OfficialResult(method="decision", winner=R, judges=[{"name": "A", "rounds": [
-        {"round": 1, "winner": None, "winner_points": 9, "loser_points": 9},
-        {"round": 2, "winner": R, "winner_points": 9, "loser_points": 8}]}])
+        {"round": 1, "winner": None, "loser_points": 10}, {"round": 2, "winner": R, "loser_points": 7},
+        {"round": 3, "winner": B, "loser_points": 9}]}])
+    for score in ({"winner": None, "winner_points": 9, "loser_points": 9},
+                  {"winner": R, "winner_points": 9, "loser_points": 8},
+                  {"winner": R, "loser_points": 6}):
+        with pytest.raises(ValueError):
+            OfficialResult(method="decision", judges=[{"rounds": [{"round": 1, **score}]}])
     for bad in ({"method": "unknown"}, {"method": "ko"}, {"method": "no_contest", "winner": R},
                 {"method": "decision", "winner": R, "decision_type": "majority_draw"},
                 {"method": "decision", "decision_type": "split"}, {"method": "submission", "winner": R,

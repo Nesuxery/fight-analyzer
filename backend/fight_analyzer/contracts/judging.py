@@ -154,6 +154,14 @@ def _unique_rounds(scores: list[RoundScore]) -> None:
         raise ValueError("each round can be scored once")
 
 
+def _judge_scores(scores: list[RoundScore]) -> None:
+    """10-10, 10-9, 10-8 or 10-7 for either fighter: the scores a judge gives a round."""
+    _unique_rounds(scores)
+    for s in scores:
+        if s.winner_points != 10 or not 7 <= s.loser_points <= 10:
+            raise ValueError("a round is scored 10-10, 10-9, 10-8 or 10-7")
+
+
 class UserScorecard(Contract):
     """'Kendi kartın' (v2 Bölüm 5.6): the user's own score of the rounds, as a judge scores them:
     10-10, 10-9, 10-8 or 10-7, before the referee's deductions (the interface takes those off like
@@ -163,22 +171,20 @@ class UserScorecard(Contract):
 
     @model_validator(mode="after")
     def _scores(self) -> UserScorecard:
-        _unique_rounds(self.rounds)
-        for s in self.rounds:
-            if s.winner_points != 10 or not 7 <= s.loser_points <= 10:
-                raise ValueError("a round is scored 10-10, 10-9, 10-8 or 10-7")
+        _judge_scores(self.rounds)
         return self
 
 
 class OfficialJudge(Contract):
-    """One official judge's card, as published (deductions included). Every round is optional."""
+    """One official judge's card as published: every round 10-10, 10-9, 10-8 or 10-7 for either fighter
+    (user decision, 16 Dec 2026), every round optional."""
 
     name: str | None = Field(default=None, max_length=60)
     rounds: list[RoundScore] = Field(default_factory=list, max_length=5)
 
     @model_validator(mode="after")
     def _scores(self) -> OfficialJudge:
-        _unique_rounds(self.rounds)
+        _judge_scores(self.rounds)
         return self
 
 

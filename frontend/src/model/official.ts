@@ -24,7 +24,9 @@ export const OFFICIAL_METHODS: readonly FinishMethod[] = ["decision", ...OFFICIA
                                                           "no_contest"];
 export const DRAW_TYPES: readonly DecisionType[] = ["unanimous_draw", "majority_draw", "split_draw"];
 
-/** "10-9" (red first) as points; "empty" for a blank field; null when it cannot be read. */
+/** "10-9" (red first) as points; "empty" for a blank field; null when it is not a score a judge gives
+ * a round: 10-10, 10-9, 10-8, 10-7 or the reverse (user decision, 16 Dec 2026; the server checks the
+ * same, contracts/judging.py OfficialJudge). */
 export function parseScore(text: string): Points | "empty" | null {
   const t = text.trim();
   if (t === "") return "empty";
@@ -32,7 +34,8 @@ export function parseScore(text: string): Points | "empty" | null {
   if (!m) return null;
   const red = Number(m[1]);
   const blue = Number(m[2]);
-  if (red > 10 || blue > 10) return null;
+  const low = Math.min(red, blue);
+  if (Math.max(red, blue) !== 10 || low < 7) return null;
   return { red, blue };
 }
 

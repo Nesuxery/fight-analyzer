@@ -164,7 +164,8 @@ saklanır. Video ve üzerindeki iskelet ve efekt renkleri iki temada aynıdır.
    seçip başlatın. İş arka planda çalışır; bu sırada videoyu izlemeye devam
    edebilirsiniz. Bitince MP4, CSV ve JSON indirme düğmeleri çıkar. İsteğe bağlı
    **Skor şeridi** (varsayılan kapalı) videonun üstüne AI hakem kartlarını işler: her
-   raundun hücresi raunt bitince dolar, toplamlar ve bitiş sonucun anında açılır.
+   raundun hücresi raunt bitince dolar, toplamlar ve bitiş sonucun anında açılır (kararla
+   biten maçta son raundun bitişinde).
    **Hemen indir** bölümündeki dosyalar o anda, ekrandaki sonuçtan hazırlanır: **skor
    kartı** (PNG ve PDF; A4, baskıya uygun, her zaman açık tema), **raunt
    istatistikleri** (CSV; raunt başına AI kartları, güven, veri kalitesi ve iki
@@ -249,7 +250,8 @@ girdiniz olduğu için "Sonucu gizle" açıkken de görünür; AI ile karşıla�
 raundun kartları açılınca görünür.
 
 **Resmi sonuç.** "Özet" sekmesinde resmi sonucu (yöntem, kazanan, raunt, süre ve
-isteğe bağlı üç resmi hakem kartı) girebilirsiniz. Ayrı bir kayıttır, AI kartlarını
+isteğe bağlı üç resmi hakem kartı; raunt skorları kırmızı köşe önce, yalnızca 10-10, 10-9,
+10-8, 10-7 ve tersleri) girebilirsiniz. Ayrı bir kayıttır, AI kartlarını
 değiştirmez; girildiyse **AI ile uyum** özeti çıkar (kazanan, yöntem, raunt raunt ve
 iki tarafın da puanladığı rauntlarda toplamlar). Maç bilgilerine bitiş girilmemişse
 **Bitişi resmi sonuçtan uygula** onu oraya yazar. "Sonucu gizle" açıkken resmi sonuç da

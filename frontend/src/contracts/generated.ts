@@ -1778,7 +1778,8 @@ export interface OfficialResult {
   winner: FighterId | null;
 }
 /**
- * One official judge's card, as published (deductions included). Every round is optional.
+ * One official judge's card as published: every round 10-10, 10-9, 10-8 or 10-7 for either fighter
+ * (user decision, 16 Dec 2026), every round optional.
  *
  * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
  * via the `definition` "OfficialJudge".
@@ -2178,7 +2179,7 @@ export interface ExportOptions {
    */
   others: boolean;
   /**
-   * The AI score strip under the top band: a round's cell fills once its end has played, the totals and the ending at the result's moment (as 'Sonucu gizle' opens them). Off by default (schema 2.3.0).
+   * The AI score strip under the top band: a round's cell fills once its end has played, the totals and the ending at the result's moment (as 'Sonucu gizle' opens them; a bout the cards decided at the end of its last round). Off by default (schema 2.3.0).
    */
   scoreboard: boolean;
   skeleton: boolean;

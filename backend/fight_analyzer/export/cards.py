@@ -5,7 +5,7 @@ rules as the interface (frontend/src/model/userCard.ts, model/official.ts):
   user entered come off it like on the AI cards (a point taken from the winner of a 10-9 makes it
   9-9, judging/rules.py → with_deductions);
 - its total counts the rounds the AI totals count (`counted_rounds`);
-- an official judge's card is entered as published (deductions included).
+- an official judge's card is entered as published: 10-10, 10-9, 10-8 or 10-7 for either fighter.
 """
 
 from __future__ import annotations

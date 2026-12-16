@@ -171,6 +171,9 @@ test("official round scores are typed red first and stored by fighter id", () =>
   assert.equal(parseScore(""), "empty");
   assert.equal(parseScore("11-9"), null);
   assert.equal(parseScore("10"), null);
+  // only the scores a judge gives a round, for either fighter (user decision, 16 Dec 2026)
+  for (const ok of ["10-10", "10-9", "10-8", "10-7", "9-10", "8-10", "7-10"]) assert.notEqual(parseScore(ok), null, ok);
+  for (const bad of ["9-9", "9-8", "10-6", "6-10", "8-8", "0-10"]) assert.equal(parseScore(bad), null, bad);
   assert.deepEqual(scoreOf(2, { red: 9, blue: 10 }), { round: 2, winner: "fighter_b", winner_points: 10, loser_points: 9 });
   assert.deepEqual(scoreOf(1, { red: 9, blue: 9 }), { round: 1, winner: null, winner_points: 9, loser_points: 9 });
   assert.deepEqual(judgeTotal({ name: null, rounds: [scoreOf(1, { red: 10, blue: 9 }), scoreOf(2, { red: 9, blue: 10 }),

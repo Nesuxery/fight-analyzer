@@ -65,8 +65,9 @@ from .montecarlo import EVEN, SPLIT, RoundDraws, draw_round, unseen_sigma
 from .round_input import ItemKind, RoundInput
 from .weights import Weights
 
-# 2: a stoppage's round is left off the totals; 3: the data quality badge (both 5 Dec 2026)
-ENGINE_VERSION = 3
+# 2: a stoppage's round is left off the totals; 3: the data quality badge (both 5 Dec 2026);
+# 4: the result names that round (JudgingResult.stopped_round, 16 Dec 2026)
+ENGINE_VERSION = 4
 FIGHTERS = (FighterId.fighter_a, FighterId.fighter_b)
 CORNERS = (Corner.red, Corner.blue)
 KEY_REASONS = (ReasonCode.ten_seven, ReasonCode.ten_eight_damage, ReasonCode.ten_eight_dominance, ReasonCode.damage,
@@ -291,8 +292,9 @@ def judge(case: Case, w: Weights, f: FeatureSettings) -> JudgingResult:
         listed.append(outcome.Listed(index=n, complete=status == RoundStatus.complete and card is not None,
                                      scored=card))
     result = outcome.decide(listed, case.ending, suggestion, scheduled, ids, w)
+    stop = outcome.stoppage_of(result, [r.index for r in judged])
     return JudgingResult(job_id=case.job_id, data_origin=case.data_origin, ruleset=w.ruleset,
                          engine_version=ENGINE_VERSION, weights_version=w.version, seed=w.monte_carlo.seed,
                          samples=w.monte_carlo.samples, scheduled_rounds=scheduled,
                          round_length_s=case.bout.round_length_s, rounds=judged, outcome=result,
-                         finish_suggestion=suggestion)
+                         finish_suggestion=suggestion, stopped_round=stop.round if stop else None)

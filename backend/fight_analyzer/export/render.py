@@ -28,8 +28,10 @@ from PIL import Image, ImageDraw, ImageFont
 
 from fight_analyzer.contracts import EventType, ExportOptions, FighterId, FrameRecord
 
+from . import labels as export_labels
 from .frames import Effects, FrameMetrics
 from .label_layout import LabelBounds, LabelRequest, place_labels
+from .scoreboard import Board, Cell
 from .style import OverlayStyle
 
 BONES = ((5, 7), (7, 9), (6, 8), (8, 10), (5, 6), (5, 11), (6, 12), (11, 12), (11, 13), (13, 15), (12, 14), (14, 16))
@@ -157,13 +159,15 @@ class _Person:
 
 class Renderer:
     def __init__(self, width: int, height: int, names: dict[str, str], options: ExportOptions,
-                 style: OverlayStyle) -> None:
+                 style: OverlayStyle, board: Board | None = None) -> None:
         self.w, self.h = width, height
         self.names = names
         self.options = options
         self.style = style
         self.px = max(1.0, min(width, height) / 540)  # one "CSS pixel" of the browser overlay
         self.text = _TextCache()
+        # the AI score strip ("Skor şeridi", ExportOptions.scoreboard): drawn when there is a result
+        self.board = board if options.scoreboard else None
 
     # ---- people ----------------------------------------------------------
 
@@ -261,7 +265,7 @@ class Renderer:
         and below the top band (same rule as the browser, label_layout.py)."""
         px = self.px
         margin = 4 * px
-        bounds = LabelBounds(margin, self._band_height() + margin, self.w - margin, self.h - margin)
+        bounds = LabelBounds(margin, self._top_reserved() + margin, self.w - margin, self.h - margin)
         requests = [LabelRequest(n.ax, n.ay, n.patch.alpha.shape[1], n.patch.alpha.shape[0]) for n in labels]
         return place_labels(requests, bounds, 4 * px)
 
@@ -432,6 +436,108 @@ class Renderer:
                 _blit(frame, cap, (self.w - cap.alpha.shape[1]) / 2, cy)
         return band + 8 * px
 
+    # ---- the AI score strip ------------------------------------------------
+
+    STRIP_H = 46  # CSS px
+    STRIP_NAME_CHARS = 24
+
+    def _strip_value(self, c: Cell) -> tuple[str, int, tuple[int, int, int], bool, str | None]:
+        """(text, size, colour, bold, winner side) of a cell's value."""
+        side = None if getattr(c, "winner", None) is None else c.winner.value
+        if c.kind == "score":
+            return f"{c.red}-{c.blue}", 14, WHITE, True, side
+        if c.kind == "stopped":
+            return export_labels.stop_text(c.method, c.time_s), 13, WHITE, True, side
+        text = export_labels.CELL.get(c.kind, "—")
+        return text, 12 if c.kind != "hidden" else 14, MUTED, c.kind == "hidden", None
+
+    def _value_patch(self, c: Cell, u: float) -> tuple[_Patch, str | None]:
+        text, size, color, bold, side = self._strip_value(c)
+        return self.text.get(text, _thick(size * u), color, bold=bold), side
+
+    def _strip_name(self, side: str) -> str:
+        name = self.names[side]
+        n = self.STRIP_NAME_CHARS
+        return name if len(name) <= n else name[: n - 1].rstrip() + "…"
+
+    def _strip_top(self) -> float:
+        """The score strip sits right under the top band (the broadcast's own scorebug is usually at
+        the bottom and keeps its clock in view)."""
+        return self._band_height() + 6 * self.px
+
+    def _top_reserved(self) -> float:
+        """The height at the top that the name labels keep clear: the band and the score strip."""
+        if self.board is None:
+            return self._band_height()
+        return self._strip_top() + self.STRIP_H * self.px
+
+    def _strip_layout(self, shown: list[Cell], totals_shown: bool, u: float) -> dict:
+        """The strip's patches and widths at the unit `u` (one CSS pixel of the strip)."""
+        b = self.board
+        label_size, label_color = _thick(11 * u), MUTED
+        # every cell as wide as what it shows now: a hidden cell's width must not tell its value (a wide
+        # cell would tell a stoppage), so the strip changes width only when a step is passed
+        cells = [(c, *self._value_patch(c, u)) for c in shown]
+        widths = [max(48 * u, patch.alpha.shape[1] + (24 if side is not None else 14) * u) for _, patch, side in cells]
+        # "R1 sonuna kadar" tells an early stoppage: only with the totals (and so is their width)
+        through = f"{export_labels.CARD['total']} (R{b.through} sonuna kadar)" if b.through and totals_shown else \
+            export_labels.CARD["total"]
+        tot_label = self.text.get(through, label_size, label_color, bold=False)
+        tot_value = self.text.get(" · ".join(f"{t.red}-{t.blue}" for t in b.totals) or "—", _thick(13 * u), WHITE) \
+            if totals_shown else self.text.get("—", _thick(13 * u), MUTED)
+        tot_w = max(tot_value.alpha.shape[1], tot_label.alpha.shape[1], 60 * u)
+        names = {side: self.text.get(self._strip_name(side), _thick(14 * u), self.style.colors[side])
+                 for side in ("red", "blue")}
+        tag = self.text.get(export_labels.ESTIMATE, _thick(10 * u), label_color, bold=False)
+        name_w = max(tag.alpha.shape[1], *(n.alpha.shape[1] for n in names.values()))
+        pad, gap = 12 * u, 10 * u
+        return {"cells": cells, "widths": widths, "tot_label": tot_label, "tot_value": tot_value, "names": names,
+                "tag": tag, "name_w": name_w, "pad": pad, "gap": gap, "label_size": label_size,
+                "width": 2 * pad + 2 * name_w + sum(widths) + tot_w + 3 * gap}
+
+    def _scoreboard(self, frame: np.ndarray, i: int) -> float:
+        """The AI score strip under the top band: the names, a cell per scheduled round (filled once the
+        round's end has played) and the judges' totals (at the result's moment). On a narrow picture
+        (4:3, portrait) it is drawn smaller so it fits. Returns the y below it, where the major-event
+        warnings start."""
+        px, style = self.px, self.style
+        shown, totals_shown = self.board.at(i)
+        room = self.w - 16 * px
+        u = px
+        lay = self._strip_layout(shown, totals_shown, u)
+        for _ in range(3):  # text sizes are whole pixels: shrink until it fits
+            if lay["width"] <= room:
+                break
+            u *= room / lay["width"]
+            lay = self._strip_layout(shown, totals_shown, u)
+        width, pad, gap, name_w = lay["width"], lay["pad"], lay["gap"], lay["name_w"]
+        x0 = max(0.0, (self.w - width) / 2)
+        y0 = self._strip_top()
+        y1 = y0 + self.STRIP_H * u
+        roi = frame[max(0, int(y0)):int(y1) + 1, int(x0):int(x0 + width) + 1]
+        cv2.addWeighted(roi, 0.18, np.full_like(roi, (20, 18, 16)), 0.82, 0, dst=roi)
+        top_row, value_row = y0 + 8 * u, y0 + 22 * u
+        # names: red on the left, blue on the right; "AI tahmini" above the red name
+        names = lay["names"]
+        _blit(frame, names["red"], x0 + pad, value_row)
+        _blit(frame, lay["tag"], x0 + pad, top_row)
+        _blit(frame, names["blue"], x0 + width - pad - names["blue"].alpha.shape[1], value_row)
+        x = x0 + pad + name_w + gap
+        for (c, patch, side), cell_w in zip(lay["cells"], lay["widths"]):
+            _blit(frame, self.text.get(export_labels.round_label(c.index), lay["label_size"], MUTED, bold=False),
+                  x + 4 * u, top_row)
+            tx = x + 4 * u
+            if side is not None:
+                cv2.circle(frame, _pt(tx + 4 * u, value_row + patch.alpha.shape[0] / 2), int(4 * u * ONE),
+                           style.colors[side], -1, cv2.LINE_AA, SHIFT)
+                tx += 12 * u
+            _blit(frame, patch, tx, value_row)
+            x += cell_w
+        x += gap
+        _blit(frame, lay["tot_label"], x, top_row)
+        _blit(frame, lay["tot_value"], x, value_row)
+        return y1 + 8 * px
+
     def _badges(self, frame: np.ndarray, record: FrameRecord | None) -> None:
         if record is None:
             return
@@ -474,6 +580,8 @@ class Renderer:
         if o.effects:
             self._effects(frame, effects, people)
         top = self._band(frame, metrics, i)
+        if self.board is not None:
+            top = self._scoreboard(frame, i)
         if o.effects:
             self._warnings(frame, effects, top)
         self._badges(frame, record)

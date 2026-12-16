@@ -160,6 +160,7 @@ export function demoJudging(assignment: Assignment): JudgingResult | null {
                     p_result: 0.62, level: "low", caps: ["judges_split"], pivotal_rounds: [1] },
     },
     finish_suggestion: null,
+    stopped_round: null,
   };
 }
 

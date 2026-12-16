@@ -1,8 +1,10 @@
-"""CSV (one row per frame) and JSON (events, momentum ledger, settings) of an export."""
+"""CSV (one row per frame) and JSON (events, momentum ledger, settings) of an export, and the round CSV
+of the instant downloads (v2 Bölüm 5.8)."""
 
 from __future__ import annotations
 
 import csv
+import io
 import math
 from collections import defaultdict
 from collections.abc import Sequence
@@ -10,7 +12,16 @@ from pathlib import Path
 
 import numpy as np
 
-from fight_analyzer.contracts import AnalysisExport, FightEvent, FighterId, MotionTimeline
+from fight_analyzer.contracts import (
+    AnalysisExport,
+    FeatureReport,
+    FightEvent,
+    FighterId,
+    JudgingResult,
+    MotionTimeline,
+    RoundSegment,
+    ScopeKind,
+)
 
 from .frames import SIDES, FrameMetrics, event_frame
 
@@ -113,3 +124,65 @@ def write_csv(path: Path, metrics: FrameMetrics, motion: MotionTimeline, events:
 
 def write_bundle(path: Path, bundle: AnalysisExport) -> None:
     path.write_text(bundle.model_dump_json(indent=2), encoding="utf-8")
+
+
+def rounds_csv(result: JudgingResult, report: FeatureReport | None, spans: Sequence[RoundSegment]) -> str:
+    """The round statistics ("Raunt istatistikleri (CSV)", v2 Bölüm 5.8): one row per scheduled round
+    with the AI cards (the stopped round off the cards, as on screen), the confidence, the data
+    quality and the round features of both fighters. Column meanings: export/labels.py."""
+    from .cards import counted_rounds
+    from .labels import ROUND_CSV_COLUMNS, stop_text
+    from .scoreboard import cells as strip_cells
+    from .scoreboard import judge_ids
+
+    feats = {sc.round: sc for sc in (report.scopes if report else []) if sc.scope == ScopeKind.round}
+    by_span = {r.index: r for r in spans}
+    ids = judge_ids(result)
+    counted = set(counted_rounds(result))  # the rounds the AI totals count
+    fps = report.fps if report else None
+    buf = io.StringIO()
+    out = csv.writer(buf)
+    out.writerow(ROUND_CSV_COLUMNS)
+    for c in strip_cells(result):
+        r = next((x for x in result.rounds if x.index == c.index), None)
+        span = by_span.get(c.index)
+        f = feats.get(c.index)
+        scored = c.kind in ("score", "unmeasured", "split")
+        q = r.data_quality if r is not None else None
+        conf = r.confidence if r is not None and scored else None
+        judge_cells = []
+        for jid in ids[:3]:
+            js = next((j for j in c.judges if j.judge_id == jid), None)
+            judge_cells.append("" if js is None or js.red is None or js.blue is None else f"{js.red}-{js.blue}")
+        judge_cells += [""] * (3 - len(judge_cells))
+        row = [c.index,
+               "" if span is None or not fps else f"{span.start_frame / fps:.3f}",
+               "" if span is None or not fps else f"{(span.end_frame + 1) / fps:.3f}",
+               "" if f is None else f"{f.fight_s:.2f}",
+               "" if r is None else r.status.value,
+               "1" if scored and c.index in counted else "0",
+               stop_text(c.method, c.time_s) if c.kind == "stopped" else "",
+               f"{c.red}-{c.blue}" if c.kind == "score" or (c.kind == "unmeasured" and c.red is not None) else "",
+               c.winner.value if c.kind in ("score", "unmeasured") and c.winner is not None else "",
+               "1" if c.kind == "unmeasured" else "0" if scored else "",
+               *judge_cells,
+               "" if not scored or r is None or r.decided_by is None else r.decided_by.value,
+               "" if conf is None else conf.level.value,
+               "" if conf is None else f"{conf.p_red:.3f}",
+               "" if conf is None else f"{conf.p_blue:.3f}",
+               "" if q is None or q.grade is None else q.grade.value,
+               "" if q is None or q.measured_share is None else f"{q.measured_share:.3f}",
+               "" if q is None or q.unknown_share is None else f"{q.unknown_share:.3f}"]
+        for k in (0, 1):
+            ff = f.fighters[k] if f is not None else None
+            if ff is None:
+                row += [""] * 11
+                continue
+            zone = {z.zone.value if z.zone else None: z.landed for z in ff.strikes.significant_by_zone}
+            g = ff.grappling
+            row += [ff.strikes.significant_landed, ff.strikes.significant_attempts, zone.get("head", 0),
+                    zone.get("body", 0), zone.get("leg", 0), ff.strikes.knockdowns, g.takedowns, g.takedown_attempts,
+                    f"{g.control_s:.1f}", f"{g.active_control_s:.1f}", len(g.submission_attempts)]
+        row.append("" if f is None else f.unattributed.events)
+        out.writerow(row)
+    return buf.getvalue()

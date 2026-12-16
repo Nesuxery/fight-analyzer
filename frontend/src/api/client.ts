@@ -20,6 +20,7 @@ import type {
   MatchSetup,
   MomentumTimeline,
   MotionTimeline,
+  OfficialResult,
   PoseChunk,
   PosePreview,
   RoundEdits,
@@ -28,6 +29,7 @@ import type {
   SelectionCandidates,
   TrackingTimeline,
   UploadLimits,
+  UserScorecard,
 } from "../contracts/generated";
 
 const BASE = "/api/v1";
@@ -149,6 +151,20 @@ export const api = {
     request<JudgingOutcome>(`/jobs/${encodeURIComponent(jobId)}/judging/outcome`, { signal }),
   judgingLive: (jobId: string, frame: number, signal?: AbortSignal) =>
     request<LiveRound>(`/jobs/${encodeURIComponent(jobId)}/judging/live?frame=${Math.max(0, Math.floor(frame))}`, { signal }),
+  /** The user's own card ("Kendi kartın"): never changes the AI cards. */
+  setUserCard: (jobId: string, body: UserScorecard) =>
+    request<Job>(`/jobs/${encodeURIComponent(jobId)}/user-card`, {
+      method: "PUT", headers: { ...CLIENT_HEADER, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  /** The official result ("Resmi sonuç") the user entered: a record of its own, never the AI cards. */
+  setOfficial: (jobId: string, body: OfficialResult) =>
+    request<Job>(`/jobs/${encodeURIComponent(jobId)}/official`, {
+      method: "PUT", headers: { ...CLIENT_HEADER, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  clearOfficial: (jobId: string) =>
+    request<Job>(`/jobs/${encodeURIComponent(jobId)}/official`, { method: "DELETE", headers: CLIENT_HEADER }),
   /** Replace the user's excluded parts (replays etc.); the momentum follows at once. */
   setExclusions: (jobId: string, body: SegmentExclusions) =>
     request<Job>(`/jobs/${encodeURIComponent(jobId)}/exclusions`, {
@@ -198,6 +214,16 @@ export const urls = {
   /** A small still of one frame (the key moments of the judging tab); `version`: the analysis copy. */
   frame: (jobId: string, frame: number, version: string) =>
     `${BASE}/jobs/${encodeURIComponent(jobId)}/frames/${Math.max(0, Math.floor(frame))}.jpg?v=${encodeURIComponent(version.slice(0, 16))}`,
+  /** The instant downloads (v2 Bölüm 5.8), drawn from the result on screen; `version` changes with it. */
+  scorecard: (jobId: string, format: "png" | "pdf", version: string) =>
+    `${BASE}/jobs/${encodeURIComponent(jobId)}/scorecard.${format}?v=${encodeURIComponent(version)}`,
+  /** The small light-theme copy of the score card shown in the export tab. */
+  scorecardPreview: (jobId: string, version: string) =>
+    `${BASE}/jobs/${encodeURIComponent(jobId)}/scorecard.png?preview=true&v=${encodeURIComponent(version)}`,
+  roundsCsv: (jobId: string, version: string) =>
+    `${BASE}/jobs/${encodeURIComponent(jobId)}/rounds.csv?v=${encodeURIComponent(version)}`,
+  judgingJson: (jobId: string, version: string) =>
+    `${BASE}/jobs/${encodeURIComponent(jobId)}/judging.json?v=${encodeURIComponent(version)}`,
   exportFile: (exportId: string, kind: ExportFileKind) =>
     `${BASE}/jobs/${encodeURIComponent(exportId)}/files/${kind}`,
 };

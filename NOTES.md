@@ -1539,6 +1539,126 @@ maddeleri ve yukarıdaki notlar. Şema **2.2.0**, motor sürümü **3**.
   (3-A, 4-A, 5-B) ve CLAUDE.md "Puanlama yeri". Çalışma düzeni aynı: önce kod okunur ve plan çıkarılır;
   onaydan sonra kod; aşama sonunda commit, notlar, rapor.
 
+**(c) Kendi kartın, resmi sonuç, kesintiler ve dışa aktarma (16 Aralık 2026).** Onaylı plandaki (c)
+maddeleri ve yukarıdaki notlar. Şema **2.3.0**, motor sürümü **4**.
+- **Kullanıcı yanıtı (açık soru):** "Sonucu gizle" açıkken kendi kartın her zaman görünür (kullanıcının
+  girdisi). AI ile karşılaştırma ve farklı rauntların vurgusu AI kartlarıyla aynı kurala uyar: bir raundun
+  vurgusu o raundun kartları açılınca görünür. Resmi sonuç ve AI ile uyum özeti AI sonucu gibi gizlenir,
+  sonucun anında (ya da "Sonucu göster" ile) açılır.
+- **Sözleşmeler** (`contracts/judging.py`, `sharing.py`, `jobs.py`):
+  - `RoundScore` (raunt, kazanan `FighterId | None`, kazananın ve kaybedenin puanı); `UserScorecard`
+    (yalnızca 10-10, 10-9, 10-8, 10-7; kesintiler öncesi); `OfficialJudge` (ad, raunt skorları, kartta
+    yazdığı gibi: kesintiler dahil, 9-9 olabilir); `OfficialResult` (yöntem, kazanan, karar türü, raunt,
+    süre, en çok üç resmi kart; tutarlılık doğrulaması: bitiş kazanan ister, no contest kazanan almaz,
+    beraberlik türü kazanansız, kasıtsız faul raunt ister).
+  - `Job.user_card`, `Job.official` (parametrelerde); `AnalysisExport.user_card` / `official`;
+    `ExportOptions.scoreboard` (varsayılan kapalı, karar 5-B); `JudgingExport` (anında JSON);
+    `JudgingResult.stopped_round`.
+- **Taraf değiştirme:** `jobs/store.py` → `PERSONAL_INPUTS` = maç bilgileri, `user_card`, `official`;
+  `swap_corners` hepsini `swap_fighter_ids` ile takas eder (test: geri takas girdileri birebir geri getirir).
+  CLAUDE.md "Köşeler" buna göre güncellendi.
+- **API:** `PUT /jobs/{id}/user-card` (boş kart = yok), `PUT` / `DELETE /jobs/{id}/official`. Planlanan
+  raunt sayısının ötesine puan 422; Maç ayarlarında raunt sayısı, kendi kartında ya da resmi sonuçta puanı
+  olan bir raundu düşüremez (409, kesinti ve bitişteki gibi). Hiçbiri AI kartlarını, momentumu ya da
+  dışlanan bölümleri değiştirmez; sonuç önbelleğinin anahtarına girmez.
+- **Durdurma kuralı tek yerde, iki tarafta:** `judging/outcome.py` → `stoppage` / `stoppage_of` ile
+  tarayıcının `model/judging.ts` → `stoppage`'ı `shared/fixtures/stoppage.json`'daki 9 elle yazılmış durumla
+  denetlenir (onaylı KO, raundu girilmemiş bitiş, öneri, diskalifiye, erken kasıtsız faulle sonuçsuz,
+  teknik karar, Ölçülemedi / ayrıştı / puanlanamadı, sınırı olmayan raunt). Aynı fikstür şeridin
+  hücrelerini (`stripCells` ↔ `export/scoreboard.py` → `cells`) ve sonucun anını (`endFrame` ↔
+  `end_frame`) da denetler.
+- **JSON'da durdurulan raunt (açık karar):** `JudgedRound`'a alan eklenmedi; sonuca
+  `JudgingResult.stopped_round` geldi (motor 4). Raunt tahmini ayrıntı için `rounds`'ta kalır; canlı kart
+  değişmedi (son karede eşitlik testi aynı).
+- **Kendi kartın** (`model/userCard.ts`, `hooks/useUserCard.ts`, `JudgingPanel.tsx`):
+  - "Hakem kartları (AI)" tablosunda AI hakemlerin ve panelin hemen yanında bir sütun: raunt başına seçim
+    (—, "X 10-9/10-8/10-7", "10-10 berabere"). Seçim hemen görünür ve sırayla kaydedilir (art arda
+    seçimler birbirini ezmez).
+  - Kesintiler AI kartlarındaki gibi düşülür (kazanana kesinti 10-9'u 9-9 yapar); düşüldüyse altında
+    "9-9 · kesinti düşüldü".
+  - AI paneliyle karşılaştırma: "Aynı", "Farklı skor", "Farklı kazanan" (satırın solunda uyarı çizgisi);
+    panel ayrıştıysa, Ölçülemedi ya da puanlanmadıysa karşılaştırma yok. Yalnızca raundun kartları
+    açıkken.
+  - Toplam: AI toplamlarının saydığı rauntlar, `outcome.through_round`'a kadar (onaylı durdurmada önceki
+    rauntlar, eksik kayıtta kesintisiz puanlanan rauntlar, bitiş önerisinde öneri raundu dahil); toplam yoksa
+    motorun listelediği rauntlar. Gizliyken girilen her raunt (durdurma ele verilmesin). Kural tek:
+    `model/userCard.ts` → `countedRounds` ve `export/cards.py` → `counted_rounds` (skor kartı ve CSV'nin
+    `counted` sütunu da bunu kullanır). Tablonun altında her zaman bir özet satırı.
+  - Durdurulan rauntta (sonuç açıkken) seçim yerine "—"; Demo'da sütun yok (iş kaydı yok).
+- **Resmi sonuç** (`OfficialPanel.tsx`, `model/official.ts`; Özet'te Maç bilgilerinin altında):
+  - Form: yöntem, kazanan (kararda "Yok (beraberlik)"), karar türü, raunt ve süre, üç hakemin adı ve
+    raunt skorları ("10-9" kırmızı önce; okunamayan kutu işaretlenir, kayıt kapanır).
+  - Görünüm: resmi sonuç satırı, kartlar ve toplamları, **AI ile uyum**: kazanan ve yöntem (aynı / farklı /
+    AI kesin sonuç vermedi / "senin girdin (AI tahmini değil)": onaylı bitişte AI'nın bitişi kullanıcının
+    girdisidir), raunt raunt aynı kazanan (resmi panel = raundu puanlayan resmi hakemlerin çoğunluğu;
+    durdurulan raunt hariç), toplamlar yalnızca iki tarafın da puanladığı rauntlardan (resmi kartlar ve AI
+    hakemleri A, B, C).
+  - "Bitişi resmi sonuçtan uygula": Maç bilgilerine bitiş girilmemişse resmi bitişi oraya yazar (karar →
+    "Puan kararı", kazanansız; bitiş → yöntem, kazanan, raunt, süre; kasıtsız faul → raunt ve süre).
+- **Raunt kartından girişler:** "Kesinti ekle" (oynatılan raunt, raunt arasında az önce biten raunt; raunt
+  değiştirilebilir; dövüşçü, −1/−2, not) Maç bilgilerine bir kesinti ekler; "Görünür hasar ekle" mevcut
+  düzeltme penceresini oynatma anında açar. Raunt dışında kesinti düğmesi kapalı.
+- **Anında indirmeler** (API'de istek anında; `Cache-Control: no-store`, `Content-Disposition` ile
+  "topuria-volkanovski-skor-karti.png" gibi):
+  - Skor kartı PNG / PDF (`export/scorecard.py`, Pillow): A4, 300 dpi (2480×3508), her zaman açık tema
+    (renkler `tokens.css` `:root`'undan; test karşılaştırır), Windows yazı tipleri. Dövüşçüler, sonuç
+    satırı ve güven, raunt tablosu (üç hakem, raunt sonucu, güven ve veri kalitesi, kendi kartın sütunu),
+    durdurulan raunt "KO/TKO 3:32 · maç bitti · raunt puanlanmaz", sonrakiler "yapılmadı", toplam ("R1 sonuna
+    kadar"), kesintiler, resmi sonuç ve resmi kartlar, kural seti / ağırlıklar / motor, "AI tahmini —
+    resmi sonuç değildir". PDF tek sayfa raster (A4 MediaBox). Karalama kopyasında PNG ≈ 0,3 sn, PDF ≈ 0,5 sn.
+  - Raunt istatistikleri CSV (`export/files.py` → `rounds_csv`, sütun anlamları `export/labels.py`): planlanan
+    her raunt; AI paneli ve hakemler, `counted` (durdurulan raunt 0), `stoppage`, güven, veri kalitesi ve iki
+    dövüşçünün önemli isabet / deneme / bölge / knockdown / takedown / kontrol / submission sayıları. UTF-8 BOM.
+  - Hakem sonucu JSON: `JudgingExport` (dövüşçüler, maç biçimi, maç bilgileri, `JudgingResult`, kendi kartın,
+    resmi sonuç).
+  - Dışa aktar sekmesi: "Hemen indir" düğmeleri ve skor kartı önizlemesi (96 dpi). Önizleme "Sonucu gizle"
+    geçidinden geçer; gizliyken düğmeler durur, altında "indirilen dosyalar maçın sonucunu içerir".
+- **MP4 "Skor şeridi"** (`export/scoreboard.py`, `render.py` → `_scoreboard`): üst bandın hemen altında
+  (yayının kendi scorebug'ı genelde altta, saati görünür kalsın), adlar, "AI tahmini", raunt hücreleri
+  (panel skoru ve kazananın noktası; durdurulan raunt yöntem ve süre) ve toplamlar. Hücre raundun son karesi
+  oynayınca, toplamlar / durdurulan raunt / "yapılmadı" sonucun anında açılır (gizleme kuralı). Gizli
+  hücrelerin genişliği ve toplam etiketi sonuca bağlı değildir (geniş bir hücre ya da "R1 sonuna kadar"
+  erken bitişi ele verirdi; testi var). Ad etiketleri şeridin altında kalır. 4:3 ya da dikey videoda şerit
+  kareye sığacak kadar küçülür.
+- **Testler:** pytest `test_scorecard_export.py` (23: fikstür 9 durum, motorun `stopped_round`'u, şeridin
+  açılma anları, yalnızca seçilince çizilmesi, sonucu önceden ele vermemesi ve dar / dikey karelere sığması,
+  AI toplamlarının rauntları (eksik kayıt, durdurma) ve CSV'nin `counted` sütunu, kendi kartında kesintiler,
+  resmi sonuç satırı, A4 / 300 dpi / açık tema / PDF MediaBox, renklerin `tokens.css` ile aynılığı, dört
+  indirme ucu, CSV'de durdurulan raunt), `test_user_card_official.py` (6: doğrulama, API, raunt sınırı,
+  taraf değiştirme, `PERSONAL_INPUTS`, dışa aktarma anlık görüntüsü); `test_pose_pipeline.py`'daki MP4
+  dışa aktarması artık şeritle. node `tests/result-export.test.ts` (10: fikstür, kendi kartın seçimleri /
+  kesintiler / toplamın rauntları / karşılaştırma, maç bilgilerinin maç biçimiyle kurulması ve formun
+  başka yerden gelen değişikliği, resmi skor alanları, resmi panel, uyum, uygulanan bitiş, form denetimi).
+- **Tarayıcıda denetlendi** (karalama sunucusu, Topuria–Volkanovski; sonra kopyanın maç bilgileri, kendi kartı
+  ve resmi sonucu eski hâline getirildi): gizliyken tablo seçimleri görünür, karşılaştırma ve resmi sonuç gizli;
+  "Sonucu göster" sonrası R1 "Aynı", R2 "Farklı kazanan" ve toplam; resmi sonuç formu (okunamayan skor
+  kayıt düğmesini kapatır), uyum özeti, "Bitişi resmi sonuçtan uygula" → şeritte R2 "KO 3:32", tabloda R2
+  "—" ve kendi toplamın R1'e kadar; raunt kartından R1'e kesinti → AI ve kendi kartında 9-9; Dışa aktar
+  sekmesinde önizleme, koyu temada beyaz sayfa; 1024 px'te yatay taşma yok. MP4 şeridi gerçek karelerde
+  (R1 sonrası ve KO sonrası) çizdirilip bakıldı.
+- **Bağımsız inceleme** (iki salt okunur ajan, her birine bir kuşkucu): 11 bulgudan 9'u gerçek çıktı ve
+  düzeltildi:
+  - Maç bilgisi hiç kaydedilmemiş 5 rauntluk maçta R4/R5'e "Kesinti ekle" 422 alıyordu (istek varsayılan 3
+    rauntla kuruluyordu). Maç bilgisi istekleri artık maç biçimiyle kurulur (`model/matchDraft.ts`; Maç
+    bilgileri, öneri onayı ve "Bitişi resmi sonuçtan uygula" da).
+  - Kendi kartın toplamı, eksik kayıtta ya da bitiş önerisinde AI toplamlarının saymadığı rauntları da
+    sayıyordu; skor kartında ve CSV'nin `counted` sütununda da aynısı. Kural `through_round`'a bağlandı.
+  - Resmi sonuçta süre Enter ile kaydedilince kayboluyordu (alan yalnızca odaktan çıkınca yazılıyordu):
+    artık denetimli alan, okunamayan süre kaydı kapatır.
+  - Kayıttan bulunan ve kazanan söylemeyen bitiş önerisinde "AI ile uyum" kazananı "aynı/farklı" diyordu:
+    artık "AI kesin bir sonuç vermedi".
+  - Önceki başarısız kayıt hatası, sonraki başarılı kayıttan sonra da ekranda kalıyordu.
+  - Raunt kartından kesinti ya da "Bitişi uygula", Maç bilgilerindeki kaydedilmemiş değişikliği siliyordu:
+    form artık yalnızca dokunulmamış alanları günceller, çakışmada uyarır (`rebase`).
+  - 4:3 ve dikey videoda 5 rauntlu şerit kareden taşıyordu: küçülerek sığar.
+  - Çürütülenler: taraf değiştirmeden sonra kuyruktaki kendi kart kaydının girdiyi diğer dövüşçüye bağlaması
+    (taraf değiştirme ekranı yeniden kurar), raunt CSV'sinde "AI tahmini" yazısı olmaması (CSV, JSON'lar gibi
+    veri dosyası; skor kartında var).
+- **Bilinen sınırlar:** gizliyken AI'nın listelemediği bir raunda (ör. bitiş önerisinden sonra) girilen puan,
+  sonuç açılınca tabloda görünmez ve toplama girmez (gizleyince yeniden düzenlenebilir); önizleme ilk istekte ≈ 1 sn; skor kartı ve şerit Windows yazı tiplerini kullanır;
+  MP4'te kararla biten maçta toplamlar videonun son yarım saniyesinde açılır (gizleme kuralıyla aynı);
+  kendi kartı Demo'da yok; resmi skor kutuları kırmızı önce yazılır (iki ayrı seçim yerine tek alan).
+
 ### Sonraki oturumlar için başlangıç notu (27 Kasım 2026)
 (b) onaylandı; 3b kararları uygulandı (yukarıda) ve onaylandı (27 Kasım 2026); gizli rakip tahmini
 sayımlara, kontrol süresine ve momentuma girmez, Bölüm 4'te yalnızca "grappling ölçülemedi"

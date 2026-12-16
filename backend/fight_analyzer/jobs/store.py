@@ -29,10 +29,12 @@ from fight_analyzer.contracts import (
     JobStatus,
     JobType,
     MatchSetup,
+    OfficialResult,
     OutdatedReason,
     PipelineStage,
     ScoringSummary,
     StageProgress,
+    UserScorecard,
     VideoInfo,
 )
 from fight_analyzer.contracts.common import utcnow
@@ -353,7 +355,8 @@ class JobStore:
         swap together and the job is queued again, so all results are derived again from
         the swapped fighter ids. User inputs that belong to a person (finish winner, point
         deductions, the corrections of the events) get that person's new fighter id, so they
-        stay with the person. None if not allowed now or nothing was selected yet."""
+        stay with the person; so do the user's own card and the official result. None if not
+        allowed now or nothing was selected yet."""
         def swapped(params: dict[str, Any]) -> dict[str, Any] | None:
             selection = params.get("selection")
             if not selection:
@@ -364,8 +367,9 @@ class JobStore:
             patch: dict[str, Any] = {"selection": {**selection, "anchors": anchors},
                                      "names": {"red": names["blue"], "blue": names["red"]}}
             # Every user input stored by fighter id belongs to a person: swap each one here.
-            if params.get("match"):
-                patch["match"] = swap_fighter_ids(MatchSetup.model_validate(params["match"])).model_dump(mode="json")
+            for name, model in PERSONAL_INPUTS.items():
+                if params.get(name):
+                    patch[name] = swap_fighter_ids(model.model_validate(params[name])).model_dump(mode="json")
             return patch
 
         def swap_corrections(conn: sqlite3.Connection) -> None:
@@ -528,6 +532,9 @@ class JobStore:
 
 
 DEFAULT_NAMES = {"red": "Dövüşçü 1", "blue": "Dövüşçü 2"}
+# User inputs kept in the parameters by fighter id: they belong to a person, so "Tarafları
+# değiştir" swaps the ids in each (swap_corners). A new input of this kind is added here.
+PERSONAL_INPUTS = {"match": MatchSetup, "user_card": UserScorecard, "official": OfficialResult}
 # The video-layer corner colours of shared/overlay-style.json (one source for the
 # browser overlay, the MP4 export and the `Fighter.color` field).
 CORNER_COLORS = corner_hex_colors()
@@ -604,6 +611,8 @@ def _row_to_job(row: sqlite3.Row) -> Job:
         selection=params.get("selection"),
         exclusions=params.get("exclusions") or [],
         match=params.get("match"),
+        user_card=params.get("user_card"),
+        official=params.get("official"),
         fighters=_fighters(params),
         video=video,
         outputs=outputs,

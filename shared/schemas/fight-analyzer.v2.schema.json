@@ -113,8 +113,20 @@
         "momentum_parameters": {
           "$ref": "#/$defs/MomentumParameters"
         },
+        "official": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OfficialResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The official result as the user entered it (user input, schema 2.3.0 on)."
+        },
         "schema_version": {
-          "default": "2.2.0",
+          "default": "2.3.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -138,6 +150,18 @@
         },
         "source_keys": {
           "$ref": "#/$defs/SourceKeys"
+        },
+        "user_card": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UserScorecard"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The user's own card (user input, schema 2.3.0 on)."
         },
         "video": {
           "$ref": "#/$defs/VideoInfo"
@@ -163,7 +187,9 @@
         "csv_columns",
         "judging",
         "corrections",
-        "features"
+        "features",
+        "user_card",
+        "official"
       ],
       "title": "AnalysisExport",
       "type": "object"
@@ -710,7 +736,7 @@
           "type": "number"
         },
         "schema_version": {
-          "default": "2.2.0",
+          "default": "2.3.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -944,7 +970,7 @@
           "type": "string"
         },
         "schema_version": {
-          "default": "2.2.0",
+          "default": "2.3.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -1586,7 +1612,7 @@
           "type": "string"
         },
         "schema_version": {
-          "default": "2.2.0",
+          "default": "2.3.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -1845,7 +1871,7 @@
           "type": "string"
         },
         "schema_version": {
-          "default": "2.2.0",
+          "default": "2.3.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -2191,6 +2217,12 @@
           "title": "Others",
           "type": "boolean"
         },
+        "scoreboard": {
+          "default": false,
+          "description": "The AI score strip under the top band: a round's cell fills once its end has played, the totals and the ending at the result's moment (as 'Sonucu gizle' opens them). Off by default (schema 2.3.0).",
+          "title": "Scoreboard",
+          "type": "boolean"
+        },
         "skeleton": {
           "default": true,
           "title": "Skeleton",
@@ -2203,7 +2235,8 @@
         "momentum",
         "counters",
         "distance",
-        "others"
+        "others",
+        "scoreboard"
       ],
       "title": "ExportOptions",
       "type": "object"
@@ -2304,7 +2337,7 @@
           "type": "string"
         },
         "schema_version": {
-          "default": "2.2.0",
+          "default": "2.3.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -3686,7 +3719,7 @@
           "$ref": "#/$defs/PoseModelInfo"
         },
         "schema_version": {
-          "default": "2.2.0",
+          "default": "2.3.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -3843,6 +3876,18 @@
           "default": null,
           "title": "Message"
         },
+        "official": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OfficialResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The official result as the user entered it; never changes the AI cards (2.3.0)."
+        },
         "outdated": {
           "description": "Parts made by an older version of the analysis ('yeniden işle').",
           "items": {
@@ -3889,7 +3934,7 @@
           "type": "array"
         },
         "schema_version": {
-          "default": "2.2.0",
+          "default": "2.3.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -3950,6 +3995,18 @@
           "title": "Updated At",
           "type": "string"
         },
+        "user_card": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UserScorecard"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The user's own card (schema 2.3.0)."
+        },
         "video": {
           "anyOf": [
             {
@@ -3979,6 +4036,8 @@
         "exclusions",
         "auto_exclusions",
         "match",
+        "user_card",
+        "official",
         "bout",
         "rounds",
         "round_notes",
@@ -4089,7 +4148,7 @@
           "type": "array"
         },
         "schema_version": {
-          "default": "2.2.0",
+          "default": "2.3.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -4629,6 +4688,93 @@
       "title": "JudgingEdge",
       "type": "object"
     },
+    "JudgingExport": {
+      "additionalProperties": false,
+      "description": "GET /jobs/{id}/judging.json (\"Hakem sonucu (JSON)\", v2 Bölüm 5.8): the AI judging result as on\nscreen with what it is compared with: the fighters, the bout format, the match details the user\nentered (ending, deductions), the user's own card and the official result. Written at once, no\nexport job. The judging is an AI estimate, never an official result.",
+      "properties": {
+        "bout": {
+          "$ref": "#/$defs/BoutConfig"
+        },
+        "data_origin": {
+          "$ref": "#/$defs/DataOrigin"
+        },
+        "exported_at": {
+          "format": "date-time",
+          "title": "Exported At",
+          "type": "string"
+        },
+        "fighters": {
+          "description": "Names and colours, red first.",
+          "items": {
+            "$ref": "#/$defs/Fighter"
+          },
+          "title": "Fighters",
+          "type": "array"
+        },
+        "job_id": {
+          "pattern": "^[0-9a-f]{32}$",
+          "title": "Job Id",
+          "type": "string"
+        },
+        "judging": {
+          "$ref": "#/$defs/JudgingResult"
+        },
+        "match": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MatchSetup"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Ending and deductions entered by the user."
+        },
+        "official": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OfficialResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "schema_version": {
+          "default": "2.3.0",
+          "description": "Semantic version of the contract this document follows.",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "user_card": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UserScorecard"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "schema_version",
+        "job_id",
+        "exported_at",
+        "data_origin",
+        "fighters",
+        "bout",
+        "match",
+        "judging",
+        "user_card",
+        "official"
+      ],
+      "title": "JudgingExport",
+      "type": "object"
+    },
     "JudgingOutcome": {
       "additionalProperties": false,
       "description": "GET /jobs/{id}/judging/outcome: only the match outcome of GET /judging (the same cached\nresult), for the history list. An AI estimate, never an official result.",
@@ -4661,7 +4807,7 @@
           "$ref": "#/$defs/MatchOutcome"
         },
         "schema_version": {
-          "default": "2.2.0",
+          "default": "2.3.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -4810,7 +4956,7 @@
           "type": "integer"
         },
         "schema_version": {
-          "default": "2.2.0",
+          "default": "2.3.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -4820,6 +4966,21 @@
           "minimum": 0,
           "title": "Seed",
           "type": "integer"
+        },
+        "stopped_round": {
+          "anyOf": [
+            {
+              "maximum": 5,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The round a stoppage the user entered or confirmed (finish, disqualification, no contest) ended the bout in: off the cards, its estimate stays in `rounds` for the details only (engine 4, schema 2.3.0). None without one; a technical decision scores its stopped round.",
+          "title": "Stopped Round"
         },
         "weights_version": {
           "title": "Weights Version",
@@ -4841,7 +5002,8 @@
         "round_length_s",
         "rounds",
         "outcome",
-        "finish_suggestion"
+        "finish_suggestion",
+        "stopped_round"
       ],
       "title": "JudgingResult",
       "type": "object"
@@ -5047,7 +5209,7 @@
           "title": "Round"
         },
         "schema_version": {
-          "default": "2.2.0",
+          "default": "2.3.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -5717,7 +5879,7 @@
           "type": "array"
         },
         "schema_version": {
-          "default": "2.2.0",
+          "default": "2.3.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -5836,7 +5998,7 @@
           "type": "array"
         },
         "schema_version": {
-          "default": "2.2.0",
+          "default": "2.3.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -5932,6 +6094,120 @@
         "confidence"
       ],
       "title": "NameSuggestion",
+      "type": "object"
+    },
+    "OfficialJudge": {
+      "additionalProperties": false,
+      "description": "One official judge's card, as published (deductions included). Every round is optional.",
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "maxLength": 60,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "rounds": {
+          "items": {
+            "$ref": "#/$defs/RoundScore"
+          },
+          "maxItems": 5,
+          "title": "Rounds",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "rounds"
+      ],
+      "title": "OfficialJudge",
+      "type": "object"
+    },
+    "OfficialResult": {
+      "additionalProperties": false,
+      "description": "'Resmi sonuç' (v2 Bölüm 5.6): the official result of the bout as the user entered it from an\nofficial source. A record of its own: it never changes the AI cards ('Bitişi resmi sonuçtan\nuygula' copies its ending into the match details when none is entered). Stored by fighter id\n(it stays with the person when the corners are swapped); exported for the validation of the AI\nestimate (v2 Bölüm 6).\n\nmethod: a finish (ko_tko, ko, tko, submission, disqualification, referee_stoppage) names its\nwinner; 'decision' names the winner or none (a draw); 'accidental_foul' is a technical decision\n(a winner, or none: a technical draw) or a no contest by an accidental foul, with its round;\n'no_contest' names none.",
+      "properties": {
+        "decision_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DecisionType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Decisions: how the judges split."
+        },
+        "judges": {
+          "description": "Official cards (optional).",
+          "items": {
+            "$ref": "#/$defs/OfficialJudge"
+          },
+          "maxItems": 3,
+          "title": "Judges",
+          "type": "array"
+        },
+        "method": {
+          "$ref": "#/$defs/FinishMethod"
+        },
+        "round": {
+          "anyOf": [
+            {
+              "maximum": 5,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The round the bout ended in.",
+          "title": "Round"
+        },
+        "time_s": {
+          "anyOf": [
+            {
+              "maximum": 600,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Time into that round.",
+          "title": "Time S"
+        },
+        "winner": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FighterId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "method",
+        "winner",
+        "decision_type",
+        "round",
+        "time_s",
+        "judges"
+      ],
+      "title": "OfficialResult",
       "type": "object"
     },
     "OutcomeConfidence": {
@@ -6332,7 +6608,7 @@
           "title": "Processing S"
         },
         "schema_version": {
-          "default": "2.2.0",
+          "default": "2.3.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -6396,7 +6672,7 @@
           "type": "array"
         },
         "schema_version": {
-          "default": "2.2.0",
+          "default": "2.3.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -6461,7 +6737,7 @@
           "type": "string"
         },
         "schema_version": {
-          "default": "2.2.0",
+          "default": "2.3.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -6521,7 +6797,7 @@
           "$ref": "#/$defs/ModelInfo"
         },
         "schema_version": {
-          "default": "2.2.0",
+          "default": "2.3.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -7219,6 +7495,51 @@
       "title": "RoundNoteCode",
       "type": "string"
     },
+    "RoundScore": {
+      "additionalProperties": false,
+      "description": "One round on a card: the winner's and the loser's points. Stored by fighter id, so it stays\nwith the person when the corners are swapped (contracts/fighters.py swap_fighter_ids).",
+      "properties": {
+        "loser_points": {
+          "description": "The other fighter's points (even: the same as the winner's).",
+          "maximum": 10,
+          "minimum": 0,
+          "title": "Loser Points",
+          "type": "integer"
+        },
+        "round": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Round",
+          "type": "integer"
+        },
+        "winner": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FighterId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "None: even (10-10, or level after deductions: 9-9)."
+        },
+        "winner_points": {
+          "default": 10,
+          "maximum": 10,
+          "minimum": 0,
+          "title": "Winner Points",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "round",
+        "winner",
+        "winner_points",
+        "loser_points"
+      ],
+      "title": "RoundScore",
+      "type": "object"
+    },
     "RoundSegment": {
       "additionalProperties": false,
       "properties": {
@@ -7667,7 +7988,7 @@
           "type": "string"
         },
         "schema_version": {
-          "default": "2.2.0",
+          "default": "2.3.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -8244,7 +8565,7 @@
           "type": "string"
         },
         "schema_version": {
-          "default": "2.2.0",
+          "default": "2.3.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -8502,7 +8823,7 @@
           "type": "string"
         },
         "schema_version": {
-          "default": "2.2.0",
+          "default": "2.3.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -8692,7 +9013,7 @@
           "type": "integer"
         },
         "schema_version": {
-          "default": "2.2.0",
+          "default": "2.3.0",
           "description": "Semantic version of the contract this document follows.",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Schema Version",
@@ -8710,6 +9031,25 @@
         "extensions"
       ],
       "title": "UploadLimits",
+      "type": "object"
+    },
+    "UserScorecard": {
+      "additionalProperties": false,
+      "description": "'Kendi kartın' (v2 Bölüm 5.6): the user's own score of the rounds, as a judge scores them:\n10-10, 10-9, 10-8 or 10-7, before the referee's deductions (the interface takes those off like\non the AI cards). The user's input; it never changes the AI cards.",
+      "properties": {
+        "rounds": {
+          "items": {
+            "$ref": "#/$defs/RoundScore"
+          },
+          "maxItems": 5,
+          "title": "Rounds",
+          "type": "array"
+        }
+      },
+      "required": [
+        "rounds"
+      ],
+      "title": "UserScorecard",
       "type": "object"
     },
     "VideoInfo": {
@@ -8957,7 +9297,7 @@
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "MMA Fight Analyzer data contracts, schema version 2.2.0.",
+  "description": "MMA Fight Analyzer data contracts, schema version 2.3.0.",
   "properties": {
     "AnalysisExport": {
       "$ref": "#/$defs/AnalysisExport"
@@ -9004,6 +9344,9 @@
     "JobList": {
       "$ref": "#/$defs/JobList"
     },
+    "JudgingExport": {
+      "$ref": "#/$defs/JudgingExport"
+    },
     "JudgingOutcome": {
       "$ref": "#/$defs/JudgingOutcome"
     },
@@ -9021,6 +9364,9 @@
     },
     "MotionTimeline": {
       "$ref": "#/$defs/MotionTimeline"
+    },
+    "OfficialResult": {
+      "$ref": "#/$defs/OfficialResult"
     },
     "PoseCacheManifest": {
       "$ref": "#/$defs/PoseCacheManifest"
@@ -9054,6 +9400,9 @@
     },
     "UploadLimits": {
       "$ref": "#/$defs/UploadLimits"
+    },
+    "UserScorecard": {
+      "$ref": "#/$defs/UserScorecard"
     }
   },
   "title": "FightAnalyzerContracts",
@@ -9077,5 +9426,5 @@
     "left_ankle",
     "right_ankle"
   ],
-  "x-schema-version": "2.2.0"
+  "x-schema-version": "2.3.0"
 }

@@ -12,7 +12,9 @@ import { editsOf, removeRound, revertToAuto } from "../match/roundEdit";
 import type { RevealView } from "./JudgingPanel";
 import { Level, Outcome, Suggestion, stopText } from "./judgingParts";
 import type { EvidenceIndex } from "./judgingParts";
-import { MatchEditor, withEnding } from "./MatchEditor";
+import { withEnding } from "../../model/matchDraft";
+import { MatchEditor } from "./MatchEditor";
+import { OfficialPanel } from "./OfficialPanel";
 
 /** What a round's line says in the summary: the panel's score or why there is none, the stoppage
  * in the round the bout ended in, "Yapılmadı" after it (the score strip's cells). */
@@ -47,7 +49,7 @@ function RoundLine({ cell, r, names, demo }: {
 /**
  * "Özet": the match result and why (an AI estimate, or the Demo's hand-written cards), the finish
  * found in the recording to confirm, one line per round, and "Maç bilgileri" (bout format, round
- * boundaries, how the bout ended, point deductions) for a real analysis.
+ * boundaries, how the bout ended, point deductions) and "Resmi sonuç" for a real analysis.
  */
 export function SummaryTab({ result, problem, names, index, clock, demo, editing, focusSettings = 0,
                              onSettingsShown, reveal }: {
@@ -112,7 +114,7 @@ export function SummaryTab({ result, problem, names, index, clock, demo, editing
           ) : <Outcome result={result} names={names} index={index} clock={clock} demo={demo} suggestion={suggestion && job && (
             <Suggestion key={`${suggestion.round}-${suggestion.time_s}-${suggestion.method}`} s={suggestion} names={names}
                         busy={busy}
-                        onConfirm={(ending) => saveJob(api.setMatch(job.job_id, withEnding(job.match ?? null, ending)))}
+                        onConfirm={(ending) => saveJob(api.setMatch(job.job_id, withEnding(job.match, ending, job.bout)))}
                         onCorrect={(ending) => {
                           setPrefill((p) => ({ ending, n: (p?.n ?? 0) + 1 }));
                           bringUp(editorRef.current);
@@ -154,9 +156,12 @@ export function SummaryTab({ result, problem, names, index, clock, demo, editing
           </div>
           <div ref={editorRef} tabIndex={-1} className="jpanel__anchor">
             <MatchEditor jobId={job.job_id} saved={job.match ?? null} scheduled={job.bout.scheduled_rounds}
+                         roundLength={job.bout.round_length_s}
                          names={names} prefill={prefill} endingHidden={!whole}
                          onSaved={(updated) => { editing.onJob(updated); editing.onSaved(); }} />
           </div>
+          <OfficialPanel job={job} result={result} names={names} whole={whole} onShow={reveal?.onShow ?? (() => undefined)}
+                         onJob={editing.onJob} onSaved={editing.onSaved} />
         </>
       )}
     </section>

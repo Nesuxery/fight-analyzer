@@ -19,7 +19,8 @@ from .corrections import CorrectionState
 from .events import DamageSignal, FightEvent
 from .features import FeatureReport
 from .fighters import Fighter
-from .judging import JudgingResult
+from .broadcast import BoutConfig
+from .judging import JudgingResult, MatchSetup, OfficialResult, UserScorecard
 from .motion import ExcludedSegment, FighterEventCounts, MomentumContribution, MomentumParameters
 from .tracking import FighterSelection
 from .video import VideoInfo
@@ -34,6 +35,9 @@ class ExportOptions(Contract):
     counters: bool = Field(default=True, description="Attempt counters under the names.")
     distance: bool = False
     others: bool = Field(default=False, description="Other people (referee, spectators) in grey.")
+    scoreboard: bool = Field(default=False, description=(
+        "The AI score strip under the top band: a round's cell fills once its end has played, the totals and the "
+        "ending at the result's moment (as 'Sonucu gizle' opens them). Off by default (schema 2.3.0)."))
 
 
 class ExportRequest(Contract):
@@ -99,3 +103,24 @@ class AnalysisExport(VersionedContract):
         default_factory=list, description="The user's corrections applied to `events` (schema 1.14.0 on).")
     features: FeatureReport | None = Field(
         default=None, description="Round features of the whole bout and every round (schema 1.14.0 on).")
+    user_card: UserScorecard | None = Field(
+        default=None, description="The user's own card (user input, schema 2.3.0 on).")
+    official: OfficialResult | None = Field(
+        default=None, description="The official result as the user entered it (user input, schema 2.3.0 on).")
+
+
+class JudgingExport(VersionedContract):
+    """GET /jobs/{id}/judging.json ("Hakem sonucu (JSON)", v2 Bölüm 5.8): the AI judging result as on
+    screen with what it is compared with: the fighters, the bout format, the match details the user
+    entered (ending, deductions), the user's own card and the official result. Written at once, no
+    export job. The judging is an AI estimate, never an official result."""
+
+    job_id: str = Field(pattern=JOB_ID_PATTERN)
+    exported_at: datetime
+    data_origin: DataOrigin
+    fighters: list[Fighter] = Field(description="Names and colours, red first.")
+    bout: BoutConfig
+    match: MatchSetup | None = Field(description="Ending and deductions entered by the user.")
+    judging: JudgingResult
+    user_card: UserScorecard | None = None
+    official: OfficialResult | None = None

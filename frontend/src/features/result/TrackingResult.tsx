@@ -16,6 +16,7 @@ import type {
 } from "../../contracts/generated";
 import { usePoseFrames } from "../../hooks/usePoseFrames";
 import { useReveal } from "../../hooks/useReveal";
+import { useUserCard } from "../../hooks/useUserCard";
 import {
   CORRECTION_LABELS,
   EVENT_TAG_LABELS,
@@ -69,6 +70,7 @@ import { bodyCenter } from "../../player/overlay";
 import type { OverlayFlash, OverlayPerson, OverlayRing, OverlayScene } from "../../player/overlay";
 import { CorrectionDialog } from "./CorrectionDialog";
 import { DecisionCard } from "./DecisionCard";
+import { DeductionDialog } from "./DeductionDialog";
 import type { CorrectionTarget } from "./CorrectionDialog";
 import { EventList } from "./EventList";
 import type { EventEditing } from "./EventList";
@@ -345,6 +347,13 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
                                                 (e: unknown) => setFixProblem(e instanceof Error ? e.message : String(e)));
     },
   };
+  // "Kendi kartın" (saved in order, shown at once) and "Kesinti ekle" from the round card
+  const savedMatch = useCallback((updated: Job) => {
+    setFresh(updated);
+    setJudgingVersion((n) => n + 1);
+  }, []);
+  const userCard = useUserCard(job, setFresh);
+  const [deducting, setDeducting] = useState<number | null>(null);
   const unmatched = unmatchedCorrections(corrections);
   const selected = events?.events.find((e) => e.event_id === selectedId) ?? null;
   const index = useMemo(() => evidenceIndex(events), [events]);
@@ -355,6 +364,8 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
   const reading = playing ? roundClockAt(snap.time, playing, job.bout.round_length_s,
                                          segments.map((x) => [x.start_frame / video.fps, (x.end_frame + 1) / video.fps] as const),
                                          broadcast) : null;
+  // a deduction goes to the round being played, between rounds to the one that just ended
+  const entryRound = current ?? (live && (live.phase === "between" || live.phase === "after") ? live.round : null);
   const openSettings = () => {
     setTab("summary");
     setFocusSettings((n) => n + 1);
@@ -603,7 +614,9 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
       </div>
       <RoundCard live={eventsKey ? live : null} problem={liveProblem} unavailable={eventsKey ? null : R.noMotion}
                  result={judged}
-                 reading={reading} names={names} demo={false} index={index} clock={clock} onSettings={openSettings} />
+                 reading={reading} names={names} demo={false} index={index} clock={clock} onSettings={openSettings}
+                 entries={{ round: entryRound, onDeduction: setDeducting,
+                            onInjury: () => setCorrecting({ mode: "injury", frame }) }} />
       <div className="result__controls">
         <PlaybackBar clock={clock} snap={snap} layers={layers} onLayers={setLayers} disabled={false}
                      layerKeys={["skeleton", "strikes", "distance"]}
@@ -648,7 +661,9 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
           ) : tab === "judging" ? (
             <JudgingPanel result={judged} problem={eventsKey ? judgingProblem : R.noMotion} names={names} index={index}
                           clock={clock} demo={false} mirror={mirror} thumb={thumb} reveal={revealView}
-                          noRounds={job.rounds.length === 0} onSettings={openSettings} />
+                          noRounds={job.rounds.length === 0} onSettings={openSettings}
+                          userCard={{ card: userCard.card, deductions: job.match?.deductions ?? [], busy: userCard.busy,
+                                      problem: userCard.problem, onChange: userCard.change }} />
           ) : tab === "stats" ? (
             eventsKey ? (
               <FeaturesPanel jobId={job.job_id} fps={video.fps} frame={frame} playing={snap.playing} rounds={job.rounds}
@@ -699,10 +714,14 @@ export function TrackingResult({ job: polled, onRecalculate }: { job: Job; onRec
               </div>
             </QualityTab>
           ) : (
-            <ExportPanel job={job} />
+            <ExportPanel job={job} result={judged} version={`${job.updated_at}|${featuresKey}`} whole={whole}
+                         onShow={showResult} />
           )}
         </TabPanel>
       </div>
+      {deducting !== null && (
+        <DeductionDialog job={job} round={deducting} names={names} onClose={() => setDeducting(null)} onJob={savedMatch} />
+      )}
       {correcting && (
         <CorrectionDialog target={correcting} jobId={job.job_id} fps={video.fps} names={names} corrections={corrections}
                           onClose={() => setCorrecting(null)} onJob={savedCorrection} />

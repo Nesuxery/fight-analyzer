@@ -104,6 +104,7 @@ from .motion import (
 )
 from .judging import (
     DISCLAIMER,
+    DRAWS,
     FINISHES,
     DataGrade,
     DataIssue,
@@ -144,6 +145,10 @@ from .judging import (
     TimeSource,
     TopAttack,
     RoundMark,
+    RoundScore,
+    UserScorecard,
+    OfficialJudge,
+    OfficialResult,
 )
 from .sharing import (
     AnalysisExport,
@@ -152,6 +157,7 @@ from .sharing import (
     ExportOptions,
     ExportRequest,
     ExportSummary,
+    JudgingExport,
     SourceKeys,
 )
 from .pose import (
@@ -276,6 +282,12 @@ __all__ = [
     "JudgingEdge",
     "JudgingReason",
     "JudgingOutcome",
+    "JudgingExport",
+    "DRAWS",
+    "RoundScore",
+    "UserScorecard",
+    "OfficialJudge",
+    "OfficialResult",
     "JudgingResult",
     "LivePhase",
     "LiveRound",

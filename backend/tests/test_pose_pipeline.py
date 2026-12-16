@@ -276,7 +276,8 @@ def test_export_of_finished_analysis(env: Env, first: dict, clip: bytes):
     job_id = first["job_id"]
     job = env.client.get(f"/api/v1/jobs/{job_id}").json()
     assert job["status"] == "completed" and job["outputs"]["scoring"] is not None
-    options = {"skeleton": True, "effects": True, "momentum": True, "counters": True, "distance": True, "others": True}
+    options = {"skeleton": True, "effects": True, "momentum": True, "counters": True, "distance": True, "others": True,
+               "scoreboard": True}
     resp = env.client.post(f"/api/v1/jobs/{job_id}/exports", json={"options": options}, headers=JSON)
     assert resp.status_code == 202, resp.text
     exp = resp.json()

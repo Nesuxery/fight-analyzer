@@ -124,6 +124,102 @@ class DecisionType(StrEnum):
     split_draw = "split_draw"
 
 
+DRAWS = frozenset({DecisionType.unanimous_draw, DecisionType.majority_draw, DecisionType.split_draw})
+
+
+# ---- the user's own card and the official result (v2 Bölüm 5.6) -----------------------------------------------
+
+
+class RoundScore(Contract):
+    """One round on a card: the winner's and the loser's points. Stored by fighter id, so it stays
+    with the person when the corners are swapped (contracts/fighters.py swap_fighter_ids)."""
+
+    round: int = Field(ge=1, le=5)
+    winner: FighterId | None = Field(description="None: even (10-10, or level after deductions: 9-9).")
+    winner_points: int = Field(default=10, ge=0, le=10)
+    loser_points: int = Field(ge=0, le=10, description="The other fighter's points (even: the same as the winner's).")
+
+    @model_validator(mode="after")
+    def _ordered(self) -> RoundScore:
+        if self.winner is None and self.winner_points != self.loser_points:
+            raise ValueError("an even round gives both fighters the same points")
+        if self.winner is not None and self.winner_points <= self.loser_points:
+            raise ValueError("the winner of a round has more points")
+        return self
+
+
+def _unique_rounds(scores: list[RoundScore]) -> None:
+    numbers = [s.round for s in scores]
+    if len(set(numbers)) != len(numbers):
+        raise ValueError("each round can be scored once")
+
+
+class UserScorecard(Contract):
+    """'Kendi kartın' (v2 Bölüm 5.6): the user's own score of the rounds, as a judge scores them:
+    10-10, 10-9, 10-8 or 10-7, before the referee's deductions (the interface takes those off like
+    on the AI cards). The user's input; it never changes the AI cards."""
+
+    rounds: list[RoundScore] = Field(default_factory=list, max_length=5)
+
+    @model_validator(mode="after")
+    def _scores(self) -> UserScorecard:
+        _unique_rounds(self.rounds)
+        for s in self.rounds:
+            if s.winner_points != 10 or not 7 <= s.loser_points <= 10:
+                raise ValueError("a round is scored 10-10, 10-9, 10-8 or 10-7")
+        return self
+
+
+class OfficialJudge(Contract):
+    """One official judge's card, as published (deductions included). Every round is optional."""
+
+    name: str | None = Field(default=None, max_length=60)
+    rounds: list[RoundScore] = Field(default_factory=list, max_length=5)
+
+    @model_validator(mode="after")
+    def _scores(self) -> OfficialJudge:
+        _unique_rounds(self.rounds)
+        return self
+
+
+class OfficialResult(Contract):
+    """'Resmi sonuç' (v2 Bölüm 5.6): the official result of the bout as the user entered it from an
+    official source. A record of its own: it never changes the AI cards ('Bitişi resmi sonuçtan
+    uygula' copies its ending into the match details when none is entered). Stored by fighter id
+    (it stays with the person when the corners are swapped); exported for the validation of the AI
+    estimate (v2 Bölüm 6).
+
+    method: a finish (ko_tko, ko, tko, submission, disqualification, referee_stoppage) names its
+    winner; 'decision' names the winner or none (a draw); 'accidental_foul' is a technical decision
+    (a winner, or none: a technical draw) or a no contest by an accidental foul, with its round;
+    'no_contest' names none."""
+
+    method: FinishMethod
+    winner: FighterId | None = None
+    decision_type: DecisionType | None = Field(default=None, description="Decisions: how the judges split.")
+    round: int | None = Field(default=None, ge=1, le=5, description="The round the bout ended in.")
+    time_s: float | None = Field(default=None, ge=0, le=600, description="Time into that round.")
+    judges: list[OfficialJudge] = Field(default_factory=list, max_length=3, description="Official cards (optional).")
+
+    @model_validator(mode="after")
+    def _consistent(self) -> OfficialResult:
+        m = self.method
+        if m == FinishMethod.unknown:
+            raise ValueError("an official result has a method")
+        if m in FINISHES and self.winner is None:
+            raise ValueError("a finish needs the winning fighter")
+        if m == FinishMethod.no_contest and self.winner is not None:
+            raise ValueError("a no contest has no winner")
+        if m in FINISHES or m == FinishMethod.no_contest:
+            if self.decision_type is not None:
+                raise ValueError("only decisions have a decision type")
+        elif self.decision_type is not None and (self.decision_type in DRAWS) != (self.winner is None):
+            raise ValueError("a draw has no winner, a decision with a winner is no draw")
+        if m == FinishMethod.accidental_foul and self.round is None:
+            raise ValueError("a stoppage by an accidental foul needs its round")
+        return self
+
+
 # ---- ABC 2025 judging engine (v2 Bölüm 4) ----------------------------------------------------------------------
 
 
@@ -485,6 +581,10 @@ class JudgingResult(VersionedContract):
     rounds: list[JudgedRound] = Field(max_length=5)
     outcome: MatchOutcome
     finish_suggestion: FinishSuggestion | None
+    stopped_round: int | None = Field(default=None, ge=1, le=5, description=(
+        "The round a stoppage the user entered or confirmed (finish, disqualification, no contest) ended the "
+        "bout in: off the cards, its estimate stays in `rounds` for the details only (engine 4, schema 2.3.0). "
+        "None without one; a technical decision scores its stopped round."))
 
 
 class JudgingOutcome(VersionedContract):

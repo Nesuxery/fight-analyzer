@@ -46,12 +46,15 @@ from . import (
     JudgingResult,
     JobList,
     JudgingOutcome,
+    JudgingExport,
     LiveRound,
+    OfficialResult,
     PoseCacheManifest,
     PoseChunk,
     PosePreview,
     PoseSequence,
     UploadLimits,
+    UserScorecard,
 )
 from .common import SCHEMA_VERSION
 
@@ -61,7 +64,8 @@ TOP_LEVEL_MODELS = (HealthResponse, Job, JobList, PoseSequence, PoseChunk, PoseP
                     MotionTimeline, MomentumTimeline, ExportRequest, AnalysisExport,
                     SegmentExclusions, MatchSetup, BoutConfig, RoundEdits, ScorebugRegion,
                     BroadcastTimeline, AutoExclusionEdits, TrackQualityReport, CorrectionRequest,
-                    CorrectionList, FeatureReport, JudgingResult, JudgingOutcome, LiveRound)
+                    CorrectionList, FeatureReport, JudgingResult, JudgingOutcome, LiveRound,
+                    UserScorecard, OfficialResult, JudgingExport)
 
 SCHEMA_DIR = Path(__file__).resolve().parents[3] / "shared" / "schemas"
 

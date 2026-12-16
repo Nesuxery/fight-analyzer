@@ -2460,3 +2460,108 @@ button.jmoment:hover { background: var(--surface-muted); }
 
 .stage__verdict-close:focus-visible,
 .stage__verdict-btn:focus-visible { outline: 2px solid var(--stage-card-text); outline-offset: 2px; }
+
+/* ---- v2 Bölüm 5c: "Kendi kartın", "Resmi sonuç", round card entries, instant exports ---- */
+
+/* the user's own card in the judging table: their pick, and how it compares with the AI panel */
+.jtable__user { white-space: nowrap; }
+.juser { display: inline-grid; gap: 2px; margin-right: var(--space-1); vertical-align: middle; }
+.juser__select {
+  height: var(--control-h-sm);
+  max-width: 13rem;
+  padding: 0 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text-1);
+  font-size: var(--fs-13);
+}
+.juser__after { color: var(--text-3); font-size: var(--fs-12); }
+/* a round the user gave another fighter than the AI panel: marked by a left rule and its tag */
+.jtable__row--diff > th { box-shadow: inset 3px 0 0 var(--warning); }
+.juser__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-13);
+}
+.juser__busy { color: var(--text-3); font-size: var(--fs-12); }
+
+/* "Resmi sonuç" in the summary tab */
+.official__line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-semibold);
+}
+.official__cards { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; color: var(--text-2); font-size: var(--fs-13); }
+.official__empty { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.official__empty .medit__help { margin: 0; }
+.official__agree {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface-muted);
+}
+.official__sub { margin: 0; font-size: var(--fs-14); }
+.official__facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px var(--space-3);
+  margin: 0;
+  font-size: var(--fs-13);
+}
+.official__facts dt { color: var(--text-3); }
+.official__facts dd { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; color: var(--text-1); }
+.official__note { margin: 0; color: var(--text-3); font-size: var(--fs-12); }
+.official__form { display: grid; gap: var(--space-3); }
+.official__judges { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; min-width: 0; }
+.official__judges legend { padding: 0; color: var(--text-2); font-size: var(--fs-13); font-weight: var(--fw-semibold); }
+.official__judges .medit__help { margin: 0; }
+.official__grid { display: grid; gap: var(--space-1); align-items: center; overflow-x: auto; }
+.official__row { display: contents; }
+.official__head { color: var(--text-3); font-size: var(--fs-12); text-align: center; }
+.official__grid input {
+  height: var(--control-h-sm);
+  min-width: 0;
+  padding: 0 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text-1);
+}
+.official__score { text-align: center; }
+.official__score.is-bad,
+.official .medit__field input.is-bad { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+
+/* "Kesinti ekle" and "Görünür hasar ekle" at the foot of the round card */
+.rcard__entries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+/* the instant downloads and the score card preview of the export tab */
+.xinstant { display: grid; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.xinstant__links { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.xinstant__preview { display: grid; gap: 6px; }
+.xinstant__label { margin: 0; color: var(--text-3); font-size: var(--fs-12); }
+/* the score card is always the light theme: a framed white page in either theme */
+.xinstant__img {
+  width: min(100%, 300px);
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-card);
+}

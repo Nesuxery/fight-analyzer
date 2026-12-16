@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, urls } from "../../api/client";
-import type { ExportFileKind, ExportOptions, Job } from "../../contracts/generated";
+import type { ExportFileKind, ExportOptions, Job, JudgingResult } from "../../contracts/generated";
 import {
-  ERROR_LABELS, JOB_STATUS_LABELS, RESULT_LABELS, formatBytes, formatDateTime, formatDuration,
+  ERROR_LABELS, JOB_STATUS_LABELS, RESULT_LABELS, REVEAL_LABELS, formatBytes, formatDateTime, formatDuration,
 } from "../../labels";
 import { IconAlert } from "../../ui/icons";
 
 const L = RESULT_LABELS.export;
-const OPTION_KEYS: (keyof ExportOptions)[] = ["skeleton", "effects", "momentum", "counters", "distance", "others"];
+const OPTION_KEYS: (keyof ExportOptions)[] = ["skeleton", "effects", "momentum", "counters", "distance", "others",
+                                              "scoreboard"];
 const OPTION_LABELS: Record<keyof ExportOptions, { label: string; hint: string }> = L.options;
+// the score strip is off by default (user decision 5-B, 5 Dec 2026)
 const DEFAULT_OPTIONS: ExportOptions = {
-  skeleton: true, effects: true, momentum: true, counters: true, distance: false, others: false,
+  skeleton: true, effects: true, momentum: true, counters: true, distance: false, others: false, scoreboard: false,
 };
+const I = L.instant;
 const FILE_LABELS: Record<ExportFileKind, string> = L.files;
 const ACTIVE = new Set(["queued", "running"]);
 
@@ -79,8 +82,58 @@ function ExportRow({ exp, current, onCancel }: { exp: Job; current: Job; onCance
   );
 }
 
-/** Export of the shown results: the files are written by the worker on this computer. */
-export function ExportPanel({ job }: { job: Job }) {
+/** The files made at once from the result on screen (v2 Bölüm 5.8), and the score card's preview,
+ * which waits for the whole result like the result itself ("Sonucu gizle"). */
+function Instant({ job, result, version, whole, onShow }: {
+  job: Job; result: JudgingResult | null; version: string; whole: boolean; onShow: () => void;
+}) {
+  const id = job.job_id;
+  const links: { href: string; label: string }[] = [
+    { href: urls.scorecard(id, "png", version), label: I.scorecardPng },
+    { href: urls.scorecard(id, "pdf", version), label: I.scorecardPdf },
+    { href: urls.roundsCsv(id, version), label: I.roundsCsv },
+    { href: urls.judgingJson(id, version), label: I.judgingJson },
+  ];
+  return (
+    <section className="xinstant" aria-label={I.title}>
+      <h3 className="xpanel__title">{I.title}</h3>
+      <p className="xpanel__lead">{I.lead}</p>
+      {!result ? <p className="inline-note">{I.notReady}</p> : (
+        <ul className="xinstant__links">
+          {links.map((l) => (
+            <li key={l.label}><a className="btn btn--sm" href={l.href} download>{l.label}</a></li>
+          ))}
+        </ul>
+      )}
+      {result && !whole && <p className="inline-note">{I.hiddenNote}</p>}
+      <div className="xinstant__preview">
+        <p className="xinstant__label">{I.preview}</p>
+        {!result ? null : whole ? (
+          <img className="xinstant__img" src={urls.scorecardPreview(id, version)} alt={I.previewAlt} loading="lazy"
+               width={794} height={1123} />
+        ) : (
+          <div className="jhidden" role="status">
+            <span>{I.previewHidden}</span>
+            <button type="button" className="btn btn--sm" onClick={onShow}>{REVEAL_LABELS.show}</button>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Export of the shown results: the files are written by the worker on this computer; the score card
+ * and the tables at once by the API. */
+export function ExportPanel({ job, result, version, whole, onShow }: {
+  job: Job;
+  /** The AI judging result on screen (the score card and the tables are made from it). */
+  result: JudgingResult | null;
+  /** Changes whenever what the files show changes (a new download, not a cached one). */
+  version: string;
+  /** "Sonucu gizle": the whole result may be shown. */
+  whole: boolean;
+  onShow: () => void;
+}) {
   const [options, setOptions] = useState<ExportOptions>(DEFAULT_OPTIONS);
   const [exportsList, setExports] = useState<Job[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -139,6 +192,7 @@ export function ExportPanel({ job }: { job: Job }) {
         {problem && <p className="inline-warn">{problem}</p>}
       </div>
       <div className="xpanel__list">
+        <Instant job={job} result={result} version={version} whole={whole} onShow={onShow} />
         <h3 className="xpanel__title">{L.listTitle}</h3>
         <p className="xpanel__lead">{L.listLead}</p>
         {exportsList === null ? (

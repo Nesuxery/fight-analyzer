@@ -1,0 +1,115 @@
+{
+  "description": "The stoppage rule and the score strip's cells, the same in the browser (frontend/src/model/judging.ts stoppage, model/strip.ts stripCells, model/reveal.ts endFrame) and in the exports (backend fight_analyzer/judging/outcome.py stoppage, export/scoreboard.py cells and end_frame). A stoppage the user entered or confirmed (finish, disqualification, no contest) leaves the round it ended the bout in off the cards; the rounds after it were not fought. Hand-written cases: each lists the outcome, the rounds the engine listed (index, status and the three judges' red-blue scores; null = not scored) and what both sides must give. Cells: kind, ':why' for not_scored, ':confirmed' for a not_fought cell after a confirmed stoppage.",
+  "last_frame": 8999,
+  "tail": 15,
+  "spans": [
+    {"index": 1, "start_frame": 300, "end_frame": 2999},
+    {"index": 2, "start_frame": 3200, "end_frame": 5899},
+    {"index": 3, "start_frame": 6100, "end_frame": 8799}
+  ],
+  "cases": [
+    {
+      "name": "a decision: every round scored",
+      "scheduled": 3,
+      "outcome": {"type": "decision", "user_confirmed": false, "method": "decision", "winner": "red", "round": null, "time_s": null},
+      "rounds": [
+        {"index": 1, "status": "complete", "judges": [[10, 9], [10, 9], [10, 9]], "panel": [10, 9]},
+        {"index": 2, "status": "complete", "judges": [[9, 10], [9, 10], [10, 9]], "panel": [9, 10]},
+        {"index": 3, "status": "complete", "judges": [[10, 9], [10, 9], [10, 9]], "panel": [10, 9]}
+      ],
+      "expect": {"stoppage": null, "cells": ["score", "score", "score"], "end": 8984}
+    },
+    {
+      "name": "a KO the user confirmed in R2",
+      "scheduled": 3,
+      "outcome": {"type": "finish", "user_confirmed": true, "method": "ko_tko", "winner": "blue", "round": 2, "time_s": 212},
+      "rounds": [
+        {"index": 1, "status": "complete", "judges": [[10, 9], [10, 9], [10, 9]], "panel": [10, 9]},
+        {"index": 2, "status": "partial", "judges": [[9, 10], [9, 10], [9, 10]], "panel": [9, 10]}
+      ],
+      "expect": {"stoppage": {"round": 2, "method": "ko_tko", "winner": "blue", "time_s": 212},
+                 "cells": ["score", "stopped", "not_fought:confirmed"], "end": 5899}
+    },
+    {
+      "name": "a finish entered without its round: the last round listed",
+      "scheduled": 5,
+      "outcome": {"type": "finish", "user_confirmed": true, "method": "submission", "winner": "red", "round": null, "time_s": null},
+      "rounds": [
+        {"index": 1, "status": "complete", "judges": [[10, 9], [10, 9], [9, 10]], "panel": [10, 9]},
+        {"index": 2, "status": "complete", "judges": [[10, 9], [10, 9], [10, 9]], "panel": [10, 9]},
+        {"index": 3, "status": "partial", "judges": [[10, 9], [10, 9], [10, 9]], "panel": [10, 9]}
+      ],
+      "expect": {"stoppage": {"round": 3, "method": "submission", "winner": "red", "time_s": null},
+                 "cells": ["score", "score", "stopped", "not_fought:confirmed", "not_fought:confirmed"], "end": 8799}
+    },
+    {
+      "name": "a finish only suggested from the recording: no stoppage yet",
+      "scheduled": 3,
+      "outcome": {"type": "finish", "user_confirmed": false, "method": null, "winner": "blue", "round": 2, "time_s": 212},
+      "rounds": [
+        {"index": 1, "status": "complete", "judges": [[10, 9], [10, 9], [10, 9]], "panel": [10, 9]},
+        {"index": 2, "status": "partial", "judges": [[9, 10], [10, 10], [9, 10]], "panel": [9, 10]}
+      ],
+      "expect": {"stoppage": null, "cells": ["score", "score", "not_fought"], "end": 8984}
+    },
+    {
+      "name": "a disqualification in R1",
+      "scheduled": 3,
+      "outcome": {"type": "dq", "user_confirmed": true, "method": "disqualification", "winner": "red", "round": 1, "time_s": 95},
+      "rounds": [
+        {"index": 1, "status": "partial", "judges": [[10, 9], [10, 9], [10, 9]], "panel": [10, 9]}
+      ],
+      "expect": {"stoppage": {"round": 1, "method": "disqualification", "winner": "red", "time_s": 95},
+                 "cells": ["stopped", "not_fought:confirmed", "not_fought:confirmed"], "end": 2999}
+    },
+    {
+      "name": "a no contest by an accidental foul too early: method null",
+      "scheduled": 3,
+      "outcome": {"type": "no_contest", "user_confirmed": true, "method": null, "winner": null, "round": 1, "time_s": 40},
+      "rounds": [
+        {"index": 1, "status": "partial", "judges": [[10, 10], [10, 10], [10, 10]], "panel": [10, 10]}
+      ],
+      "expect": {"stoppage": {"round": 1, "method": "no_contest", "winner": null, "time_s": 40},
+                 "cells": ["stopped", "not_fought:confirmed", "not_fought:confirmed"], "end": 2999}
+    },
+    {
+      "name": "a technical decision scores its stopped round",
+      "scheduled": 3,
+      "outcome": {"type": "technical_decision", "user_confirmed": true, "method": null, "winner": "red", "round": 3, "time_s": 70},
+      "rounds": [
+        {"index": 1, "status": "complete", "judges": [[10, 9], [10, 9], [10, 9]], "panel": [10, 9]},
+        {"index": 2, "status": "complete", "judges": [[10, 9], [9, 10], [10, 9]], "panel": [10, 9]},
+        {"index": 3, "status": "partial", "judges": [[10, 10], [10, 10], [10, 9]], "panel": [10, 10]}
+      ],
+      "expect": {"stoppage": null, "cells": ["score", "score", "score"], "end": 8984}
+    },
+    {
+      "name": "unmeasured, split and rounds that could not be scored",
+      "scheduled": 5,
+      "outcome": {"type": "incomplete", "user_confirmed": false, "method": null, "winner": null, "round": null, "time_s": null},
+      "rounds": [
+        {"index": 1, "status": "complete", "judges": [[10, 9], [10, 9], [9, 10]], "panel": [10, 9], "unmeasured": true},
+        {"index": 2, "status": "complete", "judges": [[10, 9], [9, 10], [10, 10]], "panel": null},
+        {"index": 3, "status": "excluded", "judges": [], "panel": null, "why": "excluded"},
+        {"index": 4, "status": "no_data", "judges": [], "panel": null, "why": "no_difference"},
+        {"index": 5, "status": "no_data", "judges": [], "panel": null, "why": "not_recorded"}
+      ],
+      "expect": {"stoppage": null,
+                 "cells": ["unmeasured", "split", "not_scored:excluded", "not_scored:no_difference", "not_scored:not_recorded"],
+                 "end": 8984}
+    },
+    {
+      "name": "a stoppage in a round without boundaries: the result opens at the video's end",
+      "scheduled": 5,
+      "outcome": {"type": "finish", "user_confirmed": true, "method": "tko", "winner": "blue", "round": 4, "time_s": 30},
+      "rounds": [
+        {"index": 1, "status": "complete", "judges": [[10, 9], [10, 9], [10, 9]], "panel": [10, 9]},
+        {"index": 2, "status": "complete", "judges": [[10, 9], [10, 9], [10, 9]], "panel": [10, 9]},
+        {"index": 3, "status": "complete", "judges": [[9, 10], [9, 10], [9, 10]], "panel": [9, 10]},
+        {"index": 4, "status": "no_data", "judges": [], "panel": null, "why": "not_recorded"}
+      ],
+      "expect": {"stoppage": {"round": 4, "method": "tko", "winner": "blue", "time_s": 30},
+                 "cells": ["score", "score", "score", "stopped", "not_fought:confirmed"], "end": 8984}
+    }
+  ]
+}

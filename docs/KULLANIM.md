@@ -162,7 +162,15 @@ saklanır. Video ve üzerindeki iskelet ve efekt renkleri iki temada aynıdır.
    bitişini "Maç bilgileri"ne girerseniz kesinleşir.
 6. **Dışa aktarma:** "Dışa aktar" sekmesinde videoya işlenecek göstergeleri
    seçip başlatın. İş arka planda çalışır; bu sırada videoyu izlemeye devam
-   edebilirsiniz. Bitince MP4, CSV ve JSON indirme düğmeleri çıkar.
+   edebilirsiniz. Bitince MP4, CSV ve JSON indirme düğmeleri çıkar. İsteğe bağlı
+   **Skor şeridi** (varsayılan kapalı) videonun üstüne AI hakem kartlarını işler: her
+   raundun hücresi raunt bitince dolar, toplamlar ve bitiş sonucun anında açılır.
+   **Hemen indir** bölümündeki dosyalar o anda, ekrandaki sonuçtan hazırlanır: **skor
+   kartı** (PNG ve PDF; A4, baskıya uygun, her zaman açık tema), **raunt
+   istatistikleri** (CSV; raunt başına AI kartları, güven, veri kalitesi ve iki
+   dövüşçünün istatistikleri) ve **hakem sonucu** (JSON; kendi kartınız ve resmi sonuç
+   dahil). "Sonucu gizle" açıkken skor kartı önizlemesi de gizlidir; indirilen dosyalar
+   sonucu içerir.
 
 ## 3. Çıktılar nerede?
 
@@ -231,6 +239,22 @@ Momentum puanlamada kullanılmaz.
   Bitişte kazananı da seçin; kasıtsız faulle durdurmada durduğu rauntu girin.
 - *Puan kesintileri* (faul nedeniyle hakemin aldığı puanlar): o rauntta cezalı
   dövüşçünün skorundan düşülür (kazanana kesinti 10-9'u 9-9, kaybedene 10-8 yapar).
+  Raunt kartındaki **Kesinti ekle** oynatılan raundu doldurur (dövüşçü, puan, not);
+  **Görünür hasar ekle** oynatma anına görünür hasar bayrağı koyar.
+
+**Kendi kartın.** "Hakem kartları (AI)" tablosunda her raundu bir hakem gibi
+puanlayabilirsiniz (10-10, 10-9, 10-8, 10-7). Kesintiler sizin kartınızdan da düşülür.
+AI paneliyle farklı kazanan verdiğiniz rauntlar vurgulanır. Kendi kartınız sizin
+girdiniz olduğu için "Sonucu gizle" açıkken de görünür; AI ile karşılaştırması ise o
+raundun kartları açılınca görünür.
+
+**Resmi sonuç.** "Özet" sekmesinde resmi sonucu (yöntem, kazanan, raunt, süre ve
+isteğe bağlı üç resmi hakem kartı) girebilirsiniz. Ayrı bir kayıttır, AI kartlarını
+değiştirmez; girildiyse **AI ile uyum** özeti çıkar (kazanan, yöntem, raunt raunt ve
+iki tarafın da puanladığı rauntlarda toplamlar). Maç bilgilerine bitiş girilmemişse
+**Bitişi resmi sonuçtan uygula** onu oraya yazar. "Sonucu gizle" açıkken resmi sonuç da
+AI sonucu gibi gizlidir. Kendi kartınız ve resmi sonuç kişiye aittir: "Tarafları
+değiştir" onları dövüşçüyle birlikte taşır.
 
 **Bitiş önerisi.** Kayıt erken bitiyorsa (son raunt süresinden önce bitti, saat
 durdu, ardından dövüş yok, hemen önce olası knockdown ya da submission girişimi)
@@ -282,7 +306,8 @@ değiştirmez. Sistem bağımsız maç görüntüleriyle doğrulanmadığından 
 anlarıyla), hasar ve güreş üstünlüğü, en etkili saldırılar ve veri kalitesi listelenir.
 
 Komut satırında aynı sonuç: `python -m fight_analyzer.judging <iş_no>` (`--json` ile
-tamamı). Dışa aktarılan JSON'da `judging` alanında durur.
+tamamı). Dışa aktarılan JSON'da `judging` alanında durur; onaylı bir bitişin puanlanmayan
+raundu `judging.stopped_round` ile işaretlidir (tahmini ayrıntı için `rounds` içinde kalır).
 
 ## 5. Bilinen sınırlamalar
 

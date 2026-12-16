@@ -483,7 +483,7 @@ export type TrackState = "tracked" | "occluded" | "uncertain";
 export type SkeletonFormat = "coco17";
 
 /**
- * MMA Fight Analyzer data contracts, schema version 2.2.0.
+ * MMA Fight Analyzer data contracts, schema version 2.3.0.
  */
 export interface FightAnalyzerContracts {
   AnalysisExport?: AnalysisExport;
@@ -501,12 +501,14 @@ export interface FightAnalyzerContracts {
   HealthResponse?: HealthResponse;
   Job?: Job;
   JobList?: JobList;
+  JudgingExport?: JudgingExport;
   JudgingOutcome?: JudgingOutcome;
   JudgingResult?: JudgingResult;
   LiveRound?: LiveRound;
   MatchSetup?: MatchSetup;
   MomentumTimeline?: MomentumTimeline;
   MotionTimeline?: MotionTimeline;
+  OfficialResult?: OfficialResult;
   PoseCacheManifest?: PoseCacheManifest;
   PoseChunk?: PoseChunk;
   PosePreview?: PosePreview;
@@ -518,6 +520,7 @@ export interface FightAnalyzerContracts {
   TrackQualityReport?: TrackQualityReport;
   TrackingTimeline?: TrackingTimeline;
   UploadLimits?: UploadLimits;
+  UserScorecard?: UserScorecard;
 }
 /**
  * The JSON file of an export.
@@ -568,6 +571,10 @@ export interface AnalysisExport {
   momentum_contributions: MomentumContribution[];
   momentum_parameters: MomentumParameters;
   /**
+   * The official result as the user entered it (user input, schema 2.3.0 on).
+   */
+  official: OfficialResult | null;
+  /**
    * Semantic version of the contract this document follows.
    */
   schema_version: string;
@@ -579,6 +586,10 @@ export interface AnalysisExport {
     [k: string]: unknown;
   };
   source_keys: SourceKeys;
+  /**
+   * The user's own card (user input, schema 2.3.0 on).
+   */
+  user_card: UserScorecard | null;
   video: VideoInfo;
 }
 /**
@@ -1286,6 +1297,10 @@ export interface JudgingResult {
    */
   schema_version: string;
   seed: number;
+  /**
+   * The round a stoppage the user entered or confirmed (finish, disqualification, no contest) ended the bout in: off the cards, its estimate stays in `rounds` for the details only (engine 4, schema 2.3.0). None without one; a technical decision scores its stopped round.
+   */
+  stopped_round: number | null;
   weights_version: string;
 }
 /**
@@ -1726,6 +1741,75 @@ export interface MomentumParameters {
   takedown: number;
 }
 /**
+ * 'Resmi sonuç' (v2 Bölüm 5.6): the official result of the bout as the user entered it from an
+ * official source. A record of its own: it never changes the AI cards ('Bitişi resmi sonuçtan
+ * uygula' copies its ending into the match details when none is entered). Stored by fighter id
+ * (it stays with the person when the corners are swapped); exported for the validation of the AI
+ * estimate (v2 Bölüm 6).
+ *
+ * method: a finish (ko_tko, ko, tko, submission, disqualification, referee_stoppage) names its
+ * winner; 'decision' names the winner or none (a draw); 'accidental_foul' is a technical decision
+ * (a winner, or none: a technical draw) or a no contest by an accidental foul, with its round;
+ * 'no_contest' names none.
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "OfficialResult".
+ */
+export interface OfficialResult {
+  /**
+   * Decisions: how the judges split.
+   */
+  decision_type: DecisionType | null;
+  /**
+   * Official cards (optional).
+   *
+   * @maxItems 3
+   */
+  judges: OfficialJudge[];
+  method: FinishMethod;
+  /**
+   * The round the bout ended in.
+   */
+  round: number | null;
+  /**
+   * Time into that round.
+   */
+  time_s: number | null;
+  winner: FighterId | null;
+}
+/**
+ * One official judge's card, as published (deductions included). Every round is optional.
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "OfficialJudge".
+ */
+export interface OfficialJudge {
+  name: string | null;
+  /**
+   * @maxItems 5
+   */
+  rounds: RoundScore[];
+}
+/**
+ * One round on a card: the winner's and the loser's points. Stored by fighter id, so it stays
+ * with the person when the corners are swapped (contracts/fighters.py swap_fighter_ids).
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "RoundScore".
+ */
+export interface RoundScore {
+  /**
+   * The other fighter's points (even: the same as the winner's).
+   */
+  loser_points: number;
+  round: number;
+  /**
+   * None: even (10-10, or level after deductions: 9-9).
+   */
+  winner: FighterId | null;
+  winner_points: number;
+}
+/**
  * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
  * via the `definition` "FighterSelection".
  */
@@ -1760,6 +1844,20 @@ export interface SourceKeys {
   pose: string;
   scoring: string;
   tracking: string;
+}
+/**
+ * 'Kendi kartın' (v2 Bölüm 5.6): the user's own score of the rounds, as a judge scores them:
+ * 10-10, 10-9, 10-8 or 10-7, before the referee's deductions (the interface takes those off like
+ * on the AI cards). The user's input; it never changes the AI cards.
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "UserScorecard".
+ */
+export interface UserScorecard {
+  /**
+   * @maxItems 5
+   */
+  rounds: RoundScore[];
 }
 /**
  * Properties of the prepared (analysis) video that all frame indices and
@@ -2079,6 +2177,10 @@ export interface ExportOptions {
    * Other people (referee, spectators) in grey.
    */
   others: boolean;
+  /**
+   * The AI score strip under the top band: a round's cell fills once its end has played, the totals and the ending at the result's moment (as 'Sonucu gizle' opens them). Off by default (schema 2.3.0).
+   */
+  scoreboard: boolean;
   skeleton: boolean;
 }
 /**
@@ -2203,6 +2305,10 @@ export interface Job {
   match: MatchSetup | null;
   message: string | null;
   /**
+   * The official result as the user entered it; never changes the AI cards (2.3.0).
+   */
+  official: OfficialResult | null;
+  /**
    * Parts made by an older version of the analysis ('yeniden işle').
    */
   outdated: OutdatedReason[];
@@ -2233,6 +2339,10 @@ export interface Job {
   started_at: string | null;
   status: JobStatus;
   updated_at: string;
+  /**
+   * The user's own card (schema 2.3.0).
+   */
+  user_card: UserScorecard | null;
   /**
    * Analysis video properties.
    */
@@ -2839,6 +2949,36 @@ export interface JobList {
   total: number;
 }
 /**
+ * GET /jobs/{id}/judging.json ("Hakem sonucu (JSON)", v2 Bölüm 5.8): the AI judging result as on
+ * screen with what it is compared with: the fighters, the bout format, the match details the user
+ * entered (ending, deductions), the user's own card and the official result. Written at once, no
+ * export job. The judging is an AI estimate, never an official result.
+ *
+ * This interface was referenced by `FightAnalyzerContracts`'s JSON-Schema
+ * via the `definition` "JudgingExport".
+ */
+export interface JudgingExport {
+  bout: BoutConfig;
+  data_origin: DataOrigin;
+  exported_at: string;
+  /**
+   * Names and colours, red first.
+   */
+  fighters: Fighter[];
+  job_id: string;
+  judging: JudgingResult;
+  /**
+   * Ending and deductions entered by the user.
+   */
+  match: MatchSetup | null;
+  official: OfficialResult | null;
+  /**
+   * Semantic version of the contract this document follows.
+   */
+  schema_version: string;
+  user_card: UserScorecard | null;
+}
+/**
  * GET /jobs/{id}/judging/outcome: only the match outcome of GET /judging (the same cached
  * result), for the history list. An AI estimate, never an official result.
  *
@@ -3418,4 +3558,4 @@ export interface UploadLimits {
 }
 
 /** Contract version this UI was built against. */
-export const SCHEMA_VERSION = "2.2.0";
+export const SCHEMA_VERSION = "2.3.0";

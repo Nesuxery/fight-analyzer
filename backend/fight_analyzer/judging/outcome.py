@@ -41,6 +41,7 @@ from fight_analyzer.contracts import (
     FinishSuggestion,
     JudgeTotal,
     JudgingReason,
+    JudgingResult,
     MatchEnding,
     MatchOutcome,
     OutcomeConfidence,
@@ -256,6 +257,39 @@ def before_stop(listed: Sequence[Listed], ending: MatchEnding) -> list[CardRound
         return []
     stop = ending.round if ending.round is not None else listed[-1].index
     return [r.scored for r in listed if r.scored is not None and r.index < stop]
+
+
+# outcome types of a stoppage the user entered or confirmed
+STOPPAGE_TYPES = frozenset({OutcomeType.finish, OutcomeType.dq, OutcomeType.no_contest})
+
+
+@dataclass(frozen=True)
+class Stoppage:
+    """A stoppage the user entered or confirmed: the round it ended the bout in is off the cards
+    (exports show the method and the time in its place), the rounds after it were not fought."""
+
+    round: int
+    method: FinishMethod  # no_contest also for a no contest by an accidental foul
+    winner: Corner | None
+    time_s: float | None
+
+
+def stoppage_of(o: MatchOutcome, listed: Sequence[int]) -> Stoppage | None:
+    """The stoppage of an outcome, `listed`: the numbers of the rounds the engine lists (up to the
+    one the bout was stopped in). A technical decision scores its stopped round: no stoppage here.
+    The interface has the same rule (frontend/src/model/judging.ts → stoppage); both are checked
+    against shared/fixtures/stoppage.json."""
+    if not o.user_confirmed or o.type not in STOPPAGE_TYPES:
+        return None
+    rnd = o.round if o.round is not None else (listed[-1] if listed else None)
+    if rnd is None:
+        return None
+    return Stoppage(round=rnd, method=o.method or FinishMethod.no_contest, winner=o.winner, time_s=o.time_s)
+
+
+def stoppage(result: JudgingResult) -> Stoppage | None:
+    """The stoppage of a judging result (None without one)."""
+    return stoppage_of(result.outcome, [r.index for r in result.rounds])
 
 
 def _user_finish(ending: MatchEnding, kind: OutcomeType, cards_of: Sequence[CardRound], ids: Sequence[str],

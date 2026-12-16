@@ -41,7 +41,7 @@ const outcome = (over: Partial<MatchOutcome> = {}): MatchOutcome => ({
 const result = (rounds: JudgedRound[], o: Partial<MatchOutcome> = {}): JudgingResult => ({
   schema_version: "2.2.0", job_id: "f".repeat(32), data_origin: "measured", ai_estimate: true, disclaimer: "AI tahmini",
   ruleset: "abc_2025", engine_version: 3, weights_version: "abc_2025_v1", seed: 2025, samples: 300, scheduled_rounds: 3,
-  round_length_s: 300, rounds, outcome: outcome(o), finish_suggestion: null,
+  round_length_s: 300, rounds, outcome: outcome(o), finish_suggestion: null, stopped_round: null,
 });
 
 const SPANS = [{ index: 1, start_frame: 100, end_frame: 999 }, { index: 2, start_frame: 1200, end_frame: 1999 },

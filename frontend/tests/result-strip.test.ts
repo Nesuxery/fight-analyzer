@@ -38,7 +38,7 @@ const outcome = (over: Partial<MatchOutcome> = {}): MatchOutcome => ({
 const result = (rounds: JudgedRound[], over: Partial<JudgingResult> = {}): JudgingResult => ({
   schema_version: "2.1.0", job_id: "f".repeat(32), data_origin: "measured", ai_estimate: true, disclaimer: "AI tahmini",
   ruleset: "abc_2025", engine_version: 1, weights_version: "abc_2025_v1", seed: 2025, samples: 300, scheduled_rounds: 3,
-  round_length_s: 300, rounds, outcome: outcome(), finish_suggestion: null, ...over,
+  round_length_s: 300, rounds, outcome: outcome(), finish_suggestion: null, stopped_round: null, ...over,
 });
 
 const r2Blue = () =>

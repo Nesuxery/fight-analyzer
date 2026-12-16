@@ -10,7 +10,7 @@ from pydantic import Field
 from .broadcast import BoutConfig, BroadcastSummary, RoundNote, RoundSegment
 from .common import JOB_ID_PATTERN, Contract, VersionedContract
 from .fighters import Fighter
-from .judging import MatchSetup
+from .judging import MatchSetup, OfficialResult, UserScorecard
 from .motion import AutoExclusion, EventsSummary, ExcludedSegment, ScoringSummary
 from .sharing import ExportSummary
 from .pose import PoseSummary
@@ -112,6 +112,9 @@ class Job(VersionedContract):
             "Automatic excluded parts: time outside the rounds in effect, detected replays and stoppages. Those "
             "not dismissed apply together with `exclusions`; the list in use is outputs.scoring.exclusions."))
     match: MatchSetup | None = Field(default=None, description="Rounds, ending and deductions entered by the user.")
+    user_card: UserScorecard | None = Field(default=None, description="The user's own card (schema 2.3.0).")
+    official: OfficialResult | None = Field(
+        default=None, description="The official result as the user entered it; never changes the AI cards (2.3.0).")
     bout: BoutConfig = Field(default_factory=BoutConfig, description="Bout format and names (defaults until set).")
     rounds: list[RoundSegment] = Field(
         default_factory=list, description="Effective rounds: the user's marks over the automatic ones.")

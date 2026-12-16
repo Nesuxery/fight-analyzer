@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { JudgedRound, JudgingResult, LiveRound, LiveThresholds } from "../../contracts/generated";
-import { JUDGING_LABELS as J, ROUND_CARD_LABELS as L } from "../../labels";
+import { DEDUCTION_LABELS as D, JUDGING_LABELS as J, ROUND_CARD_LABELS as L } from "../../labels";
 import type { CornerNames } from "../../labels";
 import { roundClock, stoppage } from "../../model/judging";
 import { MARK, liveBars } from "../../model/liveBars";
@@ -111,6 +111,15 @@ function Live({ live, names, index, clock, demo }: {
   );
 }
 
+/** The user's entries from the round card (v2 Bölüm 5.6): a point deduction in the round being
+ * played (or the last one that ended) and a visible-injury flag at the playback moment. */
+export interface RoundEntries {
+  /** The round a deduction goes to; null outside every round (before the first one, no rounds). */
+  round: number | null;
+  onDeduction: (round: number) => void;
+  onInjury: () => void;
+}
+
 /**
  * "Raunt kartı" beside the video (v2 Bölüm 5.2), live with the playback: the round being played
  * and the time left (scorebug clock, else counted from the round's start), who leads so far and by
@@ -118,7 +127,8 @@ function Live({ live, names, index, clock, demo }: {
  * the three judges' cards with what decided them. "Neden?" opens the reasons; a time in them
  * moves the video there.
  */
-export function RoundCard({ live, problem, unavailable = null, result, reading, names, demo, index, clock, onSettings }: {
+export function RoundCard({ live, problem, unavailable = null, result, reading, names, demo, index, clock, onSettings,
+                            entries }: {
   live: LiveRound | null;
   problem: string | null;
   /** No estimate can be made (e.g. the analysis has no motion data): said instead of the card. */
@@ -132,6 +142,8 @@ export function RoundCard({ live, problem, unavailable = null, result, reading, 
   clock: Clock;
   /** Opens "Maç bilgileri" to enter round boundaries. */
   onSettings?: () => void;
+  /** "Kesinti ekle" and "Görünür hasar ekle" (a real analysis). */
+  entries?: RoundEntries;
 }) {
   const ended = live && (live.phase === "between" || live.phase === "after"
     || (live.phase === "round" && !live.ongoing));
@@ -179,6 +191,17 @@ export function RoundCard({ live, problem, unavailable = null, result, reading, 
           <p className="rcard__note">{J.stoppedHelp}</p>
         </div>
       ) : finished && <Cards key={finished.index} round={finished} names={names} index={index} clock={clock} demo={demo} />}
+      {entries && (
+        <div className="rcard__entries" role="group" aria-label={D.add}>
+          <button type="button" className="btn btn--sm" disabled={entries.round === null}
+                  title={D.addTitle(entries.round)} onClick={() => entries.round !== null && entries.onDeduction(entries.round)}>
+            {D.add}
+          </button>
+          <button type="button" className="btn btn--sm btn--ghost" title={D.injuryTitle} onClick={entries.onInjury}>
+            {D.injury}
+          </button>
+        </div>
+      )}
     </aside>
   );
 }

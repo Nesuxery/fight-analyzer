@@ -77,7 +77,7 @@ def test_the_engine_puts_the_badge_on_every_scored_round():
     r1 = res.rounds[0]
     assert r1.unmeasured and r1.data_quality.grade == DataGrade.poor  # "Ölçülemedi"
     assert [i.code for i in r1.data_quality.issues] == [DataIssueCode.grappling_unknown]
-    assert res.engine_version == engine.ENGINE_VERSION == 3
+    assert res.engine_version == engine.ENGINE_VERSION == 4
 
 
 # ---- GET /judging/outcome ----------------------------------------------------------------------------------
@@ -90,7 +90,7 @@ def test_the_outcome_endpoint_is_the_outcome_of_the_judging_result(client: TestC
     assert resp.status_code == 200
     body = resp.json()
     assert body["outcome"] == full.json()["outcome"]
-    assert (body["job_id"], body["ai_estimate"], body["engine_version"]) == (job_id, True, 3)
+    assert (body["job_id"], body["ai_estimate"], body["engine_version"]) == (job_id, True, engine.ENGINE_VERSION)
     assert client.get(f"/api/v1/jobs/{'0' * 32}/judging/outcome").status_code == 404
 
 

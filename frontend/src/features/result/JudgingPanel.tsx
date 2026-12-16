@@ -1,14 +1,24 @@
 import { useId } from "react";
 import type { ReactNode } from "react";
-import type { DataGrade, FighterRound, JudgedRound, JudgingEdge, JudgingResult } from "../../contracts/generated";
+import type {
+  DataGrade, FighterRound, JudgedRound, JudgingEdge, JudgingResult, PointDeduction, UserScorecard,
+} from "../../contracts/generated";
 import type { Clock } from "../../player/clock";
 import { formatClock } from "../../player/clock";
-import { FEATURE_LABELS as F, JUDGING_LABELS as J, REVEAL_LABELS, ROUND_CARD_LABELS, UI_LABELS, formatDuration } from "../../labels";
+import {
+  FEATURE_LABELS as F, JUDGING_LABELS as J, REVEAL_LABELS, ROUND_CARD_LABELS, UI_LABELS, USER_CARD_LABELS as U,
+  formatDuration,
+} from "../../labels";
 import type { CornerNames } from "../../labels";
 import { judgeIds, percent, roundCell, stoppage } from "../../model/judging";
 import type { Stoppage } from "../../model/judging";
 import { phaseShares } from "../../model/mirror";
 import type { MirrorRow } from "../../model/mirror";
+import {
+  USER_CHOICES, choiceKey, choiceOf, compareRound, countedRounds, hasDeduction, parseChoice, pointsText, userRound,
+  userTotal, winnerOf,
+} from "../../model/userCard";
+import type { RoundDiff, UserChoice } from "../../model/userCard";
 import { HelpTip, StatPair } from "../../ui";
 import { Caps, EstimateTag, Level, Reasons, stopText } from "./judgingParts";
 import type { Evidence, EvidenceIndex } from "./judgingParts";
@@ -20,6 +30,41 @@ export interface RevealView {
   whole: boolean;
   round: (index: number) => boolean;
   onShow: () => void;
+}
+
+/** "Kendi kartın" in the table: the user's card, the deductions it is shown with, and its saving. */
+export interface UserCardView {
+  card: UserScorecard | null;
+  deductions: PointDeduction[];
+  busy: boolean;
+  problem: string | null;
+  onChange: (round: number, choice: UserChoice | null) => void;
+}
+
+const DIFF_TONE: Record<RoundDiff, string> = { same: "ok", score: "muted", winner: "amber" };
+
+/** The user's pick of a round, with its score after the deductions when there are any. */
+function UserPick({ n, view, names }: { n: number; view: UserCardView; names: CornerNames }) {
+  const choice = choiceOf(view.card, n);
+  const after = hasDeduction(n, view.deductions) ? userRound(view.card, n, view.deductions) : null;
+  return (
+    <span className="juser">
+      <select className="juser__select" value={choiceKey(choice)} aria-label={U.select(n)} title={U.columnHelp}
+              onChange={(e) => view.onChange(n, parseChoice(e.target.value))}>
+        <option value="">{U.none}</option>
+        {USER_CHOICES.map((c) => (
+          <option key={choiceKey(c)} value={choiceKey(c)}>{U.choice(c.winner ? names[c.winner] : null, c.loser)}</option>
+        ))}
+      </select>
+      {after && <small className="juser__after num">{pointsText(after)} · {U.deducted}</small>}
+    </span>
+  );
+}
+
+/** How the user's pick compares with the AI panel (shown only with the round's cards). */
+function DiffTag({ diff }: { diff: RoundDiff | null }) {
+  if (diff === null) return null;
+  return <span className={`tag tag--${DIFF_TONE[diff]} tag--plain`} title={U.diffHelp[diff]}>{U.diff[diff]}</span>;
 }
 
 /** A round's mirror statistics: the rows, still loading, or none. */
@@ -256,7 +301,7 @@ function RoundSection({ id, round, names, index, clock, demo, stop, mirror, thum
  * match result and "Maç bilgileri" are in "Özet". With "Sonucu gizle" on, only watched rounds show
  * their cards; the totals, the stopped round and the rounds after it wait for the whole result. */
 export function JudgingPanel({ result, problem, names, index, clock, demo, noRounds, onSettings, mirror, thumb,
-                               reveal }: {
+                               reveal, userCard }: {
   result: JudgingResult | null;
   problem: string | null;
   names: CornerNames;
@@ -273,6 +318,8 @@ export function JudgingPanel({ result, problem, names, index, clock, demo, noRou
   /** A small picture of a key moment. */
   thumb?: (e: Evidence) => ReactNode;
   reveal?: RevealView;
+  /** "Kendi kartın": a column next to the AI judges (a real analysis). */
+  userCard?: UserCardView;
 }) {
   const base = useId();
   const ids = result ? judgeIds(result) : [];
@@ -291,6 +338,16 @@ export function JudgingPanel({ result, problem, names, index, clock, demo, noRou
   const numbers = !result ? [] : whole ? result.rounds.map((r) => r.index)
     : Array.from({ length: Math.max(result.scheduled_rounds, result.rounds.length) }, (_, k) => k + 1);
   const roundOf = (n: number) => result?.rounds.find((r) => r.index === n) ?? null;
+  // the user's own card: always shown (it is the user's input); its comparison with the AI panel only
+  // with the round's cards, its total over the rounds the AI totals count once the whole result is shown
+  const diffOf = (r: JudgedRound) => (userCard ? compareRound(userRound(userCard.card, r.index, userCard.deductions), r)
+    : null);
+  const userCols = userCard ? 1 : 0;
+  const userSum = result && userCard
+    ? userTotal(userCard.card, userCard.deductions, countedRounds(result, whole)) : null;
+  const differ = result && userCard
+    ? result.rounds.filter((r) => shown(r.index) && !(stop && r.index >= stop.round) && diffOf(r) === "winner").length
+    : 0;
   const goTo = (n: number) => {
     const el = document.getElementById(sectionId(n));
     el?.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -321,6 +378,7 @@ export function JudgingPanel({ result, problem, names, index, clock, demo, noRou
                 <th>{J.table.round}</th>
                 {ids.map((id) => <th key={id} title={J.judges[id]}>{J.table.judge(id)}</th>)}
                 <th>{J.table.panel}</th>
+                {userCard && <th title={U.columnHelp}>{U.column}</th>}
                 <th>{J.table.confidence}</th>
                 <th />
               </tr>
@@ -334,14 +392,17 @@ export function JudgingPanel({ result, problem, names, index, clock, demo, noRou
                       <th scope="row">R{n}</th>
                       {ids.map((id) => <td key={id} className="num">—</td>)}
                       <td>{REVEAL_LABELS.round}</td>
+                      {userCard && <td className="jtable__user"><UserPick n={n} view={userCard} names={names} /></td>}
                       <td>—</td>
                       <td />
                     </tr>
                   );
                 }
                 const stopped = stop?.round === r.index ? stop : null;
+                const diff = stopped ? null : diffOf(r);
                 return (
-                  <tr key={r.index} title={stopped ? J.stoppedHelp : undefined}>
+                  <tr key={r.index} title={stopped ? J.stoppedHelp : undefined}
+                      className={diff === "winner" ? "jtable__row--diff" : undefined}>
                     <th scope="row">
                       R{r.index} {!stopped && r.status !== "no_data" && <small>{J.status[r.status]}</small>}
                     </th>
@@ -354,6 +415,16 @@ export function JudgingPanel({ result, problem, names, index, clock, demo, noRou
                       );
                     })}
                     <td><PanelCell round={r} names={names} stop={stopped} /></td>
+                    {userCard && (
+                      <td className="jtable__user">
+                        {stopped ? <span title={U.stopped}>—</span> : (
+                          <>
+                            <UserPick n={r.index} view={userCard} names={names} />
+                            <DiffTag diff={diff} />
+                          </>
+                        )}
+                      </td>
+                    )}
                     <td>
                       {!stopped && r.confidence
                         ? <Level level={r.confidence.level} p={r.confidence.p_result} demo={demo} /> : "—"}
@@ -370,7 +441,7 @@ export function JudgingPanel({ result, problem, names, index, clock, demo, noRou
               {notFought.map((n) => (
                 <tr key={n} className="jtable__off" title={J.notFoughtHelp}>
                   <th scope="row">R{n}</th>
-                  <td colSpan={ids.length + 3}>{J.notFought}</td>
+                  <td colSpan={ids.length + 3 + userCols}>{J.notFought}</td>
                 </tr>
               ))}
               {whole && result.outcome.judge_totals.length > 0 && (
@@ -380,11 +451,22 @@ export function JudgingPanel({ result, problem, names, index, clock, demo, noRou
                     const t = totalOf(id);
                     return <td key={id} className="num">{t ? `${t.red}-${t.blue}` : "—"}</td>;
                   })}
-                  <td colSpan={3} />
+                  <td />
+                  {userCard && <td className="num">{userSum ? pointsText(userSum.points) : "—"}</td>}
+                  <td colSpan={2} />
                 </tr>
               )}
             </tbody>
           </table>
+          {userCard && (
+            <p className="juser__summary" role="status">
+              {userSum ? U.total(winnerOf(userSum.points) ? names[winnerOf(userSum.points)!] : null,
+                                 pointsText(userSum.points), userSum.rounds.length) : U.totalNone}
+              {differ > 0 && <span className="tag tag--amber tag--plain">{U.differ(differ)}</span>}
+              {userCard.busy && <span className="juser__busy">{U.saving}</span>}
+              {userCard.problem && <span className="inline-warn" role="alert">{U.failed} {userCard.problem}</span>}
+            </p>
+          )}
           <h3 className="jpanel__rounds">{T.rounds}</h3>
           {numbers.map((n) => {
             const r = roundOf(n);

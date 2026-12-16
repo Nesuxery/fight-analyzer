@@ -7,7 +7,8 @@ export then reads exactly those cache entries, through the same functions the
 API serves the browser with, so the MP4/CSV numbers are the browser's numbers.
 The user's corrections of the events are copied too and applied the same way
 (features.prepare): counters, effects, the JSON events and the judging result use the
-corrected events; the JSON also lists the corrections and the round features. The judging result
+corrected events; the JSON also lists the corrections and the round features, the user's own card
+and the official result the user entered (copied when the export was requested). The judging result
 is built by the same helper as GET /jobs/{id}/judging (judging.judge_analysis) from the rounds
 in effect, the bout format, the ending and the deductions copied when the export was requested.
 """
@@ -35,18 +36,20 @@ from fight_analyzer.contracts import (
     Fighter,
     FighterSelection,
     Job,
+    OfficialResult,
     PipelineStage,
     ProgressUnit,
     RoundSegment,
     ScoringSummary,
     SourceKeys,
+    UserScorecard,
 )
 from fight_analyzer import features as features_mod
 from fight_analyzer import judging
 from fight_analyzer import rounds as rounds_mod
 from fight_analyzer.contracts import MatchSetup
 from fight_analyzer.contracts.common import Contract, utcnow
-from fight_analyzer.export import files, frames, render, video
+from fight_analyzer.export import files, frames, render, scoreboard, video
 from fight_analyzer.export.style import STYLE_PATH, load_style
 from fight_analyzer.jobs.store import CORNER_COLORS, DEFAULT_NAMES
 from fight_analyzer.jobs.worker import JobContext, JobFailed
@@ -82,6 +85,8 @@ class ExportSnapshot(Contract):
     rounds: list[RoundSegment] | None = Field(
         default=None, description="The rounds in effect (Job.rounds); None in exports requested before 2.0.0.")
     bout: BoutConfig | None = Field(default=None, description="The bout format (Job.bout); None before 2.0.0.")
+    user_card: UserScorecard | None = Field(default=None, description="The user's own card (2.3.0).")
+    official: OfficialResult | None = Field(default=None, description="The official result the user entered (2.3.0).")
 
 
 def snapshot_params(job: Job, options: ExportOptions, corrections: Sequence[EventCorrection] = ()) -> dict:
@@ -92,7 +97,8 @@ def snapshot_params(job: Job, options: ExportOptions, corrections: Sequence[Even
     snap = ExportSnapshot(source_job_id=job.job_id, analysis_video=o.analysis_video, pose_key=o.pose.cache_key,
                           tracking_key=o.tracking.cache_key, events=o.events, scoring=o.scoring, names=names,
                           corrections=list(corrections), rounds=list(job.rounds),
-                          bout=job.bout.model_copy(update={"names": None}))
+                          bout=job.bout.model_copy(update={"names": None}), user_card=job.user_card,
+                          official=job.official)
     return {"source_job_id": job.job_id, "options": options.model_dump(mode="json"), "names": names,
             "selection": job.selection.model_dump(mode="json") if job.selection else None,
             "source": job.source.model_dump(mode="json") if job.source else None,
@@ -105,12 +111,19 @@ def stored_file(job_dir: Path, kind: ExportFileKind) -> Path:
     return job_dir / OUTPUT[kind][0]
 
 
+def _slug(text: str) -> str:
+    text = text.translate(str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")).lower()
+    cleaned = "".join(ch if ch.isascii() and ch.isalnum() else "-" for ch in text)
+    return "-".join(part for part in cleaned.split("-") if part) or "dovuscu"
+
+
+def file_name(names: dict[str, str], suffix: str) -> str:
+    """'topuria-volkanovski-<suffix>': the download name of a file of the analysis."""
+    return f"{_slug(names['red'])}-{_slug(names['blue'])}-{suffix}"
+
+
 def download_name(names: dict[str, str], kind: ExportFileKind) -> str:
-    def slug(text: str) -> str:
-        text = text.translate(str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")).lower()
-        cleaned = "".join(ch if ch.isascii() and ch.isalnum() else "-" for ch in text)
-        return "-".join(part for part in cleaned.split("-") if part) or "dovuscu"
-    return f"{slug(names['red'])}-{slug(names['blue'])}-{OUTPUT[kind][2]}"
+    return file_name(names, OUTPUT[kind][2])
 
 
 def run_export(ctx: JobContext) -> None:
@@ -186,14 +199,18 @@ def run_export(ctx: JobContext) -> None:
             momentum_contributions=mom.contributions,
             counts=snap.events.fighters, exclusions=momentum.exclusions,
             excluded_event_ids=sorted(excluded_ids), csv_columns=files.CSV_COLUMNS, corrections=inp.states,
-            features=features_mod.report(job_id, inp, windows, ctx.settings.features, ctx.settings.motion))
+            features=features_mod.report(job_id, inp, windows, ctx.settings.features, ctx.settings.motion),
+            user_card=snap.user_card, official=snap.official)
         bundle.judging = judging.judge_analysis(job_id, inp, rounds, bout, match, ctx.settings,
                                                 tracking_key=snap.tracking_key, ident=lambda: ident,
                                                 report=bundle.features)
         files.write_bundle(tmp[ExportFileKind.bundle], bundle)
 
         style = load_style()
-        renderer = render.Renderer(vid.width, vid.height, names, options, style)
+        # the AI score strip: the same cells and moments as the result screen with "Sonucu gizle" on
+        board = scoreboard.board(bundle.judging, [scoreboard.Span(r.index, r.start_frame, r.end_frame) for r in rounds],
+                                 vid.frame_count - 1, vid.fps) if options.scoreboard else None
+        renderer = render.Renderer(vid.width, vid.height, names, options, style, board)
         last_report = [time.monotonic()]
 
         def draw(i: int, img) -> None:

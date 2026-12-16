@@ -7,7 +7,7 @@ from pathlib import Path as FsPath
 from typing import Annotated
 
 from fastapi import APIRouter, Path, Query, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 
 from fight_analyzer.contracts import (
     TERMINAL_STATUSES,
@@ -30,10 +30,12 @@ from fight_analyzer.contracts import (
     JobList,
     JobStatus,
     JobType,
+    JudgingExport,
     JudgingOutcome,
     JudgingResult,
     LiveRound,
     MatchSetup,
+    OfficialResult,
     MomentumTimeline,
     MotionTimeline,
     PoseChunk,
@@ -46,6 +48,7 @@ from fight_analyzer.contracts import (
     SelectionCandidates,
     TrackingTimeline,
     TrackQualityReport,
+    UserScorecard,
 )
 from fight_analyzer.contracts.common import JOB_ID_PATTERN, utcnow
 from fight_analyzer.contracts.corrections import EVENT_KINDS
@@ -56,6 +59,8 @@ from fight_analyzer import corrections as corrections_mod
 from fight_analyzer import features as features_mod
 from fight_analyzer import judging, nonfight
 from fight_analyzer.broadcast import clock as clock_mod
+from fight_analyzer.export import files as export_files
+from fight_analyzer.export import scorecard as scorecard_mod
 from fight_analyzer.broadcast import store as broadcast_store
 from fight_analyzer.motion import exclusions as excl
 from fight_analyzer.motion import store as motion_store
@@ -545,6 +550,9 @@ def set_bout(store: StoreDep, settings: SettingsDep, job_id: JobId, body: BoutCo
         if any(x > n for x in used):
             raise ApiProblem(409, "bout_conflict",
                              f"{n}. rauntun sonrasına girilmiş raunt, kesinti ya da bitiş var; önce onları kaldır.")
+    if any(x > body.scheduled_rounds for x in _card_rounds(job)):
+        raise ApiProblem(409, "bout_conflict", f"{body.scheduled_rounds}. rauntun sonrasına kendi kartında ya da "
+                                               "resmi sonuçta puan var; önce onları kaldır.")
     patch: dict = {"bout": body.model_dump(mode="json", exclude={"names"})}
     if body.names is not None:
         patch["names"] = {"red": body.names.red.strip(), "blue": body.names.blue.strip()}
@@ -614,8 +622,8 @@ def judging_result(store: StoreDep, settings: SettingsDep, job_id: JobId) -> Jud
     return _judged(store, settings, _job(store, job_id))
 
 
-def _judged(store, settings, job: Job) -> JudgingResult:
-    inp = _inputs(store, settings, job)
+def _judged(store, settings, job: Job, inp: features_mod.Inputs | None = None) -> JudgingResult:
+    inp = inp or _inputs(store, settings, job)
     tr = job.outputs.tracking
     return judging.judge_analysis(
         job.job_id, inp, job.rounds, job.bout, job.match, settings, tracking_key=tr.cache_key if tr else None,
@@ -643,6 +651,125 @@ def judging_live(store: StoreDep, settings: SettingsDep, job_id: JobId,
     last = job.outputs.analysis_video.video.frame_count - 1
     return judging.live_round(job_id, lambda windows: _inputs(store, settings, job, windows), job.rounds, job.bout,
                               job.match, settings, min(frame, last))
+
+
+# ---- the user's own card and the official result (v2 Bölüm 5.6) ----------------------------------------------
+
+
+def _card_rounds(job: Job) -> list[int]:
+    """The rounds the user's own card and the official result name (bout format conflicts)."""
+    out = [s.round for s in job.user_card.rounds] if job.user_card else []
+    if job.official:
+        out += [s.round for j in job.official.judges for s in j.rounds]
+        out += [job.official.round] if job.official.round else []
+    return out
+
+
+def _within_bout(job: Job, rounds: Sequence[int], what: str) -> None:
+    n = job.bout.scheduled_rounds
+    if any(x > n for x in rounds):
+        raise ApiProblem(422, "invalid_card", f"{what}: maç {n} rauntluk; sonrasına puan girilemez.")
+
+
+@router.put("/{job_id}/user-card", response_model=Job)
+def set_user_card(store: StoreDep, job_id: JobId, body: UserScorecard) -> Job:
+    """The user's own card ("Kendi kartın"): every round 10-10, 10-9, 10-8 or 10-7 and its winner,
+    stored by fighter id (it stays with the person when the corners are swapped). User input next to
+    the AI cards: it never changes them, the momentum or the excluded parts."""
+    job = _job(store, job_id)
+    _within_bout(job, [s.round for s in body.rounds], "Kendi kartın")
+    card = UserScorecard(rounds=sorted(body.rounds, key=lambda s: s.round))
+    return store.update_params(job_id, {"user_card": card.model_dump(mode="json") if card.rounds else None})
+
+
+@router.put("/{job_id}/official", response_model=Job)
+def set_official(store: StoreDep, job_id: JobId, body: OfficialResult) -> Job:
+    """The official result ("Resmi sonuç") as the user entered it: method, winner, round, time and up to
+    three official cards. A record of its own: it never changes the AI cards (the ending the cards use
+    is the match details, PUT /match; "Bitişi resmi sonuçtan uygula" copies it there)."""
+    job = _job(store, job_id)
+    _within_bout(job, [s.round for j in body.judges for s in j.rounds] + ([body.round] if body.round else []),
+                 "Resmi sonuç")
+    judges = [j.model_copy(update={"name": (j.name or "").strip() or None,
+                                   "rounds": sorted(j.rounds, key=lambda s: s.round)}) for j in body.judges]
+    return store.update_params(job_id, {"official": body.model_copy(update={"judges": judges}).model_dump(mode="json")})
+
+
+@router.delete("/{job_id}/official", response_model=Job)
+def clear_official(store: StoreDep, job_id: JobId) -> Job:
+    _job(store, job_id)
+    return store.update_params(job_id, {"official": None})
+
+
+# ---- instant downloads (v2 Bölüm 5.8) ---------------------------------------------------------------------------
+
+
+def _names(job: Job) -> dict[str, str]:
+    if len(job.fighters) == 2:
+        return {"red": job.fighters[0].display_name, "blue": job.fighters[1].display_name}
+    return {"red": "Kırmızı", "blue": "Mavi"}
+
+
+def _download(content: bytes | str, media_type: str, name: str | None) -> Response:
+    headers = {"Cache-Control": "no-store"}
+    if name is not None:
+        headers["Content-Disposition"] = f'attachment; filename="{name}"'
+    return Response(content=content, media_type=media_type, headers=headers)
+
+
+def _scorecard(store, settings, job: Job) -> scorecard_mod.ScorecardInput:
+    names = _names(job)
+    return scorecard_mod.ScorecardInput(
+        result=_judged(store, settings, job), names=scorecard_mod.corner_names(names["red"], names["blue"]),
+        deductions=list(job.match.deductions) if job.match else [], user_card=job.user_card, official=job.official,
+        made_at=utcnow())
+
+
+@router.get("/{job_id}/scorecard.png", response_class=Response)
+def scorecard_png(store: StoreDep, settings: SettingsDep, job_id: JobId,
+                  preview: Annotated[bool, Query(description="A small copy shown on the page, not a download.")] = False
+                  ) -> Response:
+    """The score card as PNG ("Skor kartı", A4, 300 dpi, always the light theme): the fighters, the AI
+    cards of every round, the totals, the result and the "AI tahmini" note, with the user's own card
+    and the official result when entered. Drawn on request from the result on screen."""
+    job = _job(store, job_id)
+    doc = _scorecard(store, settings, job)
+    if preview:
+        return _download(scorecard_mod.png_bytes(doc, scorecard_mod.PREVIEW_DPI), "image/png", None)
+    return _download(scorecard_mod.png_bytes(doc), "image/png", export_job.file_name(_names(job), "skor-karti.png"))
+
+
+@router.get("/{job_id}/scorecard.pdf", response_class=Response)
+def scorecard_pdf(store: StoreDep, settings: SettingsDep, job_id: JobId) -> Response:
+    """The score card as a one-page PDF (A4, a 300 dpi raster, always the light theme)."""
+    job = _job(store, job_id)
+    return _download(scorecard_mod.pdf_bytes(_scorecard(store, settings, job)), "application/pdf",
+                     export_job.file_name(_names(job), "skor-karti.pdf"))
+
+
+@router.get("/{job_id}/rounds.csv", response_class=Response)
+def rounds_csv(store: StoreDep, settings: SettingsDep, job_id: JobId) -> Response:
+    """Round statistics as CSV: one row per scheduled round with the AI cards (the stopped round off
+    the cards), the confidence, the data quality and both fighters' round features."""
+    job = _job(store, job_id)
+    inp = _inputs(store, settings, job)
+    report = features_mod.report(job_id, inp, [(r.index, r.start_frame, r.end_frame) for r in job.rounds],
+                                 settings.features, settings.motion)
+    text = export_files.rounds_csv(_judged(store, settings, job, inp), report, job.rounds)
+    # a byte order mark: spreadsheet programs then read the Turkish letters right
+    return _download("\ufeff" + text, "text/csv; charset=utf-8", export_job.file_name(_names(job), "rauntlar.csv"))
+
+
+@router.get("/{job_id}/judging.json", response_model=JudgingExport)
+def judging_json(store: StoreDep, settings: SettingsDep, job_id: JobId) -> Response:
+    """The AI judging result as a file ("Hakem sonucu (JSON)"): the result as on screen with the fighters,
+    the bout format, the match details, the user's own card and the official result."""
+    job = _job(store, job_id)
+    doc = JudgingExport(job_id=job_id, exported_at=utcnow(), data_origin=DataOrigin.measured, fighters=job.fighters,
+                        bout=job.bout.model_copy(update={"names": None}), match=job.match,
+                        judging=_judged(store, settings, job), user_card=job.user_card, official=job.official)
+    return _download(doc.model_dump_json(indent=2), "application/json",
+                     export_job.file_name(_names(job), "hakem-sonucu.json"))
 
 
 @router.put("/{job_id}/exclusions", response_model=Job)
@@ -681,8 +808,8 @@ def set_auto_exclusions(store: StoreDep, settings: SettingsDep, job_id: JobId, b
 
 @router.post("/{job_id}/swap", response_model=Job, status_code=202)
 def swap_corners(store: StoreDep, job_id: JobId) -> Job:
-    """Exchange the red and blue corners (selection and names together; the finish winner and
-    point deductions stay with their fighter); identities, events, statistics and momentum
+    """Exchange the red and blue corners (selection and names together; the finish winner, the point
+    deductions, the user's own card and the official result stay with their fighter); identities, events, statistics and momentum
     are derived again from cached poses."""
     job = _job(store, job_id)
     if job.selection is None:

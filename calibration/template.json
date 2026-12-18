@@ -1,0 +1,48 @@
+{
+  "$schema": "../schema.json",
+  "id": "yeni-mac",
+  "event": "",
+  "date": "",
+  "scheduled_rounds": 3,
+  "round_length_s": 300,
+  "video": {
+    "filename": "",
+    "sha256": null
+  },
+  "red": "",
+  "blue": "",
+  "official": {
+    "method": "",
+    "winner": null,
+    "decision_type": null,
+    "round": null,
+    "time": null,
+    "judges": [],
+    "deductions": []
+  },
+  "stats": [
+    {
+      "round": 1,
+      "red": {
+        "kd": null,
+        "sig": "? of ?",
+        "td": "? of ?",
+        "ctrl": "?:??",
+        "sub_att": null,
+        "rev": null
+      },
+      "blue": {
+        "kd": null,
+        "sig": "? of ?",
+        "td": "? of ?",
+        "ctrl": "?:??",
+        "sub_att": null,
+        "rev": null
+      }
+    }
+  ],
+  "media": [],
+  "sources": [],
+  "notes": null,
+  "verified": false
+}

@@ -3,6 +3,9 @@
     python -m fight_analyzer.contracts.export          # write
     python -m fight_analyzer.contracts.export --check  # exit 1 if out of date
 
+It also writes calibration/schema.json: the calibration files and the evaluation report (v2
+Bölüm 6), which are not part of the analysis schema (no TypeScript types, no schema version).
+
 The file is named after the major version (fight-analyzer.v2.schema.json). The file of an
 earlier major version stays in shared/schemas, marked as old and no longer generated, so files
 exported before can still be checked against it (`schema_path` picks the file by a document's
@@ -56,6 +59,7 @@ from . import (
     UploadLimits,
     UserScorecard,
 )
+from .calibration import CALIBRATION_FORMAT, CalibrationFight, EvalReport
 from .common import SCHEMA_VERSION
 
 TOP_LEVEL_MODELS = (HealthResponse, Job, JobList, PoseSequence, PoseChunk, PosePreview,
@@ -84,6 +88,7 @@ def schema_path(version: str) -> Path:
 
 
 SCHEMA_PATH = SCHEMA_DIR / f"fight-analyzer.v{int(SCHEMA_VERSION.split('.')[0])}.schema.json"
+CALIBRATION_SCHEMA_PATH = Path(__file__).resolve().parents[3] / "calibration" / "schema.json"
 
 
 def build_schema() -> dict:
@@ -108,21 +113,44 @@ def render() -> str:
     return json.dumps(build_schema(), indent=2, ensure_ascii=False, sort_keys=True) + "\n"
 
 
+def build_calibration_schema() -> dict:
+    """A calibration file is the root (editors check calibration/fights/*.json against it through
+    their "$schema" line); the evaluation report is in $defs."""
+    _, defs = models_json_schema([(CalibrationFight, "validation"), (EvalReport, "serialization")],
+                                 ref_template="#/$defs/{model}")
+    return {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "FightAnalyzerCalibration",
+        "description": f"A calibration file of calibration/fights (format {CALIBRATION_FORMAT}); the evaluation "
+                       "report (calibration/reports/latest.json) is $defs/EvalReport.",
+        "x-format-version": CALIBRATION_FORMAT,
+        "$ref": "#/$defs/CalibrationFight",
+        "$defs": defs["$defs"],
+    }
+
+
+def render_calibration() -> str:
+    return json.dumps(build_calibration_schema(), indent=2, ensure_ascii=False, sort_keys=True) + "\n"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="only verify the file is current")
     args = parser.parse_args()
-    content = render()
+    files = ((SCHEMA_PATH, render()), (CALIBRATION_SCHEMA_PATH, render_calibration()))
     if args.check:
-        current = SCHEMA_PATH.read_text(encoding="utf-8") if SCHEMA_PATH.exists() else ""
-        if current != content:
-            print(f"{SCHEMA_PATH} is out of date; run python -m fight_analyzer.contracts.export")
+        stale = [path for path, content in files
+                 if (path.read_text(encoding="utf-8") if path.exists() else "") != content]
+        for path in stale:
+            print(f"{path} is out of date; run python -m fight_analyzer.contracts.export")
+        if stale:
             return 1
-        print(f"{SCHEMA_PATH.name} is up to date")
+        print(", ".join(path.name for path, _ in files) + " are up to date")
         return 0
-    SCHEMA_PATH.parent.mkdir(parents=True, exist_ok=True)
-    SCHEMA_PATH.write_text(content, encoding="utf-8", newline="\n")
-    print(f"wrote {SCHEMA_PATH}")
+    for path, content in files:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8", newline="\n")
+        print(f"wrote {path}")
     return 0
 
 

@@ -369,6 +369,19 @@ class JudgingSettings:
 
 
 @dataclass(frozen=True)
+class EvalSettings:
+    """The evaluation against official results (v2 Bölüm 6, python -m fight_analyzer.eval)."""
+
+    calibration_dir: Path = PROJECT_ROOT / "calibration"
+    indicative_n: int = 10  # fewer cases than this: a number is shown as indicative ("gösterge") ...
+    indicative_fights: int = 5  # ... and so is every number made from fewer bouts than this
+    coverage_note: float = 0.95  # a round with less of its official time in the analysis gets a note
+    catch_min_landed: int = 5  # the implied base_catch only from fighter-rounds with this many official landed
+    grappling_control_share: float = 0.25  # profile "grappling": official control over this share of the fight ...
+    grappling_takedowns: int = 3  # ... or this many takedowns by one fighter
+
+
+@dataclass(frozen=True)
 class BroadcastSettings:
     """Scorebug clock reading (OCR), round boundaries and round-break detection.
     Starting design values, tuned on the sample broadcast only."""
@@ -462,6 +475,7 @@ class Settings:
     momentum: MomentumSettings = field(default_factory=MomentumSettings)
     ruleset: RulesetSettings = field(default_factory=RulesetSettings)
     judging: JudgingSettings = field(default_factory=JudgingSettings)
+    evaluation: EvalSettings = field(default_factory=EvalSettings)
     broadcast: BroadcastSettings = field(default_factory=BroadcastSettings)
 
     @property

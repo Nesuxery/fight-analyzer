@@ -1,0 +1,984 @@
+{
+ "format_version": 1,
+ "eval_version": 1,
+ "ai_estimate": true,
+ "disclaimer": "AI tahmini: 2B video analizinden üretilmiştir; resmi hakem kararı ya da resmi maç sonucu değildir.",
+ "ruleset": "abc_2025",
+ "engine_version": 4,
+ "features_version": 1,
+ "weights_version": "abc_2025_v1",
+ "seed": 2025,
+ "samples": 300,
+ "max_level": "medium",
+ "fights": [
+  {
+   "id": "ufc242-nurmagomedov-poirier",
+   "event": "UFC 242",
+   "date": "2019-09-07",
+   "verified": false,
+   "job_id": "f7bcc0436022429c83cd24739d02daa6",
+   "red": "Khabib Nurmagomedov",
+   "blue": "Dustin Poirier",
+   "corners_swapped": false,
+   "corrections": 0,
+   "profile": [
+    "finish",
+    "grappling"
+   ],
+   "rounds": [
+    {
+     "round": 1,
+     "in_analysis": true,
+     "source": "ocr",
+     "official_s": 300.0,
+     "fight_s": 290.99,
+     "coverage": 0.97,
+     "measured_share": 0.249,
+     "unattributed_events": 1,
+     "status": "complete",
+     "unmeasured": true,
+     "stopped": false,
+     "compared": false,
+     "fighters": [
+      {
+       "corner": "red",
+       "name": "Khabib Nurmagomedov",
+       "official": {
+        "sig_landed": 8,
+        "sig_attempts": 12,
+        "kd": 0,
+        "td_landed": 3,
+        "td_attempts": 4,
+        "ctrl_s": 219.0,
+        "sub_att": 1
+       },
+       "detected": {
+        "sig_landed": 0,
+        "sig_attempts": 9,
+        "expected_landed": 0.87,
+        "kd": 0,
+        "kd_significant": 0,
+        "td_landed": 0,
+        "td_attempts": 0,
+        "control_s": 0.0,
+        "clinch_control_s": 0.0,
+        "sub_att": 0
+       },
+       "catch_estimate": 0.4817,
+       "implied_base_catch": 0.2257
+      },
+      {
+       "corner": "blue",
+       "name": "Dustin Poirier",
+       "official": {
+        "sig_landed": 2,
+        "sig_attempts": 6,
+        "kd": 0,
+        "td_landed": 0,
+        "td_attempts": 0,
+        "ctrl_s": 0.0,
+        "sub_att": 0
+       },
+       "detected": {
+        "sig_landed": 0,
+        "sig_attempts": 12,
+        "expected_landed": 1.03,
+        "kd": 0,
+        "kd_significant": 0,
+        "td_landed": 0,
+        "td_attempts": 0,
+        "control_s": 0.0,
+        "clinch_control_s": 0.0,
+        "sub_att": 0
+       },
+       "catch_estimate": 0.5888,
+       "implied_base_catch": null
+      }
+     ],
+     "official_cards": [],
+     "official_winner": null,
+     "official_ten_eight": null,
+     "ai_cards": [
+      {
+       "red": 9,
+       "blue": 10
+      },
+      {
+       "red": 9,
+       "blue": 10
+      },
+      {
+       "red": 9,
+       "blue": 10
+      }
+     ],
+     "ai_winner": "blue",
+     "ai_ten_eight": false,
+     "p_red": 0.407,
+     "p_blue": 0.593,
+     "p_ten_eight": 0.0,
+     "level": "very_close",
+     "media": [
+      {
+       "source": "Sherdog, UFC 242 play-by-play (https://www.sherdog.com/news/news/UFC-242-Khabib-vs-Poirier-PlaybyPlay-Results-Round-Scoring-161351)",
+       "name": "Jay Pettry",
+       "score": {
+        "red": 10,
+        "blue": 8
+       }
+      },
+      {
+       "source": "Sherdog, UFC 242 play-by-play (https://www.sherdog.com/news/news/UFC-242-Khabib-vs-Poirier-PlaybyPlay-Results-Round-Scoring-161351)",
+       "name": "Ben Duffy",
+       "score": {
+        "red": 10,
+        "blue": 8
+       }
+      },
+      {
+       "source": "Sherdog, UFC 242 play-by-play (https://www.sherdog.com/news/news/UFC-242-Khabib-vs-Poirier-PlaybyPlay-Results-Round-Scoring-161351)",
+       "name": "Brian Knapp",
+       "score": {
+        "red": 10,
+        "blue": 9
+       }
+      }
+     ]
+    },
+    {
+     "round": 2,
+     "in_analysis": true,
+     "source": "ocr",
+     "official_s": 300.0,
+     "fight_s": 290.99,
+     "coverage": 0.97,
+     "measured_share": 0.202,
+     "unattributed_events": 0,
+     "status": "complete",
+     "unmeasured": true,
+     "stopped": false,
+     "compared": false,
+     "fighters": [
+      {
+       "corner": "red",
+       "name": "Khabib Nurmagomedov",
+       "official": {
+        "sig_landed": 13,
+        "sig_attempts": 26,
+        "kd": 0,
+        "td_landed": 3,
+        "td_attempts": 3,
+        "ctrl_s": 222.0,
+        "sub_att": 0
+       },
+       "detected": {
+        "sig_landed": 1,
+        "sig_attempts": 21,
+        "expected_landed": 2.727,
+        "kd": 0,
+        "kd_significant": 0,
+        "td_landed": 0,
+        "td_attempts": 0,
+        "control_s": 0.0,
+        "clinch_control_s": 0.0,
+        "sub_att": 0
+       },
+       "catch_estimate": 0.5349,
+       "implied_base_catch": 0.3922
+      },
+      {
+       "corner": "blue",
+       "name": "Dustin Poirier",
+       "official": {
+        "sig_landed": 8,
+        "sig_attempts": 28,
+        "kd": 0,
+        "td_landed": 0,
+        "td_attempts": 0,
+        "ctrl_s": 0.0,
+        "sub_att": 0
+       },
+       "detected": {
+        "sig_landed": 0,
+        "sig_attempts": 15,
+        "expected_landed": 1.724,
+        "kd": 0,
+        "kd_significant": 0,
+        "td_landed": 0,
+        "td_attempts": 1,
+        "control_s": 0.0,
+        "clinch_control_s": 0.0,
+        "sub_att": 0
+       },
+       "catch_estimate": 0.4996,
+       "implied_base_catch": 0.4314
+      }
+     ],
+     "official_cards": [],
+     "official_winner": null,
+     "official_ten_eight": null,
+     "ai_cards": [
+      {
+       "red": 10,
+       "blue": 9
+      },
+      {
+       "red": 10,
+       "blue": 9
+      },
+      {
+       "red": 10,
+       "blue": 9
+      }
+     ],
+     "ai_winner": "red",
+     "ai_ten_eight": false,
+     "p_red": 0.603,
+     "p_blue": 0.397,
+     "p_ten_eight": 0.0,
+     "level": "low",
+     "media": [
+      {
+       "source": "Sherdog, UFC 242 play-by-play (https://www.sherdog.com/news/news/UFC-242-Khabib-vs-Poirier-PlaybyPlay-Results-Round-Scoring-161351)",
+       "name": "Jay Pettry",
+       "score": {
+        "red": 10,
+        "blue": 9
+       }
+      },
+      {
+       "source": "Sherdog, UFC 242 play-by-play (https://www.sherdog.com/news/news/UFC-242-Khabib-vs-Poirier-PlaybyPlay-Results-Round-Scoring-161351)",
+       "name": "Ben Duffy",
+       "score": {
+        "red": 10,
+        "blue": 9
+       }
+      },
+      {
+       "source": "Sherdog, UFC 242 play-by-play (https://www.sherdog.com/news/news/UFC-242-Khabib-vs-Poirier-PlaybyPlay-Results-Round-Scoring-161351)",
+       "name": "Brian Knapp",
+       "score": {
+        "red": 10,
+        "blue": 9
+       }
+      }
+     ]
+    },
+    {
+     "round": 3,
+     "in_analysis": true,
+     "source": "ocr",
+     "official_s": 126.0,
+     "fight_s": 126.99,
+     "coverage": 1.008,
+     "measured_share": 0.234,
+     "unattributed_events": 0,
+     "status": "partial",
+     "unmeasured": true,
+     "stopped": true,
+     "compared": false,
+     "fighters": [
+      {
+       "corner": "red",
+       "name": "Khabib Nurmagomedov",
+       "official": {
+        "sig_landed": 1,
+        "sig_attempts": 3,
+        "kd": 0,
+        "td_landed": 1,
+        "td_attempts": 1,
+        "ctrl_s": 91.0,
+        "sub_att": 1
+       },
+       "detected": {
+        "sig_landed": 1,
+        "sig_attempts": 11,
+        "expected_landed": 1.415,
+        "kd": 0,
+        "kd_significant": 0,
+        "td_landed": 0,
+        "td_attempts": 0,
+        "control_s": 0.0,
+        "clinch_control_s": 0.0,
+        "sub_att": 0
+       },
+       "catch_estimate": 0.6602,
+       "implied_base_catch": null
+      },
+      {
+       "corner": "blue",
+       "name": "Dustin Poirier",
+       "official": {
+        "sig_landed": 2,
+        "sig_attempts": 5,
+        "kd": 0,
+        "td_landed": 0,
+        "td_attempts": 0,
+        "ctrl_s": 0.0,
+        "sub_att": 1
+       },
+       "detected": {
+        "sig_landed": 0,
+        "sig_attempts": 4,
+        "expected_landed": 0.412,
+        "kd": 0,
+        "kd_significant": 0,
+        "td_landed": 0,
+        "td_attempts": 0,
+        "control_s": 0.0,
+        "clinch_control_s": 0.0,
+        "sub_att": 0
+       },
+       "catch_estimate": 0.7698,
+       "implied_base_catch": null
+      }
+     ],
+     "official_cards": [],
+     "official_winner": null,
+     "official_ten_eight": null,
+     "ai_cards": [
+      {
+       "red": 10,
+       "blue": 9
+      },
+      {
+       "red": 10,
+       "blue": 9
+      },
+      {
+       "red": 10,
+       "blue": 9
+      }
+     ],
+     "ai_winner": "red",
+     "ai_ten_eight": false,
+     "p_red": 0.807,
+     "p_blue": 0.193,
+     "p_ten_eight": 0.003,
+     "level": "low",
+     "media": []
+    }
+   ],
+   "outcome": {
+    "official_method": "submission",
+    "official_winner": "red",
+    "official_round": 3,
+    "official_time_s": 126.0,
+    "official_decision_type": null,
+    "ai_type": "finish",
+    "ai_winner": null,
+    "ai_method": null,
+    "ai_round": 3,
+    "ai_time_s": 126.0,
+    "ai_decision_type": null,
+    "withheld": false,
+    "suggestion_confidence": 0.5,
+    "winner_same": false,
+    "method_same": false,
+    "round_same": true,
+    "time_error_s": 0.0,
+    "decision_type_same": null,
+    "cards_winner": null,
+    "cards_decision_type": null,
+    "cards_same": null
+   },
+   "notes": [
+    "Doğrulanmamış veri (verified: false): resmi kaynakla karşılaştırılmadı."
+   ]
+  },
+  {
+   "id": "ufc298-volkanovski-topuria",
+   "event": "UFC 298",
+   "date": "2024-02-17",
+   "verified": false,
+   "job_id": "80b67cce52da4797be3cf2403aae3451",
+   "red": "Alexander Volkanovski",
+   "blue": "Ilia Topuria",
+   "corners_swapped": false,
+   "corrections": 0,
+   "profile": [
+    "finish",
+    "striking"
+   ],
+   "rounds": [
+    {
+     "round": 1,
+     "in_analysis": true,
+     "source": "ocr",
+     "official_s": 300.0,
+     "fight_s": 300.0,
+     "coverage": 1.0,
+     "measured_share": 0.894,
+     "unattributed_events": 0,
+     "status": "complete",
+     "unmeasured": false,
+     "stopped": false,
+     "compared": true,
+     "fighters": [
+      {
+       "corner": "red",
+       "name": "Alexander Volkanovski",
+       "official": {
+        "sig_landed": 26,
+        "sig_attempts": 52,
+        "kd": 0,
+        "td_landed": 0,
+        "td_attempts": 0,
+        "ctrl_s": 0.0,
+        "sub_att": 0
+       },
+       "detected": {
+        "sig_landed": 2,
+        "sig_attempts": 45,
+        "expected_landed": 5.92,
+        "kd": 0,
+        "kd_significant": 0,
+        "td_landed": 0,
+        "td_attempts": 0,
+        "control_s": 0.0,
+        "clinch_control_s": 3.07,
+        "sub_att": 0
+       },
+       "catch_estimate": 0.6995,
+       "implied_base_catch": 0.3255
+      },
+      {
+       "corner": "blue",
+       "name": "Ilia Topuria",
+       "official": {
+        "sig_landed": 15,
+        "sig_attempts": 38,
+        "kd": 0,
+        "td_landed": 0,
+        "td_attempts": 0,
+        "ctrl_s": 0.0,
+        "sub_att": 0
+       },
+       "detected": {
+        "sig_landed": 1,
+        "sig_attempts": 21,
+        "expected_landed": 2.973,
+        "kd": 0,
+        "kd_significant": 0,
+        "td_landed": 0,
+        "td_attempts": 0,
+        "control_s": 0.0,
+        "clinch_control_s": 0.0,
+        "sub_att": 0
+       },
+       "catch_estimate": 0.526,
+       "implied_base_catch": 0.3768
+      }
+     ],
+     "official_cards": [
+      {
+       "red": 10,
+       "blue": 9
+      },
+      {
+       "red": 10,
+       "blue": 9
+      },
+      {
+       "red": 10,
+       "blue": 9
+      }
+     ],
+     "official_winner": "red",
+     "official_ten_eight": false,
+     "ai_cards": [
+      {
+       "red": 10,
+       "blue": 9
+      },
+      {
+       "red": 10,
+       "blue": 9
+      },
+      {
+       "red": 10,
+       "blue": 9
+      }
+     ],
+     "ai_winner": "red",
+     "ai_ten_eight": false,
+     "p_red": 0.937,
+     "p_blue": 0.063,
+     "p_ten_eight": 0.0,
+     "level": "medium",
+     "media": []
+    },
+    {
+     "round": 2,
+     "in_analysis": true,
+     "source": "ocr",
+     "official_s": 212.0,
+     "fight_s": 213.0,
+     "coverage": 1.005,
+     "measured_share": 0.88,
+     "unattributed_events": 3,
+     "status": "partial",
+     "unmeasured": false,
+     "stopped": true,
+     "compared": false,
+     "fighters": [
+      {
+       "corner": "red",
+       "name": "Alexander Volkanovski",
+       "official": {
+        "sig_landed": 21,
+        "sig_attempts": 55,
+        "kd": 0,
+        "td_landed": 0,
+        "td_attempts": 0,
+        "ctrl_s": 0.0,
+        "sub_att": 0
+       },
+       "detected": {
+        "sig_landed": 1,
+        "sig_attempts": 34,
+        "expected_landed": 5.336,
+        "kd": 0,
+        "kd_significant": 0,
+        "td_landed": 0,
+        "td_attempts": 0,
+        "control_s": 0.0,
+        "clinch_control_s": 0.0,
+        "sub_att": 0
+       },
+       "catch_estimate": 0.7744,
+       "implied_base_catch": 0.3281
+      },
+      {
+       "corner": "blue",
+       "name": "Ilia Topuria",
+       "official": {
+        "sig_landed": 20,
+        "sig_attempts": 39,
+        "kd": 1,
+        "td_landed": 0,
+        "td_attempts": 0,
+        "ctrl_s": 3.0,
+        "sub_att": 0
+       },
+       "detected": {
+        "sig_landed": 2,
+        "sig_attempts": 23,
+        "expected_landed": 3.207,
+        "kd": 1,
+        "kd_significant": 0,
+        "td_landed": 0,
+        "td_attempts": 0,
+        "control_s": 0.0,
+        "clinch_control_s": 1.17,
+        "sub_att": 0
+       },
+       "catch_estimate": 0.392,
+       "implied_base_catch": 0.4091
+      }
+     ],
+     "official_cards": [],
+     "official_winner": null,
+     "official_ten_eight": null,
+     "ai_cards": [
+      {
+       "red": 9,
+       "blue": 10
+      },
+      {
+       "red": 9,
+       "blue": 10
+      },
+      {
+       "red": 9,
+       "blue": 10
+      }
+     ],
+     "ai_winner": "blue",
+     "ai_ten_eight": false,
+     "p_red": 0.483,
+     "p_blue": 0.517,
+     "p_ten_eight": 0.2,
+     "level": "very_close",
+     "media": []
+    }
+   ],
+   "outcome": {
+    "official_method": "ko_tko",
+    "official_winner": "blue",
+    "official_round": 2,
+    "official_time_s": 212.0,
+    "official_decision_type": null,
+    "ai_type": "finish",
+    "ai_winner": "blue",
+    "ai_method": "ko_tko",
+    "ai_round": 2,
+    "ai_time_s": 212.0,
+    "ai_decision_type": null,
+    "withheld": false,
+    "suggestion_confidence": 0.6,
+    "winner_same": true,
+    "method_same": true,
+    "round_same": true,
+    "time_error_s": 0.0,
+    "decision_type_same": null,
+    "cards_winner": null,
+    "cards_decision_type": null,
+    "cards_same": null
+   },
+   "notes": [
+    "Doğrulanmamış veri (verified: false): resmi kaynakla karşılaştırılmadı."
+   ]
+  }
+ ],
+ "verified_fights": 0,
+ "detection": {
+  "fighter_rounds": 10,
+  "sig_landed": {
+   "n": 10,
+   "detected": 8.0,
+   "official": 116.0,
+   "mae": 10.8,
+   "bias": -10.8,
+   "pearson": 0.7845,
+   "spearman": 0.6919,
+   "indicative": true
+  },
+  "sig_expected_landed": {
+   "n": 10,
+   "detected": 25.614,
+   "official": 116.0,
+   "mae": 9.1216,
+   "bias": -9.0386,
+   "pearson": 0.9293,
+   "spearman": 0.8903,
+   "indicative": true
+  },
+  "sig_attempts": {
+   "n": 10,
+   "detected": 195.0,
+   "official": 264.0,
+   "mae": 9.7,
+   "bias": -6.9,
+   "pearson": 0.9044,
+   "spearman": 0.9058,
+   "indicative": true
+  },
+  "knockdowns": {
+   "official": 1,
+   "detected": 1,
+   "matched": 1,
+   "precision": {
+    "k": 1,
+    "n": 1,
+    "value": 1.0,
+    "low": 0.2065,
+    "high": 1.0,
+    "indicative": true
+   },
+   "recall": {
+    "k": 1,
+    "n": 1,
+    "value": 1.0,
+    "low": 0.2065,
+    "high": 1.0,
+    "indicative": true
+   }
+  },
+  "knockdowns_significant": {
+   "official": 1,
+   "detected": 0,
+   "matched": 0,
+   "precision": {
+    "k": 0,
+    "n": 0,
+    "value": null,
+    "low": null,
+    "high": null,
+    "indicative": true
+   },
+   "recall": {
+    "k": 0,
+    "n": 1,
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.7935,
+    "indicative": true
+   }
+  },
+  "takedowns": {
+   "official": 7,
+   "detected": 0,
+   "matched": 0,
+   "precision": {
+    "k": 0,
+    "n": 0,
+    "value": null,
+    "low": null,
+    "high": null,
+    "indicative": true
+   },
+   "recall": {
+    "k": 0,
+    "n": 7,
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.3543,
+    "indicative": true
+   }
+  },
+  "takedown_attempts": {
+   "official": 8,
+   "detected": 1,
+   "matched": 0,
+   "precision": {
+    "k": 0,
+    "n": 1,
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.7935,
+    "indicative": true
+   },
+   "recall": {
+    "k": 0,
+    "n": 8,
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.3244,
+    "indicative": true
+   }
+  },
+  "submission_attempts": {
+   "official": 3,
+   "detected": 0,
+   "matched": 0,
+   "precision": {
+    "k": 0,
+    "n": 0,
+    "value": null,
+    "low": null,
+    "high": null,
+    "indicative": true
+   },
+   "recall": {
+    "k": 0,
+    "n": 3,
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.5615,
+    "indicative": true
+   }
+  },
+  "control": {
+   "n": 10,
+   "detected": 0.0,
+   "official": 535.0,
+   "mae": 53.5,
+   "bias": -53.5,
+   "pearson": null,
+   "spearman": null,
+   "indicative": true
+  },
+  "control_with_clinch": {
+   "n": 10,
+   "detected": 4.24,
+   "official": 535.0,
+   "mae": 53.69,
+   "bias": -53.076,
+   "pearson": -0.2685,
+   "spearman": -0.0828,
+   "indicative": true
+  }
+ },
+ "scoring": {
+  "rounds_with_cards": 1,
+  "winner": {
+   "k": 1,
+   "n": 1,
+   "value": 1.0,
+   "low": 0.2065,
+   "high": 1.0,
+   "indicative": true
+  },
+  "winner_measured": {
+   "k": 1,
+   "n": 1,
+   "value": 1.0,
+   "low": 0.2065,
+   "high": 1.0,
+   "indicative": true
+  },
+  "unmeasured": {
+   "k": 0,
+   "n": 1,
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.7935,
+   "indicative": true
+  },
+  "judge_cards": {
+   "k": 3,
+   "n": 3,
+   "value": 1.0,
+   "low": 0.4385,
+   "high": 1.0,
+   "indicative": true
+  },
+  "exact_score": {
+   "k": 1,
+   "n": 1,
+   "value": 1.0,
+   "low": 0.2065,
+   "high": 1.0,
+   "indicative": true
+  },
+  "ten_eight_precision": {
+   "k": 0,
+   "n": 0,
+   "value": null,
+   "low": null,
+   "high": null,
+   "indicative": true
+  },
+  "ten_eight_recall": {
+   "k": 0,
+   "n": 0,
+   "value": null,
+   "low": null,
+   "high": null,
+   "indicative": true
+  }
+ },
+ "outcome": {
+  "fights": 2,
+  "winner": {
+   "k": 1,
+   "n": 2,
+   "value": 0.5,
+   "low": 0.0945,
+   "high": 0.9055,
+   "indicative": true
+  },
+  "method": {
+   "k": 1,
+   "n": 2,
+   "value": 0.5,
+   "low": 0.0945,
+   "high": 0.9055,
+   "indicative": true
+  },
+  "finish_round": {
+   "k": 2,
+   "n": 2,
+   "value": 1.0,
+   "low": 0.3424,
+   "high": 1.0,
+   "indicative": true
+  },
+  "finish_time_mae_s": 0.0,
+  "finish_time_n": 2,
+  "finish_time_indicative": true,
+  "decision_type": {
+   "k": 0,
+   "n": 0,
+   "value": null,
+   "low": null,
+   "high": null,
+   "indicative": true
+  },
+  "cards_winner": {
+   "k": 0,
+   "n": 0,
+   "value": null,
+   "low": null,
+   "high": null,
+   "indicative": true
+  }
+ },
+ "reliability": {
+  "bins": [
+   {
+    "level": "very_close",
+    "low": 0.0,
+    "high": 0.6,
+    "n": 0,
+    "mean_p": null,
+    "accuracy": {
+     "k": 0,
+     "n": 0,
+     "value": null,
+     "low": null,
+     "high": null,
+     "indicative": true
+    }
+   },
+   {
+    "level": "low",
+    "low": 0.6,
+    "high": 0.75,
+    "n": 0,
+    "mean_p": null,
+    "accuracy": {
+     "k": 0,
+     "n": 0,
+     "value": null,
+     "low": null,
+     "high": null,
+     "indicative": true
+    }
+   },
+   {
+    "level": "medium",
+    "low": 0.75,
+    "high": 0.9,
+    "n": 0,
+    "mean_p": null,
+    "accuracy": {
+     "k": 0,
+     "n": 0,
+     "value": null,
+     "low": null,
+     "high": null,
+     "indicative": true
+    }
+   },
+   {
+    "level": "high",
+    "low": 0.9,
+    "high": 1.0,
+    "n": 1,
+    "mean_p": 0.937,
+    "accuracy": {
+     "k": 1,
+     "n": 1,
+     "value": 1.0,
+     "low": 0.2065,
+     "high": 1.0,
+     "indicative": true
+    }
+   }
+  ],
+  "brier_majority": 0.004,
+  "brier_share": 0.004,
+  "n": 1,
+  "indicative": true
+ },
+ "catch": {
+  "current": 0.27,
+  "implied_median": 0.3768,
+  "n": 7,
+  "indicative": true
+ },
+ "media": {
+  "rounds": 2,
+  "winner": {
+   "k": 1,
+   "n": 2,
+   "value": 0.5,
+   "low": 0.0945,
+   "high": 0.9055,
+   "indicative": true
+  }
+ },
+ "errors": []
+}

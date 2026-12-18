@@ -47,3 +47,6 @@ Thumbs.db
 
 # Local test material derived from user videos (clips, frames, scratch data dirs): never committed
 /local/
+
+# Calibration videos (v2 Bölüm 6): only the JSON files of calibration/ are committed
+/calibration/videos/

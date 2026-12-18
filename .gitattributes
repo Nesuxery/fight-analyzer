@@ -8,3 +8,6 @@ shared/schemas/*.schema.json text eol=lf
 frontend/src/contracts/generated.ts text eol=lf
 frontend/src/contracts/overlayStyle.ts text eol=lf
 frontend/src/styles/overlay-tokens.css text eol=lf
+calibration/schema.json text eol=lf
+calibration/reports/* text eol=lf
+calibration/template.json text eol=lf

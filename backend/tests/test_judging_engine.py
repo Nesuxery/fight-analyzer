@@ -274,8 +274,9 @@ def segment(n: int, a: int, b: int, *, partial=False, clock_end: float | None = 
                         partial=partial)
 
 
-def a_case(events, damage=(), *, frames=2100, rounds=((1, 0, 899, False, None), (2, 900, 1599, True, 8.0)),
-           segments=(), unknown=None, ending=None, deductions=(), scheduled=3) -> engine.Case:
+def events_data(events, damage=(), *, frames=2100, unknown=None) -> motion_store.EventsData:
+    """A synthetic analysis' cached events: both fighters always measured, at distance (the
+    grappling state unknown over `unknown`, a frame range)."""
     n = int(frames / FPS * HZ)
     signals = {"sample_ms": np.arange(n) * 1000 / HZ, "valid": np.ones((2, n), bool),
                "activity": np.full((2, n), 0.5, np.float32), "hand_speed": np.full((2, n), 2.0, np.float32),
@@ -286,9 +287,14 @@ def a_case(events, damage=(), *, frames=2100, rounds=((1, 0, 899, False, None), 
     state = np.full(frames, gm.DISTANCE, np.int8)
     if unknown is not None:
         state[unknown[0]:unknown[1]] = gm.UNKNOWN
-    data = motion_store.EventsData(events=list(events), runs=[], stats=[{}, {}], camera_known_share=1.0,
+    return motion_store.EventsData(events=list(events), runs=[], stats=[{}, {}], camera_known_share=1.0,
                                    signals=signals, damage=list(damage),
                                    frames={"grappling": state, "clinch_by": np.full(frames, -1, np.int8)}, phases={})
+
+
+def a_case(events, damage=(), *, frames=2100, rounds=((1, 0, 899, False, None), (2, 900, 1599, True, 8.0)),
+           segments=(), unknown=None, ending=None, deductions=(), scheduled=3) -> engine.Case:
+    data = events_data(events, damage, frames=frames, unknown=unknown)
     windows = [(n_, a, b) for n_, a, b, _, _ in rounds]
     inp = fm.prepare(data, [], fps=FPS, frame_count=frames, segments=list(segments), windows=windows, sample_hz=HZ,
                      f=FeatureSettings(), events_key=f"engine-test-{next(KEYS)}")

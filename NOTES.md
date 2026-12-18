@@ -1667,6 +1667,117 @@ maddeleri ve yukarıdaki notlar. Şema **2.3.0**, motor sürümü **4**.
      (`aria-describedby` ile bağlı). Tarayıcıda `model/official.ts` → `parseScore`, sunucuda `OfficialJudge`
      (kendi kartla aynı doğrulama, `_judge_scores`). Kesinti sonrası 9-9 gibi skorlar artık girilemez.
 
+### Doğrulama ve kalibrasyon (v2 Bölüm 6, 18 Aralık 2026)
+Üç aşama: (a) veri seti ve değerlendirme, (b) golden testler ve ağırlık ayarı aracı, (c) README "Nasıl puanlar?",
+model kartı ve belgeler. Dal `v2/bolum-6`; aşama başına commit, notlar ve kısa rapor; merge / push kullanıcının
+sözüyle. Arayüz değişmez, yeni bağımlılık yok (korelasyonlar standart `statistics`).
+
+**Plana kullanıcı yanıtları (18 Aralık 2026):**
+1. İki maçın dosyalarını Claude taslak olarak doldurur, `verified: false` bırakır; kullanıcı UFCStats'te kontrol
+   edip `true` yapar.
+2. `media` alanı eklenir: raporda ayrı satırda durur, ayara ve README doğruluk tablosuna girmez, kaynağı yazılır.
+3. Eşikler onaylı: v2 ağırlığı için en az 6 kararla biten maç ve 20 resmi kartlı tamamlanmış raunt, LOFO'da v1'den
+   en az 2 raunt fazla uyum ve 10-8 F1'inde düşüş yok; 10-8 ayarı için en az 3 resmi 10-8 raunt; "Yüksek" düzey için
+   ≥ 0,9 kutusunda en az 15 raunt ve en az %85 doğruluk. (b)'de `config.EvalSettings`'e girer.
+4. Kalibrasyon dosyaları, raporlar ve golden fixture'lar public repoya girer. Commit'ten önce bu dosyalarda video,
+   kare görüntüsü, yerel yol ya da kullanıcı adı olmadığı taranarak doğrulanır.
+- Plandaki öbür kararlar: olaylar kullanıcı düzeltmeleri uygulanmış okunur (`features.prepare`, CLAUDE.md); maç
+  başına düzeltme sayısı raporda yazar (ayrı "ham" sütun yok, iki işte de düzeltme yok). Ağırlık dosyası v1,
+  motor ve analiz şeması değişmez.
+
+**(a) Veri seti ve değerlendirme.**
+- **Sözleşme** `contracts/calibration.py`: `CalibrationFight` (bir dosya) ve `EvalReport` (rapor). Analiz şemasına
+  girmez (2.3.0 aynı, TS tipi yok); şeması `calibration/schema.json`, `python -m fight_analyzer.contracts.export`
+  yazar, `--check` denetler (`.gitattributes` eol=lf). Dosyalarda `"$schema": "../schema.json"`: VS Code yazarken
+  denetler. Sayılar UFCStats'teki gibi: "26 of 52", "3:39"; `ctrl` "--" ölçülmemiş demek (0 değil).
+  Doğrulamalar: isabet ≤ deneme; kafa + gövde + bacak ve mesafe + klinç + yer = `sig`; `total` ≥ `sig`; kartlar
+  yayımlandığı gibi, kesinti geri eklenince 10-10 / 10-9 / 10-8 / 10-7 olmalı; bitişte kazanan, raunt ve süre;
+  kararda raunt ve süre yok, tür zorunlu; beraberlik ↔ kazanan yok; durdurulan rauntta ve sonrasında kart ve
+  istatistik yok; teknik kararın türü olur, kasıtsız faulle sonuçsuz kalan maçın kazananı olmaz; bitiş süresi
+  raunt süresini geçemez (maçın toplam süresi yazılmasın diye); üç tam kart karar türünü ve kazananı vermiyorsa
+  "check the order (red first) of the scores".
+- **Paket** `fight_analyzer/eval/`: `dataset` (dosyalar, salt okunur kopya, analizi bulma, köşeler, iki
+  çalıştırma, iskelet), `metrics` (saf: Wilson, hatalar, Pearson / Spearman, sayılan olaylar, çoğunluk, 10-8,
+  güvenilirlik kutuları, Brier), `compare` (raunt ve sonuç, dosyanın köşeleriyle), `report` (özetler ve
+  Markdown), komut satırı. Eşikler `config.EvalSettings` (gösterge sınırları, kapsam notu, profil, `base_catch`).
+- **Analizi bulma:** dosyada `job` varsa o; yoksa `video.sha256`, o da yoksa dosya adı (büyük / küçük harf
+  önemsiz). Birden çok analiz eşleşirse en yenisi ve bir not. **Köşeler** adlarla eşlenir (büyük / küçük harf,
+  aksan, İ / ı, fazla boşluk önemsiz; "Khabib" ile "Khabib Nurmagomedov" eşleşir); analizde ters ise her şey
+  dosyanın köşelerine çevrilir (kartlar, olasılıklar, sayılar, kazanan, kesintiler).
+- **İki çalıştırma** (`dataset.judge_job`, motorun girdisi yine `judging/analysis.py` → `case_of`): 1) dosyadaki
+  resmi bitiş ve kesintilerle: raunt kartları (uygulamada girilen bitişten bağımsız); 2) bitiş bilinmiyor:
+  motorun kendisi ne buluyor (bitiş önerisi ya da karar). Maç biçimi dosyadan alınır; analizdekinden farklıysa not.
+- **Tanımlar:** resmi raunt kazananı kesintiden önceki hakem çoğunluğu; resmi 10-8 hakem çoğunluğunda ≥ 2 puan
+  fark (Monte Carlo'daki kural); AI kartları da kesintiden önce. "Ölçülemedi" olmayan karşılaştırma tarayıcının
+  "AI ile uyum" kuralıyla aynı rauntları alır (puanlanmış, ölçülmüş, panel ayrışmamış, onaylı durdurmadan önce,
+  resmi kartı var): `shared/fixtures/official-agreement.json`, pytest ve `node --test` ikisi de denetler (yöntem
+  grupları, resmi raunt kazananı, karşılaştırılan rauntlar). Güvenilirlik kutuları ağırlık dosyasının güven
+  eşiklerinden (0,6 / 0,75 / 0,9); "Yüksek" ekranda kapalı olduğu için o kutudaki raunt ekranda "Orta" görünür.
+  Wilson %95 aralıkları; 10'dan az örnekten ya da 5'ten az maçtan çıkan her sayı "gösterge". İma edilen
+  `base_catch` = beklenen isabet / resmi isabet / görünürlük tahmini, resmi isabeti en az 5 olan dövüşçü-rauntlardan
+  (medyan); yalnızca raporlanır.
+- **Salt okunur:** `jobs.sqlite3` ve `-wal` geçici bir klasöre bayt bayt kopyalanır, yalnızca kopya açılır;
+  önbellekler yalnızca okunur. Test: veri klasöründeki dosyalar bayt bayt aynı kalıyor, `-shm` / `-wal` oluşmuyor.
+  Gözlem (18 Aralık): kullanıcının uygulaması (`start.cmd`: API ve işçi) açıkken işçi veritabanına her ≈ 2 sn
+  yazıyor; `data/jobs.sqlite3`'ün değişiklik zamanı değerlendirmeden bağımsız ilerliyor.
+- **Komutlar** (backend klasöründe): `python -m fight_analyzer.eval [--fight ID] [--no-write]` →
+  `calibration/reports/latest.md` ve `latest.json` (bir dosya değerlendirilemezse çıkış kodu 1, rapor listeler);
+  `python -m fight_analyzer.eval new --job ID` → iskelet (adlar, video adı ve sha256, maç biçimi, rauntlar,
+  uygulamadaki Resmi sonuç; yer tutucular doldurulmadan denetimden geçmez, var olan dosyanın üzerine yazmaz).
+  `calibration/template.json` iskeletin kendisi (test). Nasıl maç eklenir: `calibration/README.md`.
+- **İki maç** (taslak, `verified: false`):
+  - UFC 298 Volkanovski (kırmızı) – Topuria: sonuç ve R1 kartları UFC.com'un kart görüntüsünden (McCarthy,
+    Cleary, D'Amato 10-9 Volkanovski; kesinti yok; "Topuria wins by KO at 3:32 Round 2").
+  - UFC 242 Khabib (kırmızı) – Poirier: resmi kart bulunamadı (UFC.com'da UFC 242 kart haberi yok); sonuç Sherdog
+    (R3 2:06 submission); medya skorları Sherdog'un üç puanlayıcısı (Pettry, Duffy, Knapp: R1 10-8, 10-8, 10-9;
+    R2 10-9 ×3 Khabib).
+  - Raunt istatistikleri iki maçta da UFCStats'in üçüncü taraf kopyasından (Hugging Face
+    JesterLabs/UFC_FIGHT_ROUNDS_DATA; toplamlar ESPN ve Sherdog ile tutuyor, kafa / gövde / bacak ve mesafe / klinç /
+    yer toplamları `sig`'e eşit). UFCStats otomatik okumaya kapalıydı; kullanıcı kontrol edecek. Kaynakta ters
+    çevirme sütunu yoktu (`rev` boş).
+- **İlk rapor** (kullanıcının veri klasörü: 80b67cce, f7bcc043; hepsi gösterge): önemli isabet tespit 8 / resmi
+  116 (beklenen pay 25,6); deneme 195 / 264 (Pearson 0,90); kontrol 4 / 535 sn; takedown 0 / 7, submission
+  denemesi 0 / 3; knockdown özellik sayımında 1 / 1, motor için önemli hasar 0 / 1 (güven 0,40 < 0,5). Puanlama:
+  1 kartlı raunt (UFC 298 R1, uyum 1 / 1, P 0,94). Medya: 1 / 2 (Khabib R1'i AI Poirier'e veriyor, "Ölçülemedi").
+  Bitiş: Topuria R2 3:32 KO/TKO ve kazanan aynı; Khabib R3 2:06 doğru, yöntem ve kazanan belirsiz. İma edilen
+  `base_catch` 0,38 (n = 7; şu an 0,27). Ağırlık ayarı ve güvenilirlik tablosu için veri yok (bkz. plan).
+- **Testler:** `test_calibration_contract.py` (biçimler, doğrulamalar, repodaki dosyalar ve şema güncel),
+  `test_eval_metrics.py` (elle hesaplanmış değerler ve ortak fixture), `test_eval_dataset.py` (köşeler, resmi bitiş,
+  analiz bulma, dosya sorunları, veri klasörüne dokunulmaması, iskelet ve şablon), `test_eval_compare.py`
+  (sentetik analizde iki çalıştırma, ters köşe, maç biçimi notu, belirlenimci rapor); node
+  `official-agreement.test.ts`. `test_judging_engine.py`'de `events_data` yardımcısı `a_case`'ten ayrıldı
+  (davranış aynı).
+- **Bilinen sınırlar:** UFCStats'in "significant strike" tanımı uygulamanın önemli vuruşuyla birebir değil;
+  resmi sayılar raundun tamamı, kayıt kısaysa ölçeklenmez (kapsam yazılır); sayılan olaylar raunt ve dövüşçü
+  düzeyinde eşleşir (anlık eşleşme yok); uygulama sürekli yazarsa kopya 5 denemede alınamayabilir (hata verir,
+  yeniden denenir).
+- **Bağımsız inceleme** (iki salt okunur ajan: mantık ve kurallar / gizlilik / sağlamlık; her birinin bulgularını ayrı
+  bir doğrulayıcı çürütmeye çalıştı): 17 bulgu, üçü iki ajanda ortak; 13 ayrı sorun gerçek çıktı ve düzeltildi:
+  - Bitiş süresi raunt süresinden uzun olabiliyordu (maçın toplam süresi yazılırsa "12:06"): tüm çalıştırma bir
+    istisnayla duruyordu ya da sessizce yanlış sonuç veriyordu. Artık dosya reddedilir; bir dosyanın beklenmeyen
+    girdisi (doğrulama, okunamayan önbellek) yalnızca o dosyayı rapordaki sorunlara ekler.
+  - Bitiş anı hatası farklı rauntlardaki süreleri raunt içi süreyle karşılaştırıyordu: artık maç süresiyle
+    (raunt − 1) × raunt süresi + süre; ortalama yanında n.
+  - Kartlarla karar uyumu, AI sonuç vermediğinde (eksik kayıt, "Kesin tahmin yok") resmi beraberlikle "aynı"
+    sayılıyordu; yöntem uyumu da sonuç vermeyen AI'ya yöntem yazıyordu. Tarayıcının `decided` kuralıyla aynı
+    (`compare.gave_result`).
+  - Kasıtsız faulde kazanan yazılıp karar türü yazılmazsa teknik karar sonuçsuz gibi işleniyordu: reddedilir.
+  - BOM'lu (Windows editörü) dosya "Invalid JSON" sayılıyordu: `utf-8-sig`.
+  - Okunamayan bir dosyanın hata mesajı tam yerel yolu (kullanıcı adıyla) rapora, yani public repoya
+    taşıyabiliyordu: artık yalnızca dosya adı ve neden. Repodaki kalibrasyon metinlerinde yerel yol olmadığını
+    denetleyen test (raporlar, şablon, README, ortak fixture dahil).
+  - Uygulama yazarken alınan veritabanı kopyası tutarsız olabilirdi (ana dosya ile günlük ayrı ayrı kopyalanıyordu):
+    artık boyut / değişiklik zamanı kopyadan önce ve sonra aynı olana kadar yeniden alınır (en çok 5 deneme), kopya
+    `PRAGMA quick_check`'ten geçmezse hata. Testler: açık bir uygulama bağlantısının günlüğündeki iş kopyada görülür
+    ve veri klasörü bayt bayt aynı kalır; bozuk kopya hata verir; `evaluate` önbellek ağacını değiştirmez.
+  - Az maçtan çıkan bitiş anı ortalaması, Brier skorları ve ima edilen `base_catch` "gösterge" işaretsizdi.
+  - Komut, kod sayfası dışındaki harfli bir adı (ř, ł) yazarken Git Bash'te ya da yönlendirmede çöküyordu: çıktı
+    UTF-8.
+  - README'de teknik kararın nasıl girileceği yoktu ve denetim mesajı yanlış alıntılanmıştı.
+  - Çürütülenler: `--fight` ile yazılan raporun yalnızca o maçı içermesi (tasarım: başlıkta maç sayısı yazar;
+    denetim için `--no-write`); yöntem uyumundaki bulgunun "kazanansız bitiş önerisi" kısmı (öneri kazanansızken
+    yöntemi hep "belirsiz").
+
 ### Sonraki oturumlar için başlangıç notu (27 Kasım 2026)
 (b) onaylandı; 3b kararları uygulandı (yukarıda) ve onaylandı (27 Kasım 2026); gizli rakip tahmini
 sayımlara, kontrol süresine ve momentuma girmez, Bölüm 4'te yalnızca "grappling ölçülemedi"

@@ -1,0 +1,2121 @@
+{
+  "$defs": {
+    "CalibrationFight": {
+      "additionalProperties": false,
+      "description": "One file of calibration/fights/.",
+      "properties": {
+        "$schema": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Editor help: this file's JSON Schema.",
+          "title": "$Schema"
+        },
+        "blue": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Blue",
+          "type": "string"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "event": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Event",
+          "type": "string"
+        },
+        "format_version": {
+          "default": 1,
+          "maximum": 1,
+          "minimum": 1,
+          "title": "Format Version",
+          "type": "integer"
+        },
+        "id": {
+          "description": "The file's name without .json.",
+          "pattern": "^[a-z0-9][a-z0-9-]{2,79}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "job": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The analysis, when the same video was analysed more than once.",
+          "title": "Job"
+        },
+        "media": {
+          "items": {
+            "$ref": "#/$defs/MediaCard"
+          },
+          "maxItems": 12,
+          "title": "Media",
+          "type": "array"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        },
+        "official": {
+          "$ref": "#/$defs/OfficialBout"
+        },
+        "red": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Red",
+          "type": "string"
+        },
+        "round_length_s": {
+          "default": 300,
+          "exclusiveMinimum": 0,
+          "maximum": 600,
+          "title": "Round Length S",
+          "type": "number"
+        },
+        "scheduled_rounds": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Scheduled Rounds",
+          "type": "integer"
+        },
+        "sources": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Sources",
+          "type": "array"
+        },
+        "stats": {
+          "items": {
+            "$ref": "#/$defs/RoundStats"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Stats",
+          "type": "array"
+        },
+        "verified": {
+          "default": false,
+          "description": "The user checked the numbers against the official source.",
+          "title": "Verified",
+          "type": "boolean"
+        },
+        "video": {
+          "$ref": "#/$defs/CalibrationVideo"
+        }
+      },
+      "required": [
+        "id",
+        "event",
+        "date",
+        "scheduled_rounds",
+        "video",
+        "red",
+        "blue",
+        "official",
+        "stats"
+      ],
+      "title": "CalibrationFight",
+      "type": "object"
+    },
+    "CalibrationVideo": {
+      "additionalProperties": false,
+      "properties": {
+        "filename": {
+          "description": "The analysed file's name (no folders).",
+          "maxLength": 255,
+          "minLength": 1,
+          "title": "Filename",
+          "type": "string"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        }
+      },
+      "required": [
+        "filename"
+      ],
+      "title": "CalibrationVideo",
+      "type": "object"
+    },
+    "Card": {
+      "additionalProperties": false,
+      "description": "A scorecard: each fighter's points round by round (index 0 = R1), as published. null or a\nshorter list: the round was not scored (or the score was not published).",
+      "properties": {
+        "blue": {
+          "items": {
+            "anyOf": [
+              {
+                "maximum": 10,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxItems": 5,
+          "title": "Blue",
+          "type": "array"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "maxLength": 60,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The judge (or scorer).",
+          "title": "Name"
+        },
+        "red": {
+          "items": {
+            "anyOf": [
+              {
+                "maximum": 10,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxItems": 5,
+          "title": "Red",
+          "type": "array"
+        }
+      },
+      "required": [
+        "red",
+        "blue"
+      ],
+      "title": "Card",
+      "type": "object"
+    },
+    "CatchSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "current": {
+          "description": "unseen.base_catch of the weights file.",
+          "title": "Current",
+          "type": "number"
+        },
+        "implied_median": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Implied Median"
+        },
+        "indicative": {
+          "title": "Indicative",
+          "type": "boolean"
+        },
+        "n": {
+          "description": "Fighter-rounds with official landed strikes and a catch estimate.",
+          "minimum": 0,
+          "title": "N",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "current",
+        "implied_median",
+        "n",
+        "indicative"
+      ],
+      "title": "CatchSummary",
+      "type": "object"
+    },
+    "ConfidenceBand": {
+      "description": "How sure the AI estimate is, lowest first. 'high' stays off until the Bölüm 6 validation\n(weights file, confidence.max_level); the probability is shown either way.",
+      "enum": [
+        "very_close",
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "ConfidenceBand",
+      "type": "string"
+    },
+    "Corner": {
+      "description": "Corner-named fields of the new engine use red / blue (fighter_a is always red).",
+      "enum": [
+        "red",
+        "blue"
+      ],
+      "title": "Corner",
+      "type": "string"
+    },
+    "CornerStats": {
+      "additionalProperties": false,
+      "description": "One fighter's numbers in one round, as UFCStats' \"Per round\" tables give them.",
+      "properties": {
+        "body": {
+          "anyOf": [
+            {
+              "description": "\"x of y\": landed of attempted, as UFCStats writes it.",
+              "pattern": "^\\d{1,4} of \\d{1,4}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Body"
+        },
+        "clinch": {
+          "anyOf": [
+            {
+              "description": "\"x of y\": landed of attempted, as UFCStats writes it.",
+              "pattern": "^\\d{1,4} of \\d{1,4}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Clinch"
+        },
+        "ctrl": {
+          "description": "Control time \"m:ss\"; \"--\" when it was not tracked (not 0).",
+          "pattern": "^(\\d{1,2}:[0-5]\\d|-{2,3})$",
+          "title": "Ctrl",
+          "type": "string"
+        },
+        "distance": {
+          "anyOf": [
+            {
+              "description": "\"x of y\": landed of attempted, as UFCStats writes it.",
+              "pattern": "^\\d{1,4} of \\d{1,4}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Distance"
+        },
+        "ground": {
+          "anyOf": [
+            {
+              "description": "\"x of y\": landed of attempted, as UFCStats writes it.",
+              "pattern": "^\\d{1,4} of \\d{1,4}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ground"
+        },
+        "head": {
+          "anyOf": [
+            {
+              "description": "\"x of y\": landed of attempted, as UFCStats writes it.",
+              "pattern": "^\\d{1,4} of \\d{1,4}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Head"
+        },
+        "kd": {
+          "description": "Knockdowns.",
+          "maximum": 20,
+          "minimum": 0,
+          "title": "Kd",
+          "type": "integer"
+        },
+        "leg": {
+          "anyOf": [
+            {
+              "description": "\"x of y\": landed of attempted, as UFCStats writes it.",
+              "pattern": "^\\d{1,4} of \\d{1,4}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Leg"
+        },
+        "rev": {
+          "anyOf": [
+            {
+              "maximum": 20,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Reversals.",
+          "title": "Rev"
+        },
+        "sig": {
+          "description": "Significant strikes, \"landed of attempted\".",
+          "pattern": "^\\d{1,4} of \\d{1,4}$",
+          "title": "Sig",
+          "type": "string"
+        },
+        "sub_att": {
+          "anyOf": [
+            {
+              "maximum": 20,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Submission attempts.",
+          "title": "Sub Att"
+        },
+        "td": {
+          "description": "Takedowns, \"landed of attempted\".",
+          "pattern": "^\\d{1,4} of \\d{1,4}$",
+          "title": "Td",
+          "type": "string"
+        },
+        "total": {
+          "anyOf": [
+            {
+              "description": "\"x of y\": landed of attempted, as UFCStats writes it.",
+              "pattern": "^\\d{1,4} of \\d{1,4}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Total strikes.",
+          "title": "Total"
+        }
+      },
+      "required": [
+        "kd",
+        "sig",
+        "td",
+        "ctrl"
+      ],
+      "title": "CornerStats",
+      "type": "object"
+    },
+    "Counted": {
+      "additionalProperties": false,
+      "description": "An event counted in both (knockdowns, takedowns...), matched round by round per fighter.",
+      "properties": {
+        "detected": {
+          "minimum": 0,
+          "title": "Detected",
+          "type": "integer"
+        },
+        "matched": {
+          "minimum": 0,
+          "title": "Matched",
+          "type": "integer"
+        },
+        "official": {
+          "minimum": 0,
+          "title": "Official",
+          "type": "integer"
+        },
+        "precision": {
+          "$ref": "#/$defs/Proportion"
+        },
+        "recall": {
+          "$ref": "#/$defs/Proportion"
+        }
+      },
+      "required": [
+        "official",
+        "detected",
+        "matched",
+        "precision",
+        "recall"
+      ],
+      "title": "Counted",
+      "type": "object"
+    },
+    "DecisionType": {
+      "enum": [
+        "unanimous",
+        "split",
+        "majority",
+        "unanimous_draw",
+        "majority_draw",
+        "split_draw"
+      ],
+      "title": "DecisionType",
+      "type": "string"
+    },
+    "Deduction": {
+      "additionalProperties": false,
+      "description": "A point the referee took; the published cards already show it.",
+      "properties": {
+        "corner": {
+          "$ref": "#/$defs/Corner"
+        },
+        "points": {
+          "maximum": 2,
+          "minimum": 1,
+          "title": "Points",
+          "type": "integer"
+        },
+        "round": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Round",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "round",
+        "corner",
+        "points"
+      ],
+      "title": "Deduction",
+      "type": "object"
+    },
+    "DetectedRoundNumbers": {
+      "additionalProperties": false,
+      "properties": {
+        "clinch_control_s": {
+          "title": "Clinch Control S",
+          "type": "number"
+        },
+        "control_s": {
+          "description": "On top on the ground.",
+          "title": "Control S",
+          "type": "number"
+        },
+        "expected_landed": {
+          "description": "Significant strikes the engine credits him: sum of happened x landed x his over the round's strikes.",
+          "title": "Expected Landed",
+          "type": "number"
+        },
+        "kd": {
+          "description": "As the round features count them (possible ones included).",
+          "title": "Kd",
+          "type": "integer"
+        },
+        "kd_significant": {
+          "description": "Knockdowns that are significant damage for the engine.",
+          "title": "Kd Significant",
+          "type": "integer"
+        },
+        "sig_attempts": {
+          "title": "Sig Attempts",
+          "type": "integer"
+        },
+        "sig_landed": {
+          "title": "Sig Landed",
+          "type": "integer"
+        },
+        "sub_att": {
+          "title": "Sub Att",
+          "type": "integer"
+        },
+        "td_attempts": {
+          "title": "Td Attempts",
+          "type": "integer"
+        },
+        "td_landed": {
+          "title": "Td Landed",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "sig_landed",
+        "sig_attempts",
+        "expected_landed",
+        "kd",
+        "kd_significant",
+        "td_landed",
+        "td_attempts",
+        "control_s",
+        "clinch_control_s",
+        "sub_att"
+      ],
+      "title": "DetectedRoundNumbers",
+      "type": "object"
+    },
+    "DetectionSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "control": {
+          "$ref": "#/$defs/Errors",
+          "description": "On top on the ground against the official control time."
+        },
+        "control_with_clinch": {
+          "$ref": "#/$defs/Errors"
+        },
+        "fighter_rounds": {
+          "minimum": 0,
+          "title": "Fighter Rounds",
+          "type": "integer"
+        },
+        "knockdowns": {
+          "$ref": "#/$defs/Counted"
+        },
+        "knockdowns_significant": {
+          "$ref": "#/$defs/Counted"
+        },
+        "sig_attempts": {
+          "$ref": "#/$defs/Errors"
+        },
+        "sig_expected_landed": {
+          "$ref": "#/$defs/Errors"
+        },
+        "sig_landed": {
+          "$ref": "#/$defs/Errors"
+        },
+        "submission_attempts": {
+          "$ref": "#/$defs/Counted"
+        },
+        "takedown_attempts": {
+          "$ref": "#/$defs/Counted"
+        },
+        "takedowns": {
+          "$ref": "#/$defs/Counted"
+        }
+      },
+      "required": [
+        "fighter_rounds",
+        "sig_landed",
+        "sig_expected_landed",
+        "sig_attempts",
+        "knockdowns",
+        "knockdowns_significant",
+        "takedowns",
+        "takedown_attempts",
+        "submission_attempts",
+        "control",
+        "control_with_clinch"
+      ],
+      "title": "DetectionSummary",
+      "type": "object"
+    },
+    "Errors": {
+      "additionalProperties": false,
+      "description": "Detected against official numbers, over fighter-rounds.",
+      "properties": {
+        "bias": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Mean of detected - official.",
+          "title": "Bias"
+        },
+        "detected": {
+          "description": "Sum of the detected values.",
+          "title": "Detected",
+          "type": "number"
+        },
+        "indicative": {
+          "title": "Indicative",
+          "type": "boolean"
+        },
+        "mae": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Mean absolute error.",
+          "title": "Mae"
+        },
+        "n": {
+          "minimum": 0,
+          "title": "N",
+          "type": "integer"
+        },
+        "official": {
+          "description": "Sum of the official values.",
+          "title": "Official",
+          "type": "number"
+        },
+        "pearson": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Pearson"
+        },
+        "spearman": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Spearman"
+        }
+      },
+      "required": [
+        "n",
+        "detected",
+        "official",
+        "mae",
+        "bias",
+        "pearson",
+        "spearman",
+        "indicative"
+      ],
+      "title": "Errors",
+      "type": "object"
+    },
+    "EvalReport": {
+      "additionalProperties": false,
+      "description": "calibration/reports/latest.json.",
+      "properties": {
+        "ai_estimate": {
+          "default": true,
+          "description": "Always true: the AI numbers are estimates.",
+          "title": "Ai Estimate",
+          "type": "boolean"
+        },
+        "catch": {
+          "$ref": "#/$defs/CatchSummary"
+        },
+        "detection": {
+          "$ref": "#/$defs/DetectionSummary"
+        },
+        "disclaimer": {
+          "default": "AI tahmini: 2B video analizinden üretilmiştir; resmi hakem kararı ya da resmi maç sonucu değildir.",
+          "title": "Disclaimer",
+          "type": "string"
+        },
+        "engine_version": {
+          "minimum": 1,
+          "title": "Engine Version",
+          "type": "integer"
+        },
+        "errors": {
+          "description": "Files that could not be evaluated, and why.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Errors",
+          "type": "array"
+        },
+        "eval_version": {
+          "minimum": 1,
+          "title": "Eval Version",
+          "type": "integer"
+        },
+        "features_version": {
+          "minimum": 1,
+          "title": "Features Version",
+          "type": "integer"
+        },
+        "fights": {
+          "items": {
+            "$ref": "#/$defs/FightEval"
+          },
+          "title": "Fights",
+          "type": "array"
+        },
+        "format_version": {
+          "default": 1,
+          "title": "Format Version",
+          "type": "integer"
+        },
+        "max_level": {
+          "$ref": "#/$defs/ConfidenceBand",
+          "description": "The highest confidence level the application shows."
+        },
+        "media": {
+          "$ref": "#/$defs/MediaSummary"
+        },
+        "outcome": {
+          "$ref": "#/$defs/OutcomeSummary"
+        },
+        "reliability": {
+          "$ref": "#/$defs/Reliability"
+        },
+        "ruleset": {
+          "title": "Ruleset",
+          "type": "string"
+        },
+        "samples": {
+          "minimum": 1,
+          "title": "Samples",
+          "type": "integer"
+        },
+        "scoring": {
+          "$ref": "#/$defs/ScoringSummary"
+        },
+        "seed": {
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "verified_fights": {
+          "minimum": 0,
+          "title": "Verified Fights",
+          "type": "integer"
+        },
+        "weights_version": {
+          "title": "Weights Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "format_version",
+        "eval_version",
+        "ai_estimate",
+        "disclaimer",
+        "ruleset",
+        "engine_version",
+        "features_version",
+        "weights_version",
+        "seed",
+        "samples",
+        "max_level",
+        "fights",
+        "verified_fights",
+        "detection",
+        "scoring",
+        "outcome",
+        "reliability",
+        "catch",
+        "media",
+        "errors"
+      ],
+      "title": "EvalReport",
+      "type": "object"
+    },
+    "FightEval": {
+      "additionalProperties": false,
+      "properties": {
+        "blue": {
+          "title": "Blue",
+          "type": "string"
+        },
+        "corners_swapped": {
+          "description": "The analysis has the file's red in its blue corner.",
+          "title": "Corners Swapped",
+          "type": "boolean"
+        },
+        "corrections": {
+          "description": "The user's event corrections in the analysis (applied).",
+          "minimum": 0,
+          "title": "Corrections",
+          "type": "integer"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "event": {
+          "title": "Event",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "outcome": {
+          "$ref": "#/$defs/OutcomeEval"
+        },
+        "profile": {
+          "description": "finish / decision, close, grappling / striking.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Profile",
+          "type": "array"
+        },
+        "red": {
+          "title": "Red",
+          "type": "string"
+        },
+        "rounds": {
+          "items": {
+            "$ref": "#/$defs/RoundEval"
+          },
+          "title": "Rounds",
+          "type": "array"
+        },
+        "verified": {
+          "title": "Verified",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "event",
+        "date",
+        "verified",
+        "job_id",
+        "red",
+        "blue",
+        "corners_swapped",
+        "corrections",
+        "profile",
+        "rounds",
+        "outcome",
+        "notes"
+      ],
+      "title": "FightEval",
+      "type": "object"
+    },
+    "FighterRoundEval": {
+      "additionalProperties": false,
+      "properties": {
+        "catch_estimate": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The engine's visibility catch estimate.",
+          "title": "Catch Estimate"
+        },
+        "corner": {
+          "$ref": "#/$defs/Corner",
+          "description": "The calibration file's corner."
+        },
+        "detected": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DetectedRoundNumbers"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "None: the round is not in the analysis."
+        },
+        "implied_base_catch": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "expected_landed / official landed / catch_estimate: what unseen.base_catch would be here (None below EvalSettings.catch_min_landed official landed strikes).",
+          "title": "Implied Base Catch"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "official": {
+          "$ref": "#/$defs/OfficialRoundNumbers"
+        }
+      },
+      "required": [
+        "corner",
+        "name",
+        "official",
+        "detected",
+        "catch_estimate",
+        "implied_base_catch"
+      ],
+      "title": "FighterRoundEval",
+      "type": "object"
+    },
+    "MediaCard": {
+      "additionalProperties": false,
+      "description": "A media score of the rounds (not official): kept apart, never used to tune or in the README\ntable (user decision, 18 Dec 2026).",
+      "properties": {
+        "blue": {
+          "items": {
+            "anyOf": [
+              {
+                "maximum": 10,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxItems": 5,
+          "title": "Blue",
+          "type": "array"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "maxLength": 60,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The judge (or scorer).",
+          "title": "Name"
+        },
+        "red": {
+          "items": {
+            "anyOf": [
+              {
+                "maximum": 10,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxItems": 5,
+          "title": "Red",
+          "type": "array"
+        },
+        "source": {
+          "description": "Where it was published.",
+          "maxLength": 160,
+          "minLength": 3,
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "red",
+        "blue",
+        "source"
+      ],
+      "title": "MediaCard",
+      "type": "object"
+    },
+    "MediaRound": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Name"
+        },
+        "score": {
+          "$ref": "#/$defs/Pair"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "name",
+        "score"
+      ],
+      "title": "MediaRound",
+      "type": "object"
+    },
+    "MediaSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "rounds": {
+          "minimum": 0,
+          "title": "Rounds",
+          "type": "integer"
+        },
+        "winner": {
+          "$ref": "#/$defs/Proportion",
+          "description": "AI panel winner = the media scorers' majority (not official)."
+        }
+      },
+      "required": [
+        "rounds",
+        "winner"
+      ],
+      "title": "MediaSummary",
+      "type": "object"
+    },
+    "OfficialBout": {
+      "additionalProperties": false,
+      "properties": {
+        "decision_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DecisionType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Decisions and technical decisions."
+        },
+        "deductions": {
+          "items": {
+            "$ref": "#/$defs/Deduction"
+          },
+          "maxItems": 10,
+          "title": "Deductions",
+          "type": "array"
+        },
+        "judges": {
+          "description": "The official cards, if published.",
+          "items": {
+            "$ref": "#/$defs/Card"
+          },
+          "maxItems": 3,
+          "title": "Judges",
+          "type": "array"
+        },
+        "method": {
+          "$ref": "#/$defs/OfficialMethod"
+        },
+        "round": {
+          "anyOf": [
+            {
+              "maximum": 5,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Bouts stopped early: the round it ended in.",
+          "title": "Round"
+        },
+        "time": {
+          "anyOf": [
+            {
+              "description": "\"m:ss\".",
+              "pattern": "^\\d{1,2}:[0-5]\\d$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Bouts stopped early: time into that round.",
+          "title": "Time"
+        },
+        "winner": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Corner"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "null: a draw or a no contest."
+        }
+      },
+      "required": [
+        "method"
+      ],
+      "title": "OfficialBout",
+      "type": "object"
+    },
+    "OfficialMethod": {
+      "description": "How the bout ended, as UFCStats groups it (the same values as FinishMethod).",
+      "enum": [
+        "decision",
+        "ko_tko",
+        "submission",
+        "disqualification",
+        "no_contest",
+        "accidental_foul"
+      ],
+      "title": "OfficialMethod",
+      "type": "string"
+    },
+    "OfficialRoundNumbers": {
+      "additionalProperties": false,
+      "properties": {
+        "ctrl_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ctrl S"
+        },
+        "kd": {
+          "title": "Kd",
+          "type": "integer"
+        },
+        "sig_attempts": {
+          "title": "Sig Attempts",
+          "type": "integer"
+        },
+        "sig_landed": {
+          "title": "Sig Landed",
+          "type": "integer"
+        },
+        "sub_att": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sub Att"
+        },
+        "td_attempts": {
+          "title": "Td Attempts",
+          "type": "integer"
+        },
+        "td_landed": {
+          "title": "Td Landed",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "sig_landed",
+        "sig_attempts",
+        "kd",
+        "td_landed",
+        "td_attempts",
+        "ctrl_s",
+        "sub_att"
+      ],
+      "title": "OfficialRoundNumbers",
+      "type": "object"
+    },
+    "OutcomeEval": {
+      "additionalProperties": false,
+      "properties": {
+        "ai_decision_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DecisionType"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ai_method": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Method group (ko_tko, submission, decision, technical, dq, no_contest).",
+          "title": "Ai Method"
+        },
+        "ai_round": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ai Round"
+        },
+        "ai_time_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ai Time S"
+        },
+        "ai_type": {
+          "$ref": "#/$defs/OutcomeType",
+          "description": "The engine with the ending unknown: what it found itself."
+        },
+        "ai_winner": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Corner"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cards_decision_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DecisionType"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cards_same": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Decisions: the AI cards gave a result and its winner is the official one (None: not a decision).",
+          "title": "Cards Same"
+        },
+        "cards_winner": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Corner"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Decisions: the AI cards' winner with the official ending."
+        },
+        "decision_type_same": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Decision Type Same"
+        },
+        "method_same": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Method Same"
+        },
+        "official_decision_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DecisionType"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "official_method": {
+          "$ref": "#/$defs/OfficialMethod"
+        },
+        "official_round": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Official Round"
+        },
+        "official_time_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Official Time S"
+        },
+        "official_winner": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Corner"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "round_same": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Round Same"
+        },
+        "suggestion_confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Suggestion Confidence"
+        },
+        "time_error_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Time Error S"
+        },
+        "winner_same": {
+          "title": "Winner Same",
+          "type": "boolean"
+        },
+        "withheld": {
+          "title": "Withheld",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "official_method",
+        "official_winner",
+        "official_round",
+        "official_time_s",
+        "official_decision_type",
+        "ai_type",
+        "ai_winner",
+        "ai_method",
+        "ai_round",
+        "ai_time_s",
+        "ai_decision_type",
+        "withheld",
+        "suggestion_confidence",
+        "winner_same",
+        "method_same",
+        "round_same",
+        "time_error_s",
+        "decision_type_same",
+        "cards_winner",
+        "cards_decision_type",
+        "cards_same"
+      ],
+      "title": "OutcomeEval",
+      "type": "object"
+    },
+    "OutcomeSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "cards_winner": {
+          "$ref": "#/$defs/Proportion",
+          "description": "Decisions: the AI cards' winner with the official ending."
+        },
+        "decision_type": {
+          "$ref": "#/$defs/Proportion"
+        },
+        "fights": {
+          "minimum": 0,
+          "title": "Fights",
+          "type": "integer"
+        },
+        "finish_round": {
+          "$ref": "#/$defs/Proportion"
+        },
+        "finish_time_indicative": {
+          "title": "Finish Time Indicative",
+          "type": "boolean"
+        },
+        "finish_time_mae_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Bout time between the AI's and the official finish.",
+          "title": "Finish Time Mae S"
+        },
+        "finish_time_n": {
+          "minimum": 0,
+          "title": "Finish Time N",
+          "type": "integer"
+        },
+        "method": {
+          "$ref": "#/$defs/Proportion"
+        },
+        "winner": {
+          "$ref": "#/$defs/Proportion"
+        }
+      },
+      "required": [
+        "fights",
+        "winner",
+        "method",
+        "finish_round",
+        "finish_time_mae_s",
+        "finish_time_n",
+        "finish_time_indicative",
+        "decision_type",
+        "cards_winner"
+      ],
+      "title": "OutcomeSummary",
+      "type": "object"
+    },
+    "OutcomeType": {
+      "enum": [
+        "finish",
+        "decision",
+        "technical_decision",
+        "no_contest",
+        "dq",
+        "incomplete"
+      ],
+      "title": "OutcomeType",
+      "type": "string"
+    },
+    "Pair": {
+      "additionalProperties": false,
+      "properties": {
+        "blue": {
+          "title": "Blue",
+          "type": "integer"
+        },
+        "red": {
+          "title": "Red",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "red",
+        "blue"
+      ],
+      "title": "Pair",
+      "type": "object"
+    },
+    "Proportion": {
+      "additionalProperties": false,
+      "description": "k of n, with its Wilson 95 % interval (None without cases).",
+      "properties": {
+        "high": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "High"
+        },
+        "indicative": {
+          "description": "Fewer cases than the evaluation settings call meaningful.",
+          "title": "Indicative",
+          "type": "boolean"
+        },
+        "k": {
+          "minimum": 0,
+          "title": "K",
+          "type": "integer"
+        },
+        "low": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Low"
+        },
+        "n": {
+          "minimum": 0,
+          "title": "N",
+          "type": "integer"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "k",
+        "n",
+        "value",
+        "low",
+        "high",
+        "indicative"
+      ],
+      "title": "Proportion",
+      "type": "object"
+    },
+    "Reliability": {
+      "additionalProperties": false,
+      "properties": {
+        "bins": {
+          "items": {
+            "$ref": "#/$defs/ReliabilityBin"
+          },
+          "title": "Bins",
+          "type": "array"
+        },
+        "brier_majority": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "P(red) against the official majority (0/1).",
+          "title": "Brier Majority"
+        },
+        "brier_share": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "P(red) against the official judges' red share.",
+          "title": "Brier Share"
+        },
+        "indicative": {
+          "description": "The Brier scores rest on too few rounds or bouts.",
+          "title": "Indicative",
+          "type": "boolean"
+        },
+        "n": {
+          "minimum": 0,
+          "title": "N",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "bins",
+        "brier_majority",
+        "brier_share",
+        "n",
+        "indicative"
+      ],
+      "title": "Reliability",
+      "type": "object"
+    },
+    "ReliabilityBin": {
+      "additionalProperties": false,
+      "properties": {
+        "accuracy": {
+          "$ref": "#/$defs/Proportion"
+        },
+        "high": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "High",
+          "type": "number"
+        },
+        "level": {
+          "$ref": "#/$defs/ConfidenceBand"
+        },
+        "low": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Low",
+          "type": "number"
+        },
+        "mean_p": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Mean probability of the AI's round winner.",
+          "title": "Mean P"
+        },
+        "n": {
+          "minimum": 0,
+          "title": "N",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "level",
+        "low",
+        "high",
+        "n",
+        "mean_p",
+        "accuracy"
+      ],
+      "title": "ReliabilityBin",
+      "type": "object"
+    },
+    "RoundEval": {
+      "additionalProperties": false,
+      "properties": {
+        "ai_cards": {
+          "description": "The AI judges A, B, C before the deductions.",
+          "items": {
+            "$ref": "#/$defs/Pair"
+          },
+          "title": "Ai Cards",
+          "type": "array"
+        },
+        "ai_ten_eight": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ai Ten Eight"
+        },
+        "ai_winner": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Corner"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "compared": {
+          "description": "Scored and measured by the AI and before the stoppage: the rounds the application's 'AI ile uyum' compares (model/official.ts agreement).",
+          "title": "Compared",
+          "type": "boolean"
+        },
+        "coverage": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "fight_s / official_s.",
+          "title": "Coverage"
+        },
+        "fight_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Fight time of the round in the analysis.",
+          "title": "Fight S"
+        },
+        "fighters": {
+          "description": "Red first (the file's corners).",
+          "items": {
+            "$ref": "#/$defs/FighterRoundEval"
+          },
+          "maxItems": 2,
+          "title": "Fighters",
+          "type": "array"
+        },
+        "in_analysis": {
+          "title": "In Analysis",
+          "type": "boolean"
+        },
+        "level": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConfidenceBand"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "measured_share": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Measured Share"
+        },
+        "media": {
+          "items": {
+            "$ref": "#/$defs/MediaRound"
+          },
+          "title": "Media",
+          "type": "array"
+        },
+        "official_cards": {
+          "description": "Each official judge's score before the deductions.",
+          "items": {
+            "$ref": "#/$defs/Pair"
+          },
+          "title": "Official Cards",
+          "type": "array"
+        },
+        "official_s": {
+          "description": "The round's official length (a stopped round: its time).",
+          "minimum": 0,
+          "title": "Official S",
+          "type": "number"
+        },
+        "official_ten_eight": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Most of the official judges scored 10-8 or wider.",
+          "title": "Official Ten Eight"
+        },
+        "official_winner": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Corner"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Most of the official judges (None: even or no majority)."
+        },
+        "p_blue": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "P Blue"
+        },
+        "p_red": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "P Red"
+        },
+        "p_ten_eight": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "P Ten Eight"
+        },
+        "round": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Round",
+          "type": "integer"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How the analysis found the round (ocr, break, manual).",
+          "title": "Source"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RoundStatus"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stopped": {
+          "description": "The round the bout was stopped in: not on the official cards.",
+          "title": "Stopped",
+          "type": "boolean"
+        },
+        "unattributed_events": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Unattributed Events"
+        },
+        "unmeasured": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "'Ölçülemedi': grappling unknown over the limit.",
+          "title": "Unmeasured"
+        }
+      },
+      "required": [
+        "round",
+        "in_analysis",
+        "source",
+        "official_s",
+        "fight_s",
+        "coverage",
+        "measured_share",
+        "unattributed_events",
+        "status",
+        "unmeasured",
+        "stopped",
+        "compared",
+        "fighters",
+        "official_cards",
+        "official_winner",
+        "official_ten_eight",
+        "ai_cards",
+        "ai_winner",
+        "ai_ten_eight",
+        "p_red",
+        "p_blue",
+        "p_ten_eight",
+        "level",
+        "media"
+      ],
+      "title": "RoundEval",
+      "type": "object"
+    },
+    "RoundStats": {
+      "additionalProperties": false,
+      "properties": {
+        "blue": {
+          "$ref": "#/$defs/CornerStats"
+        },
+        "red": {
+          "$ref": "#/$defs/CornerStats"
+        },
+        "round": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Round",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "round",
+        "red",
+        "blue"
+      ],
+      "title": "RoundStats",
+      "type": "object"
+    },
+    "RoundStatus": {
+      "enum": [
+        "complete",
+        "partial",
+        "excluded",
+        "no_data"
+      ],
+      "title": "RoundStatus",
+      "type": "string"
+    },
+    "ScoringSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "exact_score": {
+          "$ref": "#/$defs/Proportion",
+          "description": "The AI panel's score = the official majority's (e.g. 10-9)."
+        },
+        "judge_cards": {
+          "$ref": "#/$defs/Proportion",
+          "description": "Each official card's round winner = the AI panel's."
+        },
+        "rounds_with_cards": {
+          "description": "Rounds the official judges and the AI both scored.",
+          "minimum": 0,
+          "title": "Rounds With Cards",
+          "type": "integer"
+        },
+        "ten_eight_precision": {
+          "$ref": "#/$defs/Proportion"
+        },
+        "ten_eight_recall": {
+          "$ref": "#/$defs/Proportion"
+        },
+        "unmeasured": {
+          "$ref": "#/$defs/Proportion",
+          "description": "Share of the rounds the AI marked 'Ölçülemedi'."
+        },
+        "winner": {
+          "$ref": "#/$defs/Proportion",
+          "description": "AI panel winner = official majority (rounds with an official winner)."
+        },
+        "winner_measured": {
+          "$ref": "#/$defs/Proportion",
+          "description": "The same without the 'Ölçülemedi' rounds."
+        }
+      },
+      "required": [
+        "rounds_with_cards",
+        "winner",
+        "winner_measured",
+        "unmeasured",
+        "judge_cards",
+        "exact_score",
+        "ten_eight_precision",
+        "ten_eight_recall"
+      ],
+      "title": "ScoringSummary",
+      "type": "object"
+    }
+  },
+  "$ref": "#/$defs/CalibrationFight",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A calibration file of calibration/fights (format 1); the evaluation report (calibration/reports/latest.json) is $defs/EvalReport.",
+  "title": "FightAnalyzerCalibration",
+  "x-format-version": 1
+}

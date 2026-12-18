@@ -1,0 +1,86 @@
+{
+  "description": "How the AI estimate is compared with an official result, the same in the browser ('AI ile uyum': frontend/src/model/official.ts officialRound, methodGroup, agreement) and in the evaluation (backend fight_analyzer/eval/metrics.py round_winner, method_group, compared; v2 Bölüm 6). Hand-written cases. methods: a finish method and its group. official_rounds: the judges' red-blue scores of one round and the winner most of them gave (null: even or no majority; 'no_cards': no judge scored it). compared: an AI result (outcome; rounds with index, status, the three judges' red-blue scores and the panel score, null when the judges split) and the official cards by round; expect lists the rounds both sides compare (scored and measured by the AI, before a stoppage the user confirmed, on an official card).",
+  "methods": [
+    ["ko", "ko_tko"],
+    ["tko", "ko_tko"],
+    ["ko_tko", "ko_tko"],
+    ["referee_stoppage", "ko_tko"],
+    ["submission", "submission"],
+    ["decision", "decision"],
+    ["disqualification", "dq"],
+    ["no_contest", "no_contest"],
+    ["accidental_foul", "technical"],
+    ["unknown", null]
+  ],
+  "official_rounds": [
+    {"name": "unanimous", "cards": [[10, 9], [10, 9], [10, 9]], "winner": "red"},
+    {"name": "split", "cards": [[10, 9], [9, 10], [10, 9]], "winner": "red"},
+    {"name": "a 10-8 among them", "cards": [[8, 10], [9, 10], [10, 9]], "winner": "blue"},
+    {"name": "majority with an even card", "cards": [[10, 9], [10, 10], [10, 9]], "winner": "red"},
+    {"name": "one each and an even card", "cards": [[10, 9], [9, 10], [10, 10]], "winner": null},
+    {"name": "two even cards", "cards": [[10, 10], [10, 10], [9, 10]], "winner": null},
+    {"name": "two judges who disagree", "cards": [[10, 9], [9, 10]], "winner": null},
+    {"name": "one judge", "cards": [[9, 10]], "winner": "blue"},
+    {"name": "no judge scored it", "cards": [], "winner": "no_cards"}
+  ],
+  "compared": [
+    {
+      "name": "a decision: the measured rounds",
+      "scheduled": 3,
+      "outcome": {"type": "decision", "user_confirmed": false, "method": "decision", "winner": "red", "round": null, "time_s": null},
+      "rounds": [
+        {"index": 1, "status": "complete", "judges": [[10, 9], [10, 9], [10, 9]], "panel": [10, 9]},
+        {"index": 2, "status": "complete", "unmeasured": true, "judges": [[9, 10], [9, 10], [9, 10]], "panel": [9, 10]},
+        {"index": 3, "status": "complete", "judges": [[10, 9], [9, 10], [10, 9]], "panel": [10, 9]}
+      ],
+      "official_cards": {"1": [[10, 9], [10, 9], [10, 9]], "2": [[10, 9], [10, 9], [9, 10]], "3": [[9, 10], [9, 10], [9, 10]]},
+      "expect": [1, 3]
+    },
+    {
+      "name": "a KO the user confirmed in R2: R2 is on no card",
+      "scheduled": 5,
+      "outcome": {"type": "finish", "user_confirmed": true, "method": "ko_tko", "winner": "blue", "round": 2, "time_s": 212},
+      "rounds": [
+        {"index": 1, "status": "complete", "judges": [[10, 9], [10, 9], [10, 9]], "panel": [10, 9]},
+        {"index": 2, "status": "partial", "judges": [[9, 10], [9, 10], [9, 10]], "panel": [9, 10]}
+      ],
+      "official_cards": {"1": [[10, 9], [10, 9], [10, 9]], "2": [[9, 10], [9, 10], [9, 10]]},
+      "expect": [1]
+    },
+    {
+      "name": "a finish only suggested: nothing is stopped yet",
+      "scheduled": 3,
+      "outcome": {"type": "finish", "user_confirmed": false, "method": null, "winner": "blue", "round": 2, "time_s": 212},
+      "rounds": [
+        {"index": 1, "status": "complete", "judges": [[10, 9], [10, 9], [10, 9]], "panel": [10, 9]},
+        {"index": 2, "status": "partial", "judges": [[9, 10], [10, 10], [9, 10]], "panel": [9, 10]}
+      ],
+      "official_cards": {"1": [[10, 9], [10, 9], [10, 9]], "2": [[9, 10], [9, 10], [9, 10]]},
+      "expect": [1, 2]
+    },
+    {
+      "name": "a round the AI could not score and a split panel",
+      "scheduled": 3,
+      "outcome": {"type": "decision", "user_confirmed": false, "method": "decision", "winner": "red", "round": null, "time_s": null},
+      "rounds": [
+        {"index": 1, "status": "no_data", "judges": [], "panel": null, "why": "no_footage"},
+        {"index": 2, "status": "complete", "judges": [[10, 9], [9, 10], [10, 10]], "panel": null},
+        {"index": 3, "status": "complete", "judges": [[10, 9], [10, 9], [10, 9]], "panel": [10, 9]}
+      ],
+      "official_cards": {"1": [[10, 9], [10, 9], [10, 9]], "2": [[10, 9], [10, 9], [10, 9]], "3": [[10, 9], [10, 9], [10, 9]]},
+      "expect": [3]
+    },
+    {
+      "name": "only R1's cards were published",
+      "scheduled": 3,
+      "outcome": {"type": "decision", "user_confirmed": false, "method": "decision", "winner": "red", "round": null, "time_s": null},
+      "rounds": [
+        {"index": 1, "status": "complete", "judges": [[10, 9], [10, 9], [10, 9]], "panel": [10, 9]},
+        {"index": 2, "status": "complete", "judges": [[10, 9], [10, 9], [10, 9]], "panel": [10, 9]},
+        {"index": 3, "status": "complete", "judges": [[10, 9], [10, 9], [10, 9]], "panel": [10, 9]}
+      ],
+      "official_cards": {"1": [[10, 9], [10, 9], [10, 9]]},
+      "expect": [1]
+    }
+  ]
+}

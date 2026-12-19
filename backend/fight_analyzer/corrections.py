@@ -34,6 +34,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from fight_analyzer.config import CorrectionSettings
 from fight_analyzer.contracts import (
     CorrectionKind,
     CorrectionState,
@@ -56,8 +57,9 @@ from fight_analyzer.contracts.fighters import other_fighter, swap_fighter_ids
 from fight_analyzer.motion import grappling as grappling_mod
 
 MATCH_TOLERANCE_S = 0.35  # a corrected event found again after processing: same type and fighter, this close
-INJURY_SEVERITY = 0.5  # a visible injury set by the user (calibrated with the judging weights, Bölüm 6)
-KNOCKDOWN_SEVERITY = 0.8  # as a detected knockdown that was not a long one (motion/damage.py)
+_SEVERITY = CorrectionSettings()  # config.py; the same values as before (v2 Bölüm 6)
+INJURY_SEVERITY = _SEVERITY.visible_injury_severity
+KNOCKDOWN_SEVERITY = _SEVERITY.knockdown_severity
 NEEDS_LANDED = frozenset({DamageType.heavy_head_strike, DamageType.wobble, DamageType.forced_retreat})
 
 

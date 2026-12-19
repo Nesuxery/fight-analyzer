@@ -180,11 +180,30 @@ def test_the_copy_sees_the_write_ahead_log_of_a_running_application(settings, st
         app.close()
 
 
-def test_a_broken_copy_is_an_error(tmp_path: Path):
+def test_a_broken_copy_is_retried_then_an_error(tmp_path: Path):
     db = tmp_path / "data" / "jobs.sqlite3"
     db.parent.mkdir()
     db.write_bytes(b"not a database at all" * 100)
     into = tmp_path / "copy"
     into.mkdir()
-    with pytest.raises(dataset.EvalError, match="tutarsız"):
-        dataset.copy_database(db, into)
+    waits: list[float] = []
+    with pytest.raises(dataset.EvalError, match="3 denemede alınamadı"):
+        dataset.copy_database(db, into, attempts=3, wait_s=2.0, sleep=waits.append)
+    assert waits == [2.0, 2.0]  # it waited before each new attempt
+
+
+def test_a_copy_taken_while_the_database_changed_is_taken_again(tmp_path: Path, monkeypatch):
+    import sqlite3
+    db = tmp_path / "data" / "jobs.sqlite3"
+    db.parent.mkdir()
+    conn = sqlite3.connect(db)
+    conn.execute("CREATE TABLE t (x)")
+    conn.commit()
+    conn.close()
+    states = iter([("a",), ("b",), ("c",), ("c",)])  # changed during the first copy, then still
+    monkeypatch.setattr(dataset, "_state", lambda paths: next(states))
+    waits: list[float] = []
+    into = tmp_path / "copy"
+    into.mkdir()
+    assert dataset.copy_database(db, into, attempts=3, wait_s=1.5, sleep=waits.append) == into / "jobs.sqlite3"
+    assert waits == [1.5]

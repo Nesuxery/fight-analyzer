@@ -9,8 +9,10 @@ own: the evaluation matches them to the analysis by name.
 
 `EvalReport` is what `python -m fight_analyzer.eval` writes (calibration/reports/latest.json): the
 analysis compared with the official numbers. Every AI number in it is an estimate, never an
-official result. The JSON Schema of both is calibration/schema.json (contracts.export writes it);
-neither is part of the analysis schema.
+official result. `CaseFixture` is a calibration bout as the judging engine reads it (the golden
+tests, `eval fixtures`); `TuneReport` is the leave-one-fight-out weight search (`eval tune`,
+calibration/reports/tuning.json). The JSON Schema of these is calibration/schema.json
+(contracts.export writes it); none is part of the analysis schema.
 """
 
 from __future__ import annotations
@@ -22,8 +24,23 @@ from typing import Annotated
 
 from pydantic import ConfigDict, Field, model_validator
 
+from .broadcast import BoutConfig, RoundSegment
 from .common import JOB_ID_PATTERN, Contract
-from .judging import DISCLAIMER, ConfidenceBand, Corner, DecisionType, FinishMethod, OutcomeType, RoundStatus
+from .events import DamageSignal, FightEvent
+from .features import RoundFeatures
+from .judging import (
+    DISCLAIMER,
+    ConfidenceBand,
+    Corner,
+    DecisionType,
+    FinishMethod,
+    MatchEnding,
+    OutcomeType,
+    PointDeduction,
+    RoundStatus,
+)
+from .motion import ExcludedSegment
+from .tracking import TrackQuality
 
 CALIBRATION_FORMAT = 1
 
@@ -576,3 +593,95 @@ class EvalReport(Contract):
     catch: CatchSummary
     media: MediaSummary
     errors: list[str] = Field(description="Files that could not be evaluated, and why.")
+
+
+# ---- golden fixtures and the weight search (v2 Bölüm 6.3, 6.4) -------------------------------------------------
+
+
+class FixtureRound(Contract):
+    segment: RoundSegment
+    features: RoundFeatures = Field(description="The round's features as the engine read them (cache_hit and "
+                                                "compute_ms zeroed: they are not inputs).")
+
+
+class CaseFixture(Contract):
+    """backend/tests/fixtures/calibration/<id>.case.json: everything the judging engine reads of one
+    calibration bout (judging/engine.py Case), with the official ending and deductions: the events and
+    damage signals inside the rounds, the excluded parts, the rounds with their features, the bout format
+    and the tracking quality. Measurements and ids only: no video, frame, local path or free text (the
+    user's notes are left out). `eval fixtures` writes it from the analysis; the golden tests and `eval tune`
+    judge it without the data dir."""
+
+    format_version: int = Field(default=CALIBRATION_FORMAT, ge=1, le=CALIBRATION_FORMAT)
+    fight: str = Field(pattern=SLUG_PATTERN, description="The calibration file's id.")
+    job_id: str = Field(pattern=JOB_ID_PATTERN, description="The analysis it was made from.")
+    swapped: bool = Field(description="The analysis had the file's red in its blue corner when written.")
+    analysis_red: str = Field(min_length=1, max_length=80, description=(
+        "The analysis' corner names (public fighter names): the corners are matched again to the file as it is now."))
+    analysis_blue: str = Field(min_length=1, max_length=80)
+    features_version: int = Field(ge=1)
+    fps: float = Field(gt=0)
+    frame_count: int = Field(ge=1)
+    events: list[FightEvent]
+    damage: list[DamageSignal]
+    segments: list[ExcludedSegment]
+    rounds: list[FixtureRound] = Field(max_length=5)
+    bout: BoutConfig
+    ending: MatchEnding
+    deductions: list[PointDeduction]
+    track: dict[int, list[TrackQuality]] = Field(description="Tracking quality per round (the data-quality badge).")
+
+
+class TuneFold(Contract):
+    """One bout left out: the values chosen on the others, and how both weights do on it."""
+
+    fight: str
+    chosen: dict[str, float]
+    rounds: int = Field(ge=0, description="Its completed rounds with an official winner.")
+    tuned: int = Field(ge=0, description="Of these, the AI winner (chosen values) is the official one.")
+    current: int = Field(ge=0, description="The same with the current weights.")
+
+
+class HighGate(Contract):
+    """'Yüksek' (the confidence level kept off until this validation): rounds whose AI winner had at
+    least the 'high' probability, and how often it was the official winner."""
+
+    threshold: float
+    rounds: Proportion
+    min_rounds: int
+    min_accuracy: float
+    passes: bool
+
+
+class TuneReport(Contract):
+    """calibration/reports/tuning.json."""
+
+    format_version: int = CALIBRATION_FORMAT
+    eval_version: int = Field(ge=1)
+    ai_estimate: bool = True
+    disclaimer: str = DISCLAIMER
+    ruleset: str
+    engine_version: int = Field(ge=1)
+    base_weights_version: str
+    dry_run: bool = Field(description="Unverified files included on request: a trial, no file is proposed.")
+    fights: list[str] = Field(description="The bouts searched (verified ones with a fixture).")
+    skipped: list[str] = Field(description="Calibration files left out, and why.")
+    decision_fights: int = Field(ge=0)
+    card_rounds: int = Field(ge=0, description="Completed rounds with an official majority winner.")
+    ten_eight_rounds: int = Field(ge=0, description="Official 10-8 (or wider) rounds.")
+    grid: dict[str, list[float]]
+    candidates: int = Field(ge=0)
+    invalid: int = Field(ge=0, description="Candidates the weights file's rules refuse (e.g. w2 not above w3).")
+    ten_eight_searched: bool
+    current: Proportion = Field(description="The current weights on every searched bout.")
+    best: dict[str, float] = Field(description="The best values on every searched bout (in sample).")
+    best_score: Proportion
+    folds: list[TuneFold]
+    heldout_tuned: Proportion = Field(description="Left out: the chosen values on the bout they did not see.")
+    heldout_current: Proportion
+    gain_rounds: int
+    ten_eight_f1_current: float | None
+    ten_eight_f1_tuned: float | None = Field(description="Left out.")
+    blocked: list[str] = Field(description="Why no weights file is proposed (empty: one is).")
+    proposal: str | None = Field(description="The proposed weights file (calibration/reports), if any.")
+    high: HighGate

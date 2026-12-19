@@ -1,5 +1,65 @@
 {
   "$defs": {
+    "BoutConfig": {
+      "additionalProperties": false,
+      "description": "Bout format confirmed by the user (\"Maç ayarları\").",
+      "properties": {
+        "names": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FighterNames"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Corner names. Always filled in Job.bout; in a request null keeps them."
+        },
+        "rest_s": {
+          "default": 60,
+          "description": "Break between rounds.",
+          "maximum": 600,
+          "minimum": 0,
+          "title": "Rest S",
+          "type": "number"
+        },
+        "round_length_s": {
+          "default": 300,
+          "exclusiveMinimum": 0,
+          "maximum": 600,
+          "title": "Round Length S",
+          "type": "number"
+        },
+        "ruleset": {
+          "$ref": "#/$defs/Ruleset",
+          "default": "abc_2025"
+        },
+        "scheduled_rounds": {
+          "default": 3,
+          "description": "3 for most bouts, 5 for title fights.",
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Scheduled Rounds",
+          "type": "integer"
+        },
+        "title_fight": {
+          "default": false,
+          "title": "Title Fight",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "scheduled_rounds",
+        "round_length_s",
+        "rest_s",
+        "title_fight",
+        "ruleset",
+        "names"
+      ],
+      "title": "BoutConfig",
+      "type": "object"
+    },
     "CalibrationFight": {
       "additionalProperties": false,
       "description": "One file of calibration/fights/.",
@@ -235,6 +295,138 @@
       "title": "Card",
       "type": "object"
     },
+    "CaseFixture": {
+      "additionalProperties": false,
+      "description": "backend/tests/fixtures/calibration/<id>.case.json: everything the judging engine reads of one\ncalibration bout (judging/engine.py Case), with the official ending and deductions: the events and\ndamage signals inside the rounds, the excluded parts, the rounds with their features, the bout format\nand the tracking quality. Measurements and ids only: no video, frame, local path or free text (the\nuser's notes are left out). `eval fixtures` writes it from the analysis; the golden tests and `eval tune`\njudge it without the data dir.",
+      "properties": {
+        "analysis_blue": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Analysis Blue",
+          "type": "string"
+        },
+        "analysis_red": {
+          "description": "The analysis' corner names (public fighter names): the corners are matched again to the file as it is now.",
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Analysis Red",
+          "type": "string"
+        },
+        "bout": {
+          "$ref": "#/$defs/BoutConfig"
+        },
+        "damage": {
+          "items": {
+            "$ref": "#/$defs/DamageSignal"
+          },
+          "title": "Damage",
+          "type": "array"
+        },
+        "deductions": {
+          "items": {
+            "$ref": "#/$defs/PointDeduction"
+          },
+          "title": "Deductions",
+          "type": "array"
+        },
+        "ending": {
+          "$ref": "#/$defs/MatchEnding"
+        },
+        "events": {
+          "items": {
+            "$ref": "#/$defs/FightEvent"
+          },
+          "title": "Events",
+          "type": "array"
+        },
+        "features_version": {
+          "minimum": 1,
+          "title": "Features Version",
+          "type": "integer"
+        },
+        "fight": {
+          "description": "The calibration file's id.",
+          "pattern": "^[a-z0-9][a-z0-9-]{2,79}$",
+          "title": "Fight",
+          "type": "string"
+        },
+        "format_version": {
+          "default": 1,
+          "maximum": 1,
+          "minimum": 1,
+          "title": "Format Version",
+          "type": "integer"
+        },
+        "fps": {
+          "exclusiveMinimum": 0,
+          "title": "Fps",
+          "type": "number"
+        },
+        "frame_count": {
+          "minimum": 1,
+          "title": "Frame Count",
+          "type": "integer"
+        },
+        "job_id": {
+          "description": "The analysis it was made from.",
+          "pattern": "^[0-9a-f]{32}$",
+          "title": "Job Id",
+          "type": "string"
+        },
+        "rounds": {
+          "items": {
+            "$ref": "#/$defs/FixtureRound"
+          },
+          "maxItems": 5,
+          "title": "Rounds",
+          "type": "array"
+        },
+        "segments": {
+          "items": {
+            "$ref": "#/$defs/ExcludedSegment"
+          },
+          "title": "Segments",
+          "type": "array"
+        },
+        "swapped": {
+          "description": "The analysis had the file's red in its blue corner when written.",
+          "title": "Swapped",
+          "type": "boolean"
+        },
+        "track": {
+          "additionalProperties": {
+            "items": {
+              "$ref": "#/$defs/TrackQuality"
+            },
+            "type": "array"
+          },
+          "description": "Tracking quality per round (the data-quality badge).",
+          "title": "Track",
+          "type": "object"
+        }
+      },
+      "required": [
+        "format_version",
+        "fight",
+        "job_id",
+        "swapped",
+        "analysis_red",
+        "analysis_blue",
+        "features_version",
+        "fps",
+        "frame_count",
+        "events",
+        "damage",
+        "segments",
+        "rounds",
+        "bout",
+        "ending",
+        "deductions",
+        "track"
+      ],
+      "title": "CaseFixture",
+      "type": "object"
+    },
     "CatchSummary": {
       "additionalProperties": false,
       "properties": {
@@ -272,6 +464,27 @@
         "indicative"
       ],
       "title": "CatchSummary",
+      "type": "object"
+    },
+    "CauseShare": {
+      "additionalProperties": false,
+      "properties": {
+        "cause": {
+          "$ref": "#/$defs/QualityCause"
+        },
+        "share": {
+          "description": "Share of the fight time in the range with this cause.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Share",
+          "type": "number"
+        }
+      },
+      "required": [
+        "cause",
+        "share"
+      ],
+      "title": "CauseShare",
       "type": "object"
     },
     "ConfidenceBand": {
@@ -498,6 +711,237 @@
       "title": "Counted",
       "type": "object"
     },
+    "DamageFeatures": {
+      "additionalProperties": false,
+      "description": "Damage this fighter caused (signals credited to him).",
+      "properties": {
+        "by_type": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "Signal counts by DamageType.",
+          "title": "By Type",
+          "type": "object"
+        },
+        "cumulative_score": {
+          "description": "The same for the cumulative signals (output drop, visible injury set by the user).",
+          "minimum": 0,
+          "title": "Cumulative Score",
+          "type": "number"
+        },
+        "immediate_score": {
+          "description": "Sum of severity x confidence of the immediate signals (knockdown, heavy head strike, wobble, forced retreat, submission danger). A measurement, not a judging weight.",
+          "minimum": 0,
+          "title": "Immediate Score",
+          "type": "number"
+        },
+        "signal_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Signal Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "immediate_score",
+        "cumulative_score",
+        "by_type",
+        "signal_ids"
+      ],
+      "title": "DamageFeatures",
+      "type": "object"
+    },
+    "DamageKind": {
+      "enum": [
+        "immediate",
+        "cumulative"
+      ],
+      "title": "DamageKind",
+      "type": "string"
+    },
+    "DamageSignal": {
+      "additionalProperties": false,
+      "description": "A sign that a fighter was damaged. An estimate with its confidence, never a fact.",
+      "properties": {
+        "attribution_confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Attribution Confidence"
+        },
+        "attribution_uncertain": {
+          "default": false,
+          "title": "Attribution Uncertain",
+          "type": "boolean"
+        },
+        "by_fighter": {
+          "$ref": "#/$defs/FighterId",
+          "description": "The fighter credited with it (the opponent)."
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "corrections": {
+          "description": "Ids of the user corrections behind it.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Corrections",
+          "type": "array"
+        },
+        "data_origin": {
+          "$ref": "#/$defs/DataOrigin"
+        },
+        "end_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Signals that last (retreat, output drop).",
+          "title": "End Ms"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceSignal"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "frame": {
+          "minimum": 0,
+          "title": "Frame",
+          "type": "integer"
+        },
+        "kind": {
+          "$ref": "#/$defs/DamageKind"
+        },
+        "linked_event_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The strike or knockdown it comes from.",
+          "title": "Linked Event Id"
+        },
+        "measures": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Measures",
+          "type": "object"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "severity": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Severity",
+          "type": "number"
+        },
+        "signal_id": {
+          "minLength": 1,
+          "title": "Signal Id",
+          "type": "string"
+        },
+        "target_fighter": {
+          "$ref": "#/$defs/FighterId",
+          "description": "The fighter who was damaged."
+        },
+        "time_ms": {
+          "minimum": 0,
+          "title": "Time Ms",
+          "type": "number"
+        },
+        "type": {
+          "$ref": "#/$defs/DamageType"
+        },
+        "user_added": {
+          "default": false,
+          "description": "Set by the user (visible injury, or the knockdown of an added knockdown event).",
+          "title": "User Added",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "signal_id",
+        "type",
+        "kind",
+        "frame",
+        "time_ms",
+        "end_ms",
+        "target_fighter",
+        "by_fighter",
+        "severity",
+        "confidence",
+        "attribution_confidence",
+        "attribution_uncertain",
+        "linked_event_id",
+        "evidence",
+        "measures",
+        "data_origin",
+        "note",
+        "user_added",
+        "corrections"
+      ],
+      "title": "DamageSignal",
+      "type": "object"
+    },
+    "DamageType": {
+      "description": "Damage signals, after the ABC definition of damage (2025 criteria).",
+      "enum": [
+        "knockdown",
+        "heavy_head_strike",
+        "wobble",
+        "forced_retreat",
+        "output_drop",
+        "submission_danger",
+        "visible_injury"
+      ],
+      "title": "DamageType",
+      "type": "string"
+    },
+    "DataOrigin": {
+      "description": "Where analysis values come from. Demo data must never be shown as measured.",
+      "enum": [
+        "measured",
+        "demo"
+      ],
+      "title": "DataOrigin",
+      "type": "string"
+    },
     "DecisionType": {
       "enum": [
         "unanimous",
@@ -601,6 +1045,85 @@
       "title": "DetectedRoundNumbers",
       "type": "object"
     },
+    "DetectedValues": {
+      "additionalProperties": false,
+      "description": "What the detector said before a user correction replaced it (schema 1.14.0 on).",
+      "properties": {
+        "actor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FighterId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "attribution_confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Attribution Confidence"
+        },
+        "attribution_uncertain": {
+          "default": false,
+          "title": "Attribution Uncertain",
+          "type": "boolean"
+        },
+        "outcome": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StrikeOutcome"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "target": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FighterId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "target_zone": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TargetZone"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "actor",
+        "target",
+        "outcome",
+        "target_zone",
+        "attribution_confidence",
+        "attribution_uncertain"
+      ],
+      "title": "DetectedValues",
+      "type": "object"
+    },
     "DetectionSummary": {
       "additionalProperties": false,
       "properties": {
@@ -655,6 +1178,31 @@
         "control_with_clinch"
       ],
       "title": "DetectionSummary",
+      "type": "object"
+    },
+    "DominanceFeatures": {
+      "additionalProperties": false,
+      "description": "Dominance and duration (ABC 2025), from motion/dominance.py.",
+      "properties": {
+        "effective_time_share": {
+          "$ref": "#/$defs/ScoredValue",
+          "description": "Share of fight time with effective techniques imposed."
+        },
+        "offensive_pace": {
+          "$ref": "#/$defs/ScoredValue",
+          "description": "Significant attempts, grappling attempts and combinations per minute."
+        },
+        "one_sided_s": {
+          "$ref": "#/$defs/ScoredValue",
+          "description": "On offense while the measured opponent attempted nothing."
+        }
+      },
+      "required": [
+        "one_sided_s",
+        "offensive_pace",
+        "effective_time_share"
+      ],
+      "title": "DominanceFeatures",
       "type": "object"
     },
     "Errors": {
@@ -861,6 +1409,183 @@
       "title": "EvalReport",
       "type": "object"
     },
+    "EventType": {
+      "description": "Event categories. Adding a member is a minor schema version bump.",
+      "enum": [
+        "punch",
+        "kick",
+        "knee",
+        "elbow",
+        "ground_strike",
+        "clinch",
+        "takedown",
+        "takedown_attempt",
+        "ground_control",
+        "reversal",
+        "get_up",
+        "submission_attempt",
+        "hidden_grappling",
+        "knockdown",
+        "stance_change",
+        "other"
+      ],
+      "title": "EventType",
+      "type": "string"
+    },
+    "EvidenceSignal": {
+      "description": "What an estimate (strike outcome, damage signal, knockdown) rests on.",
+      "enum": [
+        "zone_contact",
+        "guard_contact",
+        "no_reach",
+        "head_snap",
+        "body_push",
+        "leg_buckle",
+        "target_unmeasured",
+        "strike_before",
+        "hip_drop",
+        "base_change",
+        "knee_buckle",
+        "unsteady_steps",
+        "hand_on_floor",
+        "retreat",
+        "no_offense",
+        "pace_drop",
+        "mobility_drop",
+        "identity_inferred",
+        "close_contact",
+        "level_change",
+        "top_position",
+        "position_change",
+        "neck_wrap",
+        "escape_fade",
+        "opponent_hidden"
+      ],
+      "title": "EvidenceSignal",
+      "type": "string"
+    },
+    "ExcludedSegment": {
+      "additionalProperties": false,
+      "description": "Part of the video that is not live fight time: marked by the user, or found\nautomatically (replays, stoppages, everything outside the rounds).\n\nAn excluded part is not fight time: events whose moment (peak frame, else start\nframe) lies in it are listed but neither counted nor scored, time-based points\n(advancing, control) and measured time do not accrue in it, and the momentum\nholds its value through it (decay runs on fight time).",
+      "properties": {
+        "auto_id": {
+          "anyOf": [
+            {
+              "maxLength": 60,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Automatic parts: id used to turn it off.",
+          "title": "Auto Id"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Automatic parts only.",
+          "title": "Confidence"
+        },
+        "end_frame": {
+          "description": "Last excluded frame (inclusive).",
+          "minimum": 0,
+          "title": "End Frame",
+          "type": "integer"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "reason": {
+          "$ref": "#/$defs/ExclusionReason",
+          "default": "replay"
+        },
+        "signals": {
+          "description": "Automatic parts: the evidence.",
+          "items": {
+            "$ref": "#/$defs/ExclusionSignal"
+          },
+          "title": "Signals",
+          "type": "array"
+        },
+        "source": {
+          "$ref": "#/$defs/ExclusionSource",
+          "default": "manual"
+        },
+        "start_frame": {
+          "minimum": 0,
+          "title": "Start Frame",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "start_frame",
+        "end_frame",
+        "reason",
+        "note",
+        "source",
+        "auto_id",
+        "confidence",
+        "signals"
+      ],
+      "title": "ExcludedSegment",
+      "type": "object"
+    },
+    "ExclusionReason": {
+      "enum": [
+        "replay",
+        "slow_motion",
+        "break",
+        "intro",
+        "post_fight",
+        "stoppage",
+        "timeout",
+        "other"
+      ],
+      "title": "ExclusionReason",
+      "type": "string"
+    },
+    "ExclusionSignal": {
+      "description": "What an automatic excluded part rests on.",
+      "enum": [
+        "outside_rounds",
+        "scorebug_missing",
+        "replay_label",
+        "clock_stopped",
+        "wipe",
+        "slow_motion"
+      ],
+      "title": "ExclusionSignal",
+      "type": "string"
+    },
+    "ExclusionSource": {
+      "enum": [
+        "manual",
+        "auto"
+      ],
+      "title": "ExclusionSource",
+      "type": "string"
+    },
     "FightEval": {
       "additionalProperties": false,
       "properties": {
@@ -948,6 +1673,459 @@
       "title": "FightEval",
       "type": "object"
     },
+    "FightEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "actor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FighterId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Fighter performing the action."
+        },
+        "attribution_confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How sure the identity of the fighter(s) is over the event's frames (the actor; both for an event without one). None: analysed before identities carried it.",
+          "title": "Attribution Confidence"
+        },
+        "attribution_uncertain": {
+          "default": false,
+          "description": "Below the attribution threshold: 'Kime ait belirsiz'. Counted for nobody (not in the fighters' counts, the round features or the momentum) until the user sets the owner.",
+          "title": "Attribution Uncertain",
+          "type": "boolean"
+        },
+        "brief": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Takedowns: the attacker stayed on top for less than the hold time because the opponent got up or came out on top at once. None: not a takedown, or it could not be told (measurement ended first).",
+          "title": "Brief"
+        },
+        "confidence": {
+          "description": "Detector confidence, not ground truth.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "corrections": {
+          "description": "Ids of the user corrections applied to it.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Corrections",
+          "type": "array"
+        },
+        "data_origin": {
+          "$ref": "#/$defs/DataOrigin"
+        },
+        "deleted": {
+          "default": false,
+          "description": "Removed by the user as not an event ('Silindi'): listed, counted nowhere.",
+          "title": "Deleted",
+          "type": "boolean"
+        },
+        "detected": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DetectedValues"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The detector's values that a correction replaced (owner, outcome, target zone)."
+        },
+        "end_frame": {
+          "minimum": 0,
+          "title": "End Frame",
+          "type": "integer"
+        },
+        "end_ms": {
+          "minimum": 0,
+          "title": "End Ms",
+          "type": "number"
+        },
+        "event_id": {
+          "minLength": 1,
+          "title": "Event Id",
+          "type": "string"
+        },
+        "evidence": {
+          "description": "Signals behind the estimate.",
+          "items": {
+            "$ref": "#/$defs/EvidenceSignal"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "limb": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Limb"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ImagePoint"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Striking joint at the peak."
+        },
+        "measures": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "Measured values behind the detection (body units, seconds, cosines).",
+          "title": "Measures",
+          "type": "object"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "outcome": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StrikeOutcome"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Strikes: estimated result. None: not a strike, or analysed before schema 1.11.0."
+        },
+        "outcome_confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How sure the outcome is (None for unknown).",
+          "title": "Outcome Confidence"
+        },
+        "peak_frame": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Fastest moment of a strike / the fall.",
+          "title": "Peak Frame"
+        },
+        "peak_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Peak Ms"
+        },
+        "phase": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FightPhase"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Strikes: where the fight was at the peak."
+        },
+        "possible_contact": {
+          "default": false,
+          "description": "The striking limb overlapped the opponent in 2D; contact is not certain.",
+          "title": "Possible Contact",
+          "type": "boolean"
+        },
+        "significant": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Strikes: a significant strike (every strike at distance, power strikes in the clinch and on the ground). Says nothing about landing.",
+          "title": "Significant"
+        },
+        "start_frame": {
+          "minimum": 0,
+          "title": "Start Frame",
+          "type": "integer"
+        },
+        "start_ms": {
+          "minimum": 0,
+          "title": "Start Ms",
+          "type": "number"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FighterId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Fighter receiving the action."
+        },
+        "target_zone": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TargetZone"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Strikes: the opponent's zone the limb came closest to. None: not measurable."
+        },
+        "type": {
+          "$ref": "#/$defs/EventType"
+        },
+        "user_added": {
+          "default": false,
+          "description": "Added by the user (the detector missed it): not a detection.",
+          "title": "User Added",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "event_id",
+        "type",
+        "actor",
+        "target",
+        "start_frame",
+        "end_frame",
+        "start_ms",
+        "end_ms",
+        "peak_frame",
+        "peak_ms",
+        "limb",
+        "possible_contact",
+        "location",
+        "measures",
+        "confidence",
+        "target_zone",
+        "outcome",
+        "outcome_confidence",
+        "significant",
+        "phase",
+        "brief",
+        "evidence",
+        "attribution_confidence",
+        "attribution_uncertain",
+        "data_origin",
+        "note",
+        "deleted",
+        "user_added",
+        "corrections",
+        "detected"
+      ],
+      "title": "FightEvent",
+      "type": "object"
+    },
+    "FightPhase": {
+      "enum": [
+        "distance",
+        "clinch",
+        "ground"
+      ],
+      "title": "FightPhase",
+      "type": "string"
+    },
+    "FighterFeatures": {
+      "additionalProperties": false,
+      "properties": {
+        "damage": {
+          "$ref": "#/$defs/DamageFeatures"
+        },
+        "dominance": {
+          "$ref": "#/$defs/DominanceFeatures"
+        },
+        "fighter_id": {
+          "$ref": "#/$defs/FighterId"
+        },
+        "grappling": {
+          "$ref": "#/$defs/GrapplingFeatures"
+        },
+        "last_resort": {
+          "$ref": "#/$defs/LastResortFeatures"
+        },
+        "quality": {
+          "$ref": "#/$defs/FighterQuality"
+        },
+        "strikes": {
+          "$ref": "#/$defs/StrikeFeatures"
+        },
+        "visibility": {
+          "$ref": "#/$defs/VisibilityFeatures"
+        }
+      },
+      "required": [
+        "fighter_id",
+        "strikes",
+        "damage",
+        "grappling",
+        "dominance",
+        "last_resort",
+        "visibility",
+        "quality"
+      ],
+      "title": "FighterFeatures",
+      "type": "object"
+    },
+    "FighterId": {
+      "description": "Stable identity of the two fighters chosen by the user.",
+      "enum": [
+        "fighter_a",
+        "fighter_b"
+      ],
+      "title": "FighterId",
+      "type": "string"
+    },
+    "FighterNames": {
+      "additionalProperties": false,
+      "properties": {
+        "blue": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Blue",
+          "type": "string"
+        },
+        "red": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Red",
+          "type": "string"
+        }
+      },
+      "required": [
+        "red",
+        "blue"
+      ],
+      "title": "FighterNames",
+      "type": "object"
+    },
+    "FighterQuality": {
+      "additionalProperties": false,
+      "properties": {
+        "events": {
+          "description": "His counted events.",
+          "minimum": 0,
+          "title": "Events",
+          "type": "integer"
+        },
+        "mean_event_confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Mean detector confidence of his counted events.",
+          "title": "Mean Event Confidence"
+        },
+        "measured_s": {
+          "description": "Fight time with valid measurements of him.",
+          "minimum": 0,
+          "title": "Measured S",
+          "type": "number"
+        },
+        "measured_share": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "measured_s / fight time; None without fight time.",
+          "title": "Measured Share"
+        },
+        "unattributed_events": {
+          "description": "Events detected as his but of uncertain attribution (counted for nobody).",
+          "minimum": 0,
+          "title": "Unattributed Events",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "measured_s",
+        "measured_share",
+        "mean_event_confidence",
+        "events",
+        "unattributed_events"
+      ],
+      "title": "FighterQuality",
+      "type": "object"
+    },
     "FighterRoundEval": {
       "additionalProperties": false,
       "properties": {
@@ -1007,6 +2185,272 @@
         "implied_base_catch"
       ],
       "title": "FighterRoundEval",
+      "type": "object"
+    },
+    "FinishMethod": {
+      "enum": [
+        "unknown",
+        "decision",
+        "ko_tko",
+        "ko",
+        "tko",
+        "submission",
+        "disqualification",
+        "referee_stoppage",
+        "no_contest",
+        "accidental_foul"
+      ],
+      "title": "FinishMethod",
+      "type": "string"
+    },
+    "FixtureRound": {
+      "additionalProperties": false,
+      "properties": {
+        "features": {
+          "$ref": "#/$defs/RoundFeatures",
+          "description": "The round's features as the engine read them (cache_hit and compute_ms zeroed: they are not inputs)."
+        },
+        "segment": {
+          "$ref": "#/$defs/RoundSegment"
+        }
+      },
+      "required": [
+        "segment",
+        "features"
+      ],
+      "title": "FixtureRound",
+      "type": "object"
+    },
+    "GrapplingFeatures": {
+      "additionalProperties": false,
+      "properties": {
+        "active_control_s": {
+          "description": "Control during which he kept striking or held a submission attempt.",
+          "minimum": 0,
+          "title": "Active Control S",
+          "type": "number"
+        },
+        "brief_takedowns": {
+          "minimum": 0,
+          "title": "Brief Takedowns",
+          "type": "integer"
+        },
+        "clinch_control_s": {
+          "description": "Clinch control (low confidence; the cage is not measured).",
+          "minimum": 0,
+          "title": "Clinch Control S",
+          "type": "number"
+        },
+        "control_s": {
+          "description": "On top on the ground (estimated; user spans included).",
+          "minimum": 0,
+          "title": "Control S",
+          "type": "number"
+        },
+        "get_ups": {
+          "minimum": 0,
+          "title": "Get Ups",
+          "type": "integer"
+        },
+        "reversals": {
+          "minimum": 0,
+          "title": "Reversals",
+          "type": "integer"
+        },
+        "submission_attempts": {
+          "description": "Possible submission attempts with their danger.",
+          "items": {
+            "$ref": "#/$defs/SubmissionFeature"
+          },
+          "title": "Submission Attempts",
+          "type": "array"
+        },
+        "takedown_attempts": {
+          "description": "Attempts, landed ones included.",
+          "minimum": 0,
+          "title": "Takedown Attempts",
+          "type": "integer"
+        },
+        "takedowns": {
+          "description": "Landed takedowns (brief ones included).",
+          "minimum": 0,
+          "title": "Takedowns",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "takedowns",
+        "brief_takedowns",
+        "takedown_attempts",
+        "control_s",
+        "clinch_control_s",
+        "active_control_s",
+        "submission_attempts",
+        "reversals",
+        "get_ups"
+      ],
+      "title": "GrapplingFeatures",
+      "type": "object"
+    },
+    "HighGate": {
+      "additionalProperties": false,
+      "description": "'Yüksek' (the confidence level kept off until this validation): rounds whose AI winner had at\nleast the 'high' probability, and how often it was the official winner.",
+      "properties": {
+        "min_accuracy": {
+          "title": "Min Accuracy",
+          "type": "number"
+        },
+        "min_rounds": {
+          "title": "Min Rounds",
+          "type": "integer"
+        },
+        "passes": {
+          "title": "Passes",
+          "type": "boolean"
+        },
+        "rounds": {
+          "$ref": "#/$defs/Proportion"
+        },
+        "threshold": {
+          "title": "Threshold",
+          "type": "number"
+        }
+      },
+      "required": [
+        "threshold",
+        "rounds",
+        "min_rounds",
+        "min_accuracy",
+        "passes"
+      ],
+      "title": "HighGate",
+      "type": "object"
+    },
+    "ImagePoint": {
+      "additionalProperties": false,
+      "description": "A point in analysis-video pixels.",
+      "properties": {
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "title": "ImagePoint",
+      "type": "object"
+    },
+    "LastResortFeatures": {
+      "additionalProperties": false,
+      "description": "The last-resort criteria: aggressiveness and fighting area control (0..1 each).",
+      "properties": {
+        "aggressiveness": {
+          "$ref": "#/$defs/ScoredValue"
+        },
+        "area_control": {
+          "$ref": "#/$defs/ScoredValue"
+        },
+        "components": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "What the dominance and last-resort values are made of.",
+          "title": "Components",
+          "type": "object"
+        },
+        "not_measured": {
+          "description": "Parts that one camera cannot measure (e.g. the octagon centre).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Not Measured",
+          "type": "array"
+        }
+      },
+      "required": [
+        "aggressiveness",
+        "area_control",
+        "components",
+        "not_measured"
+      ],
+      "title": "LastResortFeatures",
+      "type": "object"
+    },
+    "Limb": {
+      "enum": [
+        "left_hand",
+        "right_hand",
+        "left_foot",
+        "right_foot",
+        "left_knee",
+        "right_knee"
+      ],
+      "title": "Limb",
+      "type": "string"
+    },
+    "MatchEnding": {
+      "additionalProperties": false,
+      "description": "How the bout ended, as entered by the user (official information).",
+      "properties": {
+        "method": {
+          "$ref": "#/$defs/FinishMethod",
+          "default": "unknown"
+        },
+        "round": {
+          "anyOf": [
+            {
+              "maximum": 5,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Round"
+        },
+        "time_s": {
+          "anyOf": [
+            {
+              "maximum": 600,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Time into the final round.",
+          "title": "Time S"
+        },
+        "winner": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FighterId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Required for finishes and disqualifications."
+        }
+      },
+      "required": [
+        "method",
+        "winner",
+        "round",
+        "time_s"
+      ],
+      "title": "MatchEnding",
       "type": "object"
     },
     "MediaCard": {
@@ -1602,6 +3046,98 @@
       "title": "Pair",
       "type": "object"
     },
+    "PhaseTimes": {
+      "additionalProperties": false,
+      "description": "Seconds in each grappling state: of the whole video before exclusions (EventsSummary), or of\nthe fight time of a stretch (RoundFeatures).",
+      "properties": {
+        "clinch_s": {
+          "minimum": 0,
+          "title": "Clinch S",
+          "type": "number"
+        },
+        "distance_s": {
+          "minimum": 0,
+          "title": "Distance S",
+          "type": "number"
+        },
+        "ground_s": {
+          "description": "On the ground with a clear top.",
+          "minimum": 0,
+          "title": "Ground S",
+          "type": "number"
+        },
+        "hidden_s": {
+          "default": 0,
+          "description": "Part of unknown_s estimated as tied up while one fighter was not measured (gizli rakip çıkarımı; an inference, events version 6 on).",
+          "minimum": 0,
+          "title": "Hidden S",
+          "type": "number"
+        },
+        "scramble_s": {
+          "minimum": 0,
+          "title": "Scramble S",
+          "type": "number"
+        },
+        "unknown_s": {
+          "description": "A fighter was not measured.",
+          "minimum": 0,
+          "title": "Unknown S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "distance_s",
+        "clinch_s",
+        "ground_s",
+        "scramble_s",
+        "unknown_s",
+        "hidden_s"
+      ],
+      "title": "PhaseTimes",
+      "type": "object"
+    },
+    "PointDeduction": {
+      "additionalProperties": false,
+      "description": "A point taken by the referee (fouls cannot be detected from video: user input).",
+      "properties": {
+        "fighter_id": {
+          "$ref": "#/$defs/FighterId"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "points": {
+          "maximum": 2,
+          "minimum": 1,
+          "title": "Points",
+          "type": "integer"
+        },
+        "round": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Round",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "round",
+        "fighter_id",
+        "points",
+        "note"
+      ],
+      "title": "PointDeduction",
+      "type": "object"
+    },
     "Proportion": {
       "additionalProperties": false,
       "description": "k of n, with its Wilson 95 % interval (None without cases).",
@@ -1665,6 +3201,17 @@
       ],
       "title": "Proportion",
       "type": "object"
+    },
+    "QualityCause": {
+      "description": "What lowers the confidence of a fighter's data on a frame.",
+      "enum": [
+        "no_footage",
+        "camera",
+        "overlap",
+        "image"
+      ],
+      "title": "QualityCause",
+      "type": "string"
     },
     "Reliability": {
       "additionalProperties": false,
@@ -2029,6 +3576,222 @@
       "title": "RoundEval",
       "type": "object"
     },
+    "RoundFeatures": {
+      "additionalProperties": false,
+      "properties": {
+        "cache_hit": {
+          "title": "Cache Hit",
+          "type": "boolean"
+        },
+        "compute_ms": {
+          "minimum": 0,
+          "title": "Compute Ms",
+          "type": "number"
+        },
+        "corrections": {
+          "description": "User corrections that apply inside the stretch.",
+          "minimum": 0,
+          "title": "Corrections",
+          "type": "integer"
+        },
+        "end_frame": {
+          "description": "Inclusive.",
+          "minimum": 0,
+          "title": "End Frame",
+          "type": "integer"
+        },
+        "excluded_s": {
+          "minimum": 0,
+          "title": "Excluded S",
+          "type": "number"
+        },
+        "fight_s": {
+          "description": "Seconds of the stretch outside excluded parts.",
+          "minimum": 0,
+          "title": "Fight S",
+          "type": "number"
+        },
+        "fighters": {
+          "description": "Red first.",
+          "items": {
+            "$ref": "#/$defs/FighterFeatures"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "title": "Fighters",
+          "type": "array"
+        },
+        "phases": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PhaseTimes"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Fight time in each grappling state (None: analysed before events version 5)."
+        },
+        "quality": {
+          "$ref": "#/$defs/ScopeQuality"
+        },
+        "round": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Round number (scope 'round').",
+          "title": "Round"
+        },
+        "scope": {
+          "$ref": "#/$defs/ScopeKind"
+        },
+        "start_frame": {
+          "minimum": 0,
+          "title": "Start Frame",
+          "type": "integer"
+        },
+        "unattributed": {
+          "$ref": "#/$defs/UnattributedFeatures"
+        }
+      },
+      "required": [
+        "scope",
+        "round",
+        "start_frame",
+        "end_frame",
+        "fight_s",
+        "excluded_s",
+        "phases",
+        "fighters",
+        "unattributed",
+        "quality",
+        "corrections",
+        "cache_hit",
+        "compute_ms"
+      ],
+      "title": "RoundFeatures",
+      "type": "object"
+    },
+    "RoundSegment": {
+      "additionalProperties": false,
+      "properties": {
+        "clock_end": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Seconds left at the end: 0 = ran out; more = stopped early or cut off.",
+          "title": "Clock End"
+        },
+        "clock_start": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Fight clock (seconds left) when the round starts in the video.",
+          "title": "Clock Start"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "end_frame": {
+          "description": "Last frame of the round (inclusive).",
+          "minimum": 0,
+          "title": "End Frame",
+          "type": "integer"
+        },
+        "index": {
+          "description": "Round number.",
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Index",
+          "type": "integer"
+        },
+        "partial": {
+          "description": "Not the full round length in the recording (finish, or cut off).",
+          "title": "Partial",
+          "type": "boolean"
+        },
+        "source": {
+          "$ref": "#/$defs/RoundSource"
+        },
+        "start_extrapolated_s": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Clock rounds: the clock was not readable at the start (covered by a graphic, or the scorebug came late), so the start was extrapolated back from the first clock read this many seconds later; the confidence is lower. None: the start was read on the clock (or entered, or found otherwise).",
+          "title": "Start Extrapolated S"
+        },
+        "start_frame": {
+          "minimum": 0,
+          "title": "Start Frame",
+          "type": "integer"
+        },
+        "video_end_s": {
+          "description": "End of the last frame: (end_frame + 1) / fps.",
+          "minimum": 0,
+          "title": "Video End S",
+          "type": "number"
+        },
+        "video_start_s": {
+          "minimum": 0,
+          "title": "Video Start S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "index",
+        "start_frame",
+        "end_frame",
+        "video_start_s",
+        "video_end_s",
+        "clock_start",
+        "clock_end",
+        "source",
+        "confidence",
+        "partial",
+        "start_extrapolated_s"
+      ],
+      "title": "RoundSegment",
+      "type": "object"
+    },
+    "RoundSource": {
+      "enum": [
+        "ocr",
+        "break",
+        "manual"
+      ],
+      "title": "RoundSource",
+      "type": "string"
+    },
     "RoundStats": {
       "additionalProperties": false,
       "properties": {
@@ -2062,6 +3825,98 @@
       ],
       "title": "RoundStatus",
       "type": "string"
+    },
+    "Ruleset": {
+      "enum": [
+        "abc_2025"
+      ],
+      "title": "Ruleset",
+      "type": "string"
+    },
+    "ScopeKind": {
+      "enum": [
+        "round",
+        "bout",
+        "until"
+      ],
+      "title": "ScopeKind",
+      "type": "string"
+    },
+    "ScopeQuality": {
+      "additionalProperties": false,
+      "properties": {
+        "mean_event_confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Mean Event Confidence"
+        },
+        "measured_share": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Fight time with both fighters measured, share.",
+          "title": "Measured Share"
+        },
+        "unattributed_share": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Share of the events with an actor whose attribution is uncertain.",
+          "title": "Unattributed Share"
+        }
+      },
+      "required": [
+        "measured_share",
+        "mean_event_confidence",
+        "unattributed_share"
+      ],
+      "title": "ScopeQuality",
+      "type": "object"
+    },
+    "ScoredValue": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "None: not measurable in the stretch.",
+          "title": "Value"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "title": "ScoredValue",
+      "type": "object"
     },
     "ScoringSummary": {
       "additionalProperties": false,
@@ -2111,11 +3966,595 @@
       ],
       "title": "ScoringSummary",
       "type": "object"
+    },
+    "StrikeFeatures": {
+      "additionalProperties": false,
+      "properties": {
+        "accuracy": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "landed / attempts; None without attempts.",
+          "title": "Accuracy"
+        },
+        "attempts": {
+          "description": "Strike attempts of every kind (punch, kick, knee, elbow, ground strike).",
+          "minimum": 0,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "blocked": {
+          "minimum": 0,
+          "title": "Blocked",
+          "type": "integer"
+        },
+        "knockdowns": {
+          "description": "Knockdowns scored (possible ones included).",
+          "minimum": 0,
+          "title": "Knockdowns",
+          "type": "integer"
+        },
+        "landed": {
+          "description": "Estimated as landed.",
+          "minimum": 0,
+          "title": "Landed",
+          "type": "integer"
+        },
+        "missed": {
+          "minimum": 0,
+          "title": "Missed",
+          "type": "integer"
+        },
+        "significant_accuracy": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Significant Accuracy"
+        },
+        "significant_attempts": {
+          "minimum": 0,
+          "title": "Significant Attempts",
+          "type": "integer"
+        },
+        "significant_by_zone": {
+          "description": "Significant strikes by target zone (head, body, leg).",
+          "items": {
+            "$ref": "#/$defs/ZoneStrikes"
+          },
+          "title": "Significant By Zone",
+          "type": "array"
+        },
+        "significant_landed": {
+          "minimum": 0,
+          "title": "Significant Landed",
+          "type": "integer"
+        },
+        "unknown": {
+          "description": "Outcome not told (not 'missed'); analyses before 1.11.0 count here too.",
+          "minimum": 0,
+          "title": "Unknown",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "attempts",
+        "landed",
+        "blocked",
+        "missed",
+        "unknown",
+        "accuracy",
+        "significant_attempts",
+        "significant_landed",
+        "significant_accuracy",
+        "significant_by_zone",
+        "knockdowns"
+      ],
+      "title": "StrikeFeatures",
+      "type": "object"
+    },
+    "StrikeOutcome": {
+      "enum": [
+        "landed",
+        "blocked",
+        "missed",
+        "unknown"
+      ],
+      "title": "StrikeOutcome",
+      "type": "string"
+    },
+    "SubmissionFeature": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "danger": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Severity of its submission-danger signal (None: none was found).",
+          "title": "Danger"
+        },
+        "event_id": {
+          "title": "Event Id",
+          "type": "string"
+        },
+        "time_s": {
+          "minimum": 0,
+          "title": "Time S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "event_id",
+        "time_s",
+        "confidence",
+        "danger"
+      ],
+      "title": "SubmissionFeature",
+      "type": "object"
+    },
+    "TargetZone": {
+      "description": "Where a strike was aimed: the opponent's zone the striking limb came closest to.",
+      "enum": [
+        "head",
+        "body",
+        "leg"
+      ],
+      "title": "TargetZone",
+      "type": "string"
+    },
+    "TrackQuality": {
+      "additionalProperties": false,
+      "description": "Data quality of one fighter in a frame range (excluded parts are not fight time).",
+      "properties": {
+        "causes": {
+          "description": "Largest first; a frame can have several causes.",
+          "items": {
+            "$ref": "#/$defs/CauseShare"
+          },
+          "title": "Causes",
+          "type": "array"
+        },
+        "fighter_id": {
+          "$ref": "#/$defs/FighterId"
+        },
+        "frames": {
+          "description": "Frames of fight time in the range.",
+          "minimum": 0,
+          "title": "Frames",
+          "type": "integer"
+        },
+        "identity_changes": {
+          "description": "Times the temporary tracker id under the fighter changed.",
+          "minimum": 0,
+          "title": "Identity Changes",
+          "type": "integer"
+        },
+        "longest_uncertain_ms": {
+          "minimum": 0,
+          "title": "Longest Uncertain Ms",
+          "type": "number"
+        },
+        "measurable_share": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Measurable Share",
+          "type": "number"
+        },
+        "occluded_share": {
+          "description": "Overlap frames carried by tracker continuity.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Occluded Share",
+          "type": "number"
+        },
+        "uncertain_ms": {
+          "minimum": 0,
+          "title": "Uncertain Ms",
+          "type": "number"
+        }
+      },
+      "required": [
+        "fighter_id",
+        "frames",
+        "measurable_share",
+        "occluded_share",
+        "uncertain_ms",
+        "longest_uncertain_ms",
+        "identity_changes",
+        "causes"
+      ],
+      "title": "TrackQuality",
+      "type": "object"
+    },
+    "TuneFold": {
+      "additionalProperties": false,
+      "description": "One bout left out: the values chosen on the others, and how both weights do on it.",
+      "properties": {
+        "chosen": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Chosen",
+          "type": "object"
+        },
+        "current": {
+          "description": "The same with the current weights.",
+          "minimum": 0,
+          "title": "Current",
+          "type": "integer"
+        },
+        "fight": {
+          "title": "Fight",
+          "type": "string"
+        },
+        "rounds": {
+          "description": "Its completed rounds with an official winner.",
+          "minimum": 0,
+          "title": "Rounds",
+          "type": "integer"
+        },
+        "tuned": {
+          "description": "Of these, the AI winner (chosen values) is the official one.",
+          "minimum": 0,
+          "title": "Tuned",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "fight",
+        "chosen",
+        "rounds",
+        "tuned",
+        "current"
+      ],
+      "title": "TuneFold",
+      "type": "object"
+    },
+    "TuneReport": {
+      "additionalProperties": false,
+      "description": "calibration/reports/tuning.json.",
+      "properties": {
+        "ai_estimate": {
+          "default": true,
+          "title": "Ai Estimate",
+          "type": "boolean"
+        },
+        "base_weights_version": {
+          "title": "Base Weights Version",
+          "type": "string"
+        },
+        "best": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "The best values on every searched bout (in sample).",
+          "title": "Best",
+          "type": "object"
+        },
+        "best_score": {
+          "$ref": "#/$defs/Proportion"
+        },
+        "blocked": {
+          "description": "Why no weights file is proposed (empty: one is).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Blocked",
+          "type": "array"
+        },
+        "candidates": {
+          "minimum": 0,
+          "title": "Candidates",
+          "type": "integer"
+        },
+        "card_rounds": {
+          "description": "Completed rounds with an official majority winner.",
+          "minimum": 0,
+          "title": "Card Rounds",
+          "type": "integer"
+        },
+        "current": {
+          "$ref": "#/$defs/Proportion",
+          "description": "The current weights on every searched bout."
+        },
+        "decision_fights": {
+          "minimum": 0,
+          "title": "Decision Fights",
+          "type": "integer"
+        },
+        "disclaimer": {
+          "default": "AI tahmini: 2B video analizinden üretilmiştir; resmi hakem kararı ya da resmi maç sonucu değildir.",
+          "title": "Disclaimer",
+          "type": "string"
+        },
+        "dry_run": {
+          "description": "Unverified files included on request: a trial, no file is proposed.",
+          "title": "Dry Run",
+          "type": "boolean"
+        },
+        "engine_version": {
+          "minimum": 1,
+          "title": "Engine Version",
+          "type": "integer"
+        },
+        "eval_version": {
+          "minimum": 1,
+          "title": "Eval Version",
+          "type": "integer"
+        },
+        "fights": {
+          "description": "The bouts searched (verified ones with a fixture).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Fights",
+          "type": "array"
+        },
+        "folds": {
+          "items": {
+            "$ref": "#/$defs/TuneFold"
+          },
+          "title": "Folds",
+          "type": "array"
+        },
+        "format_version": {
+          "default": 1,
+          "title": "Format Version",
+          "type": "integer"
+        },
+        "gain_rounds": {
+          "title": "Gain Rounds",
+          "type": "integer"
+        },
+        "grid": {
+          "additionalProperties": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Grid",
+          "type": "object"
+        },
+        "heldout_current": {
+          "$ref": "#/$defs/Proportion"
+        },
+        "heldout_tuned": {
+          "$ref": "#/$defs/Proportion",
+          "description": "Left out: the chosen values on the bout they did not see."
+        },
+        "high": {
+          "$ref": "#/$defs/HighGate"
+        },
+        "invalid": {
+          "description": "Candidates the weights file's rules refuse (e.g. w2 not above w3).",
+          "minimum": 0,
+          "title": "Invalid",
+          "type": "integer"
+        },
+        "proposal": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The proposed weights file (calibration/reports), if any.",
+          "title": "Proposal"
+        },
+        "ruleset": {
+          "title": "Ruleset",
+          "type": "string"
+        },
+        "skipped": {
+          "description": "Calibration files left out, and why.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Skipped",
+          "type": "array"
+        },
+        "ten_eight_f1_current": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ten Eight F1 Current"
+        },
+        "ten_eight_f1_tuned": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Left out.",
+          "title": "Ten Eight F1 Tuned"
+        },
+        "ten_eight_rounds": {
+          "description": "Official 10-8 (or wider) rounds.",
+          "minimum": 0,
+          "title": "Ten Eight Rounds",
+          "type": "integer"
+        },
+        "ten_eight_searched": {
+          "title": "Ten Eight Searched",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "format_version",
+        "eval_version",
+        "ai_estimate",
+        "disclaimer",
+        "ruleset",
+        "engine_version",
+        "base_weights_version",
+        "dry_run",
+        "fights",
+        "skipped",
+        "decision_fights",
+        "card_rounds",
+        "ten_eight_rounds",
+        "grid",
+        "candidates",
+        "invalid",
+        "ten_eight_searched",
+        "current",
+        "best",
+        "best_score",
+        "folds",
+        "heldout_tuned",
+        "heldout_current",
+        "gain_rounds",
+        "ten_eight_f1_current",
+        "ten_eight_f1_tuned",
+        "blocked",
+        "proposal",
+        "high"
+      ],
+      "title": "TuneReport",
+      "type": "object"
+    },
+    "UnattributedFeatures": {
+      "additionalProperties": false,
+      "description": "'Kime ait belirsiz': events below the attribution threshold, counted for nobody.",
+      "properties": {
+        "events": {
+          "minimum": 0,
+          "title": "Events",
+          "type": "integer"
+        },
+        "inferred_only": {
+          "description": "Of these, seen only by inferring the opponent's identity.",
+          "minimum": 0,
+          "title": "Inferred Only",
+          "type": "integer"
+        },
+        "landed": {
+          "minimum": 0,
+          "title": "Landed",
+          "type": "integer"
+        },
+        "strikes": {
+          "minimum": 0,
+          "title": "Strikes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "events",
+        "strikes",
+        "landed",
+        "inferred_only"
+      ],
+      "title": "UnattributedFeatures",
+      "type": "object"
+    },
+    "VisibilityFeatures": {
+      "additionalProperties": false,
+      "description": "How well the camera saw this fighter's strikes: a fighter seen from behind loses attempts.",
+      "properties": {
+        "facing_away_share": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Share of his measured samples with his back to the camera.",
+          "title": "Facing Away Share"
+        },
+        "wrists_measured_share": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Mean share of frames with his wrists measured.",
+          "title": "Wrists Measured Share"
+        }
+      },
+      "required": [
+        "facing_away_share",
+        "wrists_measured_share"
+      ],
+      "title": "VisibilityFeatures",
+      "type": "object"
+    },
+    "ZoneStrikes": {
+      "additionalProperties": false,
+      "properties": {
+        "attempts": {
+          "minimum": 0,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "landed": {
+          "minimum": 0,
+          "title": "Landed",
+          "type": "integer"
+        },
+        "zone": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TargetZone"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "None: the target zone could not be measured."
+        }
+      },
+      "required": [
+        "zone",
+        "attempts",
+        "landed"
+      ],
+      "title": "ZoneStrikes",
+      "type": "object"
     }
   },
   "$ref": "#/$defs/CalibrationFight",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "A calibration file of calibration/fights (format 1); the evaluation report (calibration/reports/latest.json) is $defs/EvalReport.",
+  "description": "A calibration file of calibration/fights (format 1); in $defs also the evaluation report (EvalReport, calibration/reports/latest.json), the golden fixture (CaseFixture) and the weight search (TuneReport, calibration/reports/tuning.json).",
   "title": "FightAnalyzerCalibration",
   "x-format-version": 1
 }

@@ -18,9 +18,10 @@ import json
 import re
 import shutil
 import sqlite3
+import time
 import tempfile
 import unicodedata
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -75,6 +76,8 @@ def load_fights(root: Path, only: set[str] | None = None) -> tuple[list[Calibrat
     not be read: '<file>: <field>: <message>'."""
     fights: list[CalibrationFight] = []
     problems: list[str] = []
+    if not fights_dir(root).is_dir():
+        raise EvalError(f"Kalibrasyon klasörü bulunamadı: {root.name}/fights (--dir'i kontrol edin).")
     for path in sorted(fights_dir(root).glob("*.json")):
         if only is not None and path.stem not in only:
             continue
@@ -106,9 +109,6 @@ def validation_problems(e: ValidationError) -> list[str]:
 
 # ---- the data dir, read-only ---------------------------------------------------------------------------------------
 
-COPY_ATTEMPTS = 5
-
-
 def _state(paths: Sequence[Path]) -> tuple:
     """Size and modification time of each file (None when it is not there)."""
     out = []
@@ -121,14 +121,29 @@ def _state(paths: Sequence[Path]) -> tuple:
     return tuple(out)
 
 
-def copy_database(db: Path, into: Path) -> Path:
+def _healthy(db: Path) -> bool:
+    conn = sqlite3.connect(db)
+    try:
+        return conn.execute("PRAGMA quick_check").fetchone()[0] == "ok"
+    except sqlite3.DatabaseError:
+        return False
+    finally:
+        conn.close()
+
+
+def copy_database(db: Path, into: Path, *, attempts: int = 8, wait_s: float = 2.0,
+                  sleep: Callable[[float], None] = time.sleep) -> Path:
     """Copy the job database and its write-ahead log byte for byte. The application may be writing
-    (its worker writes every few seconds), so the copy is taken again until neither file changed
-    while it was copied, and the copy must pass SQLite's quick check."""
+    (its worker writes every few seconds, more while it processes a video), so a copy is kept only
+    when neither file changed while it was taken and SQLite's quick check passes; otherwise it waits
+    `wait_s` and tries again, `attempts` times in all (user decision, 19 Dec 2026)."""
     sources = [db.with_name(db.name + suffix) for suffix in DB_SUFFIXES]
     target = into / db.name
-    for _ in range(COPY_ATTEMPTS):
+    for attempt in range(attempts):
+        if attempt:
+            sleep(wait_s)
         before = _state(sources)
+        (into / (db.name + "-shm")).unlink(missing_ok=True)  # the last attempt's shared memory
         for src in sources:
             dst = into / src.name
             dst.unlink(missing_ok=True)
@@ -136,21 +151,10 @@ def copy_database(db: Path, into: Path) -> Path:
                 shutil.copyfile(src, dst)
             except FileNotFoundError:  # the log was checkpointed away meanwhile
                 pass
-        if _state(sources) == before:
-            break
-    else:
-        raise EvalError("Analiz veritabanı kopyalanırken sürekli değişti (uygulama yazıyor); biraz sonra yeniden "
-                        "deneyin ya da uygulamayı kapatın.")
-    conn = sqlite3.connect(target)
-    try:
-        ok = conn.execute("PRAGMA quick_check").fetchone()[0] == "ok"
-    except sqlite3.DatabaseError:
-        ok = False
-    finally:
-        conn.close()
-    if not ok:
-        raise EvalError("Analiz veritabanının kopyası tutarsız çıktı; yeniden deneyin.")
-    return target
+        if _state(sources) == before and _healthy(target):
+            return target
+    raise EvalError(f"Analiz veritabanının tutarlı bir kopyası {attempts} denemede alınamadı (uygulama sürekli "
+                    "yazıyor ya da dosya bozuk); biraz sonra yeniden deneyin.")
 
 
 @contextmanager
@@ -160,7 +164,8 @@ def snapshot(settings: Settings) -> Iterator[JobStore]:
     if not db.is_file():
         raise EvalError(f"Analiz veritabanı bulunamadı ({db.name}); FA_DATA_DIR'i kontrol edin.")
     with tempfile.TemporaryDirectory(prefix="fa-eval-", ignore_cleanup_errors=True) as tmp:
-        yield JobStore(copy_database(db, Path(tmp)))
+        ev = settings.evaluation
+        yield JobStore(copy_database(db, Path(tmp), attempts=ev.copy_attempts, wait_s=ev.copy_wait_s))
 
 
 def analyses(store: JobStore) -> list[Job]:
@@ -224,7 +229,11 @@ def job_names(job: Job) -> tuple[str, str]:
 
 def corners_swapped(fight: CalibrationFight, job: Job) -> bool:
     """Whether the analysis has the file's red in its blue corner (matched by name)."""
-    red, blue = job_names(job)
+    return swapped_by_names(fight, *job_names(job))
+
+
+def swapped_by_names(fight: CalibrationFight, red: str, blue: str) -> bool:
+    """The same from the analysis' corner names (red, blue)."""
     same = (name_match(fight.red, red), name_match(fight.blue, blue))
     crossed = (name_match(fight.red, blue), name_match(fight.blue, red))
     same_ok, crossed_ok = min(same) > 0, min(crossed) > 0

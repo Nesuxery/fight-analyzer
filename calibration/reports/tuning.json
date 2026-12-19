@@ -1,0 +1,102 @@
+{
+ "format_version": 1,
+ "eval_version": 1,
+ "ai_estimate": true,
+ "disclaimer": "AI tahmini: 2B video analizinden üretilmiştir; resmi hakem kararı ya da resmi maç sonucu değildir.",
+ "ruleset": "abc_2025",
+ "engine_version": 4,
+ "base_weights_version": "abc_2025_v1",
+ "dry_run": false,
+ "fights": [],
+ "skipped": [
+  "ufc242-nurmagomedov-poirier: doğrulanmamış (verified: false)",
+  "ufc298-volkanovski-topuria: doğrulanmamış (verified: false)"
+ ],
+ "decision_fights": 0,
+ "card_rounds": 0,
+ "ten_eight_rounds": 0,
+ "grid": {
+  "effectiveness.w2": [
+   0.4,
+   0.5,
+   0.6,
+   0.7
+  ],
+  "effectiveness.w3": [
+   0.2,
+   0.3,
+   0.35,
+   0.45
+  ],
+  "strikes.cumulative_scale": [
+   0.15,
+   0.25,
+   0.35
+  ]
+ },
+ "candidates": 48,
+ "invalid": 6,
+ "ten_eight_searched": false,
+ "current": {
+  "k": 0,
+  "n": 0,
+  "value": null,
+  "low": null,
+  "high": null,
+  "indicative": true
+ },
+ "best": {
+  "effectiveness.w2": 0.6,
+  "effectiveness.w3": 0.35,
+  "strikes.cumulative_scale": 0.25
+ },
+ "best_score": {
+  "k": 0,
+  "n": 0,
+  "value": null,
+  "low": null,
+  "high": null,
+  "indicative": true
+ },
+ "folds": [],
+ "heldout_tuned": {
+  "k": 0,
+  "n": 0,
+  "value": null,
+  "low": null,
+  "high": null,
+  "indicative": true
+ },
+ "heldout_current": {
+  "k": 0,
+  "n": 0,
+  "value": null,
+  "low": null,
+  "high": null,
+  "indicative": true
+ },
+ "gain_rounds": 0,
+ "ten_eight_f1_current": null,
+ "ten_eight_f1_tuned": null,
+ "blocked": [
+  "Kararla biten maç 0; en az 6 gerekli.",
+  "Resmi kazananı olan kartlı raunt 0; en az 20 gerekli.",
+  "Dışarıda bırakılan maçlarda kazanç 0 raunt; en az 2 gerekli.",
+  "En iyi değerler şimdiki ağırlıklarla aynı."
+ ],
+ "proposal": null,
+ "high": {
+  "threshold": 0.9,
+  "rounds": {
+   "k": 0,
+   "n": 0,
+   "value": null,
+   "low": null,
+   "high": null,
+   "indicative": true
+  },
+  "min_rounds": 15,
+  "min_accuracy": 0.85,
+  "passes": false
+ }
+}

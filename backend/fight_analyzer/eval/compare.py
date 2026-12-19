@@ -53,6 +53,16 @@ def stopped_round(fight: CalibrationFight) -> int | None:
     return None
 
 
+def official_cards(fight: CalibrationFight, n: int) -> list[tuple[int, int]]:
+    """Each official judge's score of round n before the deductions (empty: not published)."""
+    return [fight.official.raw(card)[n] for card in fight.official.judges if n in fight.official.raw(card)]
+
+
+def ai_pairs(judged: JudgedRound, swapped: bool) -> list[tuple[int, int]]:
+    """The AI judges' scores of a round before the deductions, in the file's corners."""
+    return [_pair(p, swapped) for p in metrics.ai_cards(judged)]
+
+
 def _official_numbers(stats: RoundStats | None, corner: Corner) -> OfficialRoundNumbers | None:
     if stats is None:
         return None
@@ -90,9 +100,8 @@ def _stopped(ev: Evaluated) -> int | None:
 
 def round_eval(ev: Evaluated, n: int, s: EvalSettings, f: FeatureSettings) -> RoundEval:
     fight, w, swapped = ev.fight, ev.weights, ev.swapped
-    o = fight.official
-    stats = next((s for s in fight.stats if s.round == n), None)
-    slot = next((s for s in ev.case.rounds if s.segment.index == n), None)
+    stats = next((x for x in fight.stats if x.round == n), None)
+    slot = next((x for x in ev.case.rounds if x.segment.index == n), None)
     judged: JudgedRound | None = next((r for r in ev.result.rounds if r.index == n), None)
     stop = stopped_round(fight)
     engine_stop = _stopped(ev)
@@ -113,8 +122,8 @@ def round_eval(ev: Evaluated, n: int, s: EvalSettings, f: FeatureSettings) -> Ro
         fighters.append(FighterRoundEval(corner=corner, name=name, official=off, detected=det,
                                          catch_estimate=metrics.rounded(catch), implied_base_catch=implied))
 
-    official_cards = [o.raw(card)[n] for card in o.judges if n in o.raw(card)]
-    ai = [_pair(p, swapped) for p in metrics.ai_cards(judged)] if judged is not None else []
+    cards = official_cards(fight, n)
+    ai = ai_pairs(judged, swapped) if judged is not None else []
     conf = judged.confidence if judged is not None else None
     p_red = p_blue = None
     if conf is not None:
@@ -133,8 +142,8 @@ def round_eval(ev: Evaluated, n: int, s: EvalSettings, f: FeatureSettings) -> Ro
         unmeasured=judged.unmeasured if judged is not None else None,
         stopped=stop is not None and n >= stop,
         compared=judged is not None and metrics.compared(judged, engine_stop), fighters=fighters,
-        official_cards=[Pair(red=a, blue=b) for a, b in official_cards],
-        official_winner=metrics.round_winner(official_cards), official_ten_eight=metrics.ten_eight(official_cards),
+        official_cards=[Pair(red=a, blue=b) for a, b in cards],
+        official_winner=metrics.round_winner(cards), official_ten_eight=metrics.ten_eight(cards),
         ai_cards=[Pair(red=a, blue=b) for a, b in ai], ai_winner=metrics.round_winner(ai),
         ai_ten_eight=metrics.ten_eight(ai), p_red=metrics.rounded(p_red), p_blue=metrics.rounded(p_blue),
         p_ten_eight=metrics.rounded(conf.p_ten_eight) if conf is not None else None,

@@ -11,6 +11,8 @@ verileri internetten çekmez.
 | `template.json` | boş şablon |
 | `schema.json` | dosyaların JSON şeması (üretilir: `python -m fight_analyzer.contracts.export`) |
 | `reports/latest.md`, `reports/latest.json` | son değerlendirme raporu (üretilir: `python -m fight_analyzer.eval`) |
+| `reports/tuning.md`, `reports/tuning.json` | son ağırlık ayarı (üretilir: `python -m fight_analyzer.eval tune`) |
+| `../backend/tests/fixtures/calibration/` | maçların golden fixture'ları (üretilir: `python -m fight_analyzer.eval fixtures`) |
 | `videos/` | isterseniz videoları burada tutun; repoya girmez |
 
 Videolar, kare görüntüleri ve yerel yollar bu klasördeki dosyalara yazılmaz.
@@ -37,6 +39,62 @@ Komutlar `backend` klasöründe çalışır.
 5. Sayıları resmi kaynakta kontrol edince `"verified": true` yapın. Ağırlık ayarı ve README'deki
    doğruluk tablosu yalnızca doğrulanmış maçları kullanır.
 6. Raporu yenileyin: `..\.venv\Scripts\python.exe -m fight_analyzer.eval` (`reports/latest.*` yazılır).
+7. Golden fixture'ı yazın: `..\.venv\Scripts\python.exe -m fight_analyzer.eval fixtures`. Her kalibrasyon
+   dosyasının fixture'ı olmalı; yoksa test komutu (pytest, `check.cmd`) hangi maçın eksik olduğunu söyler.
+
+Komutlar analizleri `FA_DATA_DIR` klasöründen (varsayılan `data/`) okur ve oraya hiçbir şey yazmaz: iş
+veritabanının bir kopyasını alırlar. Uygulama o sırada yazıyorsa (ör. işçi bir video işlerken) kopya birkaç
+saniye arayla yeniden denenir (`config.EvalSettings`: `copy_attempts`, `copy_wait_s`).
+
+## Golden testler
+
+`backend/tests/fixtures/calibration/<kısa-ad>.case.json`, hakem motorunun o maçtan okuduğu her şeydir:
+rauntlardaki olaylar ve hasar sinyalleri, dışlanan bölümler, rauntlar ve özellikleri, maç biçimi, izleme
+kalitesi, resmi bitiş ve kesintiler, analizin köşe adları. Ölçümler ve kimliklerden oluşur; video, kare,
+yerel yol ya da serbest metin içermez (düzeltme ve bölüm notları silinir). `<kısa-ad>.expected.json`, şimdiki
+motor ve ağırlıklarla sonuçtur. Fixture yazılırken denetlenir: JSON'undan okunan fixture'la yapılan puanlama
+analizdekiyle birebir aynı olmalı.
+
+Testler her fixture'ı, beklenen sonucun adını taşıdığı ağırlık sürümüyle yeniden puanlar ve kaydedilen sonuçla
+karşılaştırır (Monte Carlo olasılıklarında ±0,02 pay; belgenin şema sürümü karşılaştırılmaz). Bir motor
+değişikliği bir skoru oynatırsa test kırılır.
+
+- **Bilinçli motor değişikliği:** `ENGINE_VERSION` artırılır (`backend/fight_analyzer/judging/engine.py`) ve
+  beklenen sonuçlar yeniden yazılır: `..\.venv\Scripts\python.exe -m fight_analyzer.eval fixtures --rejudge`.
+  Bu, repodaki fixture'lardan çalışır; veri klasörü gerekmez.
+- **Ağırlık değerleri:** yeni bir ağırlık dosyası sürümüyle değişir; var olan dosya düzenlenmez.
+- **`FEATURES_VERSION` değişince:** fixture'lar analizlerden `eval fixtures` ile yeniden yazılır.
+
+## Ağırlık ayarı
+
+```bash
+..\.venv\Scripts\python.exe -m fight_analyzer.eval tune
+```
+
+Ağırlıkları maç bazında dışarıda bırakarak (leave-one-fight-out) arar ve `reports/tuning.*` yazar. Yalnızca
+doğrulanmış (`"verified": true`) ve fixture'ı olan maçları kullanır. Analizleri fixture'lardan okur; resmi
+bitiş, kesinti, kartlar, maç biçimi ve köşeler kalibrasyon dosyasının güncel hâlinden gelir. Köşeler adlarla
+yeniden eşlenir. Veri klasörüne ihtiyacı yoktur. Eski bir özellik sürümüyle ya da başka bir analizden
+yazılmış fixture atlanır ve raporda yazar; böyle bir durumda `eval fixtures` çalıştırılır.
+
+- **Aranan değerler:** w2 / w1 ve w3 / w1 (w1 > w2 > w3 sırası korunur), kümülatif hasar ölçeği. Resmi 10-8
+  raunt yeterliyse önemli hasar eşikleri ve 10-8 marjı da aranır. 10-8 ve 10-7 kuralları kodda durur ve
+  aranmaz. Izgara `config.EvalSettings`'te.
+- **Hedef:** AI hakem çoğunluğunun raunt kazananının resmi çoğunlukla aynı olması (kesintiden önce). Eşitlikte
+  tek tek resmi kartlarla uyuma bakılır, sonra şimdiki değerlere en yakın olana. 10-8 kararlarını kötüleştiren
+  aday seçilmez: F1'i düşüren, ya da hiç 10-8 yokken resmi kartlarda olmayan bir 10-8 getiren.
+- **Öneri koşulları (onaylı eşikler):**
+  - en az 6 kararla biten maç;
+  - en az 20 resmi kazananı olan kartlı raunt;
+  - dışarıda bırakılan maçlarda şimdiki ağırlıklardan en az 2 raunt daha fazla uyum;
+  - 10-8 kararlarında kötüleşme olmaması.
+
+  Hepsi tutarsa `reports/proposed-<sürüm>.json` yazılır. Önerinin varsayılan ağırlık dosyası yapılması ayrı
+  bir adımdır ve onay ister.
+- **"Yüksek" güven düzeyi:** en az 15 rauntta AI'nın kazananına en az %90 olasılık vermesi ve bunların en az
+  %85'inde resmi kazananın aynı olması gerekir. Koşul sağlanmadıkça "Yüksek" kapalı kalır.
+- **Deneme:** `--include-unverified` doğrulanmamış dosyaları da kullanır. Rapor yalnızca ekrana yazılır ve
+  öneri çıkmaz.
 
 ## Alanlar
 

@@ -11,3 +11,4 @@ frontend/src/styles/overlay-tokens.css text eol=lf
 calibration/schema.json text eol=lf
 calibration/reports/* text eol=lf
 calibration/template.json text eol=lf
+backend/tests/fixtures/calibration/* text eol=lf

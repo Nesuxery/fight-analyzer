@@ -21,6 +21,7 @@ from fight_analyzer.contracts.calibration import (
     Reliability,
     RoundEval,
     ScoringSummary,
+    TuneReport,
 )
 from fight_analyzer.judging.engine import ENGINE_VERSION
 from fight_analyzer.judging.weights import Weights
@@ -349,4 +350,64 @@ def markdown(rep: EvalReport) -> str:
 
     if rep.errors:
         lines += ["", "## Değerlendirilemeyen dosyalar", "", *[f"- {e}" for e in rep.errors]]
+    return "\n".join(lines) + "\n"
+
+
+# ---- the weight search (eval tune) ---------------------------------------------------------------------------------
+
+PARAM_TR = {"effectiveness.w2": "w2 / w1", "effectiveness.w3": "w3 / w1", "strikes.cumulative_scale": "kümülatif ölçek",
+            "ten_eight.scale": "önemli hasar eşikleri (×)", "ten_eight.damage_margin": "10-8 marjı"}
+
+
+def _params(p: dict[str, float]) -> str:
+    return ", ".join(f"{PARAM_TR.get(k, k)} {num(v, 3)}" for k, v in p.items())
+
+
+def tuning_markdown(rep: TuneReport) -> str:
+    lines = [
+        "# Ağırlık ayarı (maç bazında dışarıda bırakarak)",
+        "",
+        "> **AI tahmini — resmi sonuç değildir.** Hakem motorunun ağırlıkları resmi hakem kartlarına göre arandı. Bu "
+        "dosyayı `python -m fight_analyzer.eval tune` üretir; elle düzenlemeyin.",
+        "",
+        f"Kural seti {rep.ruleset} · motor v{rep.engine_version} · şimdiki ağırlıklar {rep.base_weights_version} · "
+        f"değerlendirme v{rep.eval_version}",
+    ]
+    if rep.dry_run:
+        lines += ["", "> Deneme: doğrulanmamış dosyalar da kullanıldı; öneri yazılmaz."]
+    lines += ["", "## Veri", "",
+              f"- Aranan maçlar ({len(rep.fights)}): {', '.join(rep.fights) or '—'}",
+              f"- Kararla biten: {rep.decision_fights} · resmi kazananı olan kartlı raunt: {rep.card_rounds} · "
+              f"resmi 10-8: {rep.ten_eight_rounds}"]
+    lines += [f"- Dışarıda kalan: {s}" for s in rep.skipped]
+    grid = "; ".join(f"{PARAM_TR.get(k, k)} ∈ {{{', '.join(num(v, 3) for v in vs)}}}" for k, vs in rep.grid.items())
+    lines += ["", "## Arama", "", f"- Izgara: {grid}.",
+              f"- {rep.candidates} aday; ağırlık dosyasının kurallarının reddettiği {rep.invalid} (ör. w2, w3'ün "
+              "üstünde değil).",
+              "- 10-8 eşikleri " + ("arandı." if rep.ten_eight_searched else
+                                    "aranmadı: yeterli resmi 10-8 raunt yok."),
+              "", "## Sonuç", "", "| | Raunt kazananı uyumu |", "| --- | --- |",
+              f"| Şimdiki ağırlıklar, tüm maçlar | {prop(rep.current)} |",
+              f"| En iyi değerler, tüm maçlar (aynı veride) | {prop(rep.best_score)} |",
+              f"| Dışarıda bırakılan maç: seçilen değerlerle | {prop(rep.heldout_tuned)} |",
+              f"| Dışarıda bırakılan maç: şimdiki ağırlıklarla | {prop(rep.heldout_current)} |",
+              "", f"Kazanç: {rep.gain_rounds} raunt. 10-8 F1 (dışarıda bırakılan): şimdiki "
+                  f"{num(rep.ten_eight_f1_current, 3)}, seçilen {num(rep.ten_eight_f1_tuned, 3)}.",
+              "", f"En iyi değerler: {_params(rep.best)}."]
+    if rep.folds:
+        lines += ["", "| Dışarıda bırakılan maç | Diğerlerinde seçilen | Raunt | Seçilenle | Şimdikiyle |",
+                  "| --- | --- | --- | --- | --- |"]
+        lines += [f"| {f.fight} | {_params(f.chosen)} | {f.rounds} | {f.tuned} | {f.current} |" for f in rep.folds]
+    lines += ["", "## Karar", ""]
+    if rep.proposal:
+        lines.append(f"Önerilen ağırlık dosyası: `calibration/reports/{rep.proposal}`. Varsayılan yapılması ayrı bir "
+                     "adımdır ve onay ister.")
+    else:
+        lines += ["Yeni ağırlık dosyası önerilmedi:", "", *[f"- {b}" for b in rep.blocked]]
+    h = rep.high
+    lines += ["", "## \"Yüksek\" güven düzeyi", "",
+              f"AI'nın raunt kazananına en az {pct(h.threshold)} olasılık verdiği rauntlar: {prop(h.rounds)}. Koşul: en "
+              f"az {h.min_rounds} raunt ve en az {pct(h.min_accuracy)} doğruluk. "
+              + ("Koşul sağlanıyor: \"Yüksek\" açılabilir (ayrı adım, onay ister)." if h.passes
+                 else "Koşul sağlanmıyor: \"Yüksek\" kapalı kalır.")]
     return "\n".join(lines) + "\n"

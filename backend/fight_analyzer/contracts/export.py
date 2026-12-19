@@ -59,7 +59,7 @@ from . import (
     UploadLimits,
     UserScorecard,
 )
-from .calibration import CALIBRATION_FORMAT, CalibrationFight, EvalReport
+from .calibration import CALIBRATION_FORMAT, CalibrationFight, CaseFixture, EvalReport, TuneReport
 from .common import SCHEMA_VERSION
 
 TOP_LEVEL_MODELS = (HealthResponse, Job, JobList, PoseSequence, PoseChunk, PosePreview,
@@ -116,13 +116,15 @@ def render() -> str:
 def build_calibration_schema() -> dict:
     """A calibration file is the root (editors check calibration/fights/*.json against it through
     their "$schema" line); the evaluation report is in $defs."""
-    _, defs = models_json_schema([(CalibrationFight, "validation"), (EvalReport, "serialization")],
+    _, defs = models_json_schema([(CalibrationFight, "validation"), (EvalReport, "serialization"),
+                                  (CaseFixture, "serialization"), (TuneReport, "serialization")],
                                  ref_template="#/$defs/{model}")
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "title": "FightAnalyzerCalibration",
-        "description": f"A calibration file of calibration/fights (format {CALIBRATION_FORMAT}); the evaluation "
-                       "report (calibration/reports/latest.json) is $defs/EvalReport.",
+        "description": f"A calibration file of calibration/fights (format {CALIBRATION_FORMAT}); in $defs also the "
+                       "evaluation report (EvalReport, calibration/reports/latest.json), the golden fixture "
+                       "(CaseFixture) and the weight search (TuneReport, calibration/reports/tuning.json).",
         "x-format-version": CALIBRATION_FORMAT,
         "$ref": "#/$defs/CalibrationFight",
         "$defs": defs["$defs"],

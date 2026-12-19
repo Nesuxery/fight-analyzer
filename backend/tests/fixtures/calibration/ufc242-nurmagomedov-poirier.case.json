@@ -1,0 +1,5401 @@
+{
+ "format_version": 1,
+ "fight": "ufc242-nurmagomedov-poirier",
+ "job_id": "931d7565d3c340978c5ad208cc34fa5d",
+ "swapped": false,
+ "analysis_red": "Khabib Nurmagomedov",
+ "analysis_blue": "Dustin Poirier",
+ "features_version": 1,
+ "fps": 29.97002997002997,
+ "frame_count": 28359,
+ "events": [
+  {
+   "event_id": "punch-b-1889",
+   "type": "punch",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 1888,
+   "end_frame": 1890,
+   "start_ms": 62996.3,
+   "end_ms": 63063.0,
+   "peak_frame": 1889,
+   "peak_ms": 63029.6,
+   "limb": "left_hand",
+   "possible_contact": false,
+   "location": {
+    "x": 1035.5,
+    "y": 346.8
+   },
+   "measures": {
+    "peak_speed": 6.18,
+    "extension": 0.63,
+    "toward": 0.99,
+    "distance": 3.43,
+    "duration_s": 0.067,
+    "zone_gap": 0.803,
+    "guard_gap": 0.521
+   },
+   "confidence": 0.583,
+   "target_zone": "head",
+   "outcome": "missed",
+   "outcome_confidence": 0.757,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "no_reach"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "kick-b-1903",
+   "type": "kick",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 1898,
+   "end_frame": 1910,
+   "start_ms": 63329.9,
+   "end_ms": 63730.3,
+   "peak_frame": 1903,
+   "peak_ms": 63496.8,
+   "limb": "right_foot",
+   "possible_contact": false,
+   "location": {
+    "x": 780.3,
+    "y": 657.1
+   },
+   "measures": {
+    "peak_speed": 14.36,
+    "extension": 1.04,
+    "toward": 1.0,
+    "raise": 1.25,
+    "distance": 2.85,
+    "duration_s": 0.4,
+    "zone_gap": 0.274,
+    "guard_gap": 0.534
+   },
+   "confidence": 0.95,
+   "target_zone": "leg",
+   "outcome": "unknown",
+   "outcome_confidence": null,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-b-2155",
+   "type": "punch",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 2154,
+   "end_frame": 2158,
+   "start_ms": 71871.8,
+   "end_ms": 72005.3,
+   "peak_frame": 2155,
+   "peak_ms": 71905.2,
+   "limb": "right_hand",
+   "possible_contact": false,
+   "location": {
+    "x": 1006.2,
+    "y": 361.4
+   },
+   "measures": {
+    "peak_speed": 10.79,
+    "extension": 0.91,
+    "toward": 0.99,
+    "distance": 3.29,
+    "duration_s": 0.133,
+    "zone_gap": 0.384,
+    "guard_gap": 0.102
+   },
+   "confidence": 0.877,
+   "target_zone": "head",
+   "outcome": "unknown",
+   "outcome_confidence": null,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "kick-b-2245",
+   "type": "kick",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 2243,
+   "end_frame": 2251,
+   "start_ms": 74841.4,
+   "end_ms": 75108.4,
+   "peak_frame": 2245,
+   "peak_ms": 74908.2,
+   "limb": "right_foot",
+   "possible_contact": true,
+   "location": {
+    "x": 818.6,
+    "y": 563.2
+   },
+   "measures": {
+    "peak_speed": 20.87,
+    "extension": 0.83,
+    "toward": 0.73,
+    "raise": 2.2,
+    "distance": 2.61,
+    "duration_s": 0.267,
+    "head_jolt": 0.0,
+    "impact": 0.0,
+    "zone_gap": 0.566,
+    "guard_gap": -0.208
+   },
+   "confidence": 0.802,
+   "target_zone": "body",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 0.978,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "kick-b-2266",
+   "type": "kick",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 2266,
+   "end_frame": 2267,
+   "start_ms": 75608.9,
+   "end_ms": 75642.2,
+   "peak_frame": 2266,
+   "peak_ms": 75608.9,
+   "limb": "right_foot",
+   "possible_contact": false,
+   "location": {
+    "x": 794.8,
+    "y": 494.7
+   },
+   "measures": {
+    "peak_speed": 10.71,
+    "extension": 0.78,
+    "toward": 0.99,
+    "raise": 1.83,
+    "distance": 2.69,
+    "duration_s": 0.033,
+    "zone_gap": 0.534,
+    "guard_gap": 0.001
+   },
+   "confidence": 0.788,
+   "target_zone": "leg",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "kick-b-2272",
+   "type": "kick",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 2270,
+   "end_frame": 2274,
+   "start_ms": 75742.3,
+   "end_ms": 75875.8,
+   "peak_frame": 2272,
+   "peak_ms": 75809.1,
+   "limb": "left_foot",
+   "possible_contact": true,
+   "location": {
+    "x": 859.8,
+    "y": 684.1
+   },
+   "measures": {
+    "peak_speed": 25.09,
+    "extension": 0.97,
+    "toward": 0.83,
+    "raise": 1.45,
+    "distance": 2.17,
+    "duration_s": 0.133,
+    "head_jolt": 0.0,
+    "impact": 0.0,
+    "zone_gap": -0.141,
+    "guard_gap": 0.57,
+    "leg_buckle": 0.0
+   },
+   "confidence": 0.925,
+   "target_zone": "leg",
+   "outcome": "unknown",
+   "outcome_confidence": null,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-2274",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 2270,
+   "end_frame": 2276,
+   "start_ms": 75742.3,
+   "end_ms": 75942.5,
+   "peak_frame": 2274,
+   "peak_ms": 75875.8,
+   "limb": "right_hand",
+   "possible_contact": false,
+   "location": {
+    "x": 783.6,
+    "y": 366.8
+   },
+   "measures": {
+    "peak_speed": 6.93,
+    "extension": 0.88,
+    "toward": 0.97,
+    "distance": 2.44,
+    "duration_s": 0.2,
+    "zone_gap": 0.304,
+    "guard_gap": 0.132
+   },
+   "confidence": 0.717,
+   "target_zone": "head",
+   "outcome": "unknown",
+   "outcome_confidence": null,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [],
+   "attribution_confidence": 0.986,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-2478",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 2476,
+   "end_frame": 2479,
+   "start_ms": 82615.9,
+   "end_ms": 82716.0,
+   "peak_frame": 2478,
+   "peak_ms": 82682.6,
+   "limb": "left_hand",
+   "possible_contact": false,
+   "location": {
+    "x": 1217.0,
+    "y": 276.5
+   },
+   "measures": {
+    "peak_speed": 6.5,
+    "extension": 0.56,
+    "toward": 1.0,
+    "distance": 2.47,
+    "duration_s": 0.1,
+    "zone_gap": 0.733,
+    "guard_gap": 0.257
+   },
+   "confidence": 0.569,
+   "target_zone": "head",
+   "outcome": "unknown",
+   "outcome_confidence": null,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-2923",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 2922,
+   "end_frame": 2924,
+   "start_ms": 97497.4,
+   "end_ms": 97564.1,
+   "peak_frame": 2923,
+   "peak_ms": 97530.8,
+   "limb": "left_hand",
+   "possible_contact": false,
+   "location": {
+    "x": 1025.4,
+    "y": 280.2
+   },
+   "measures": {
+    "peak_speed": 6.32,
+    "extension": 0.7,
+    "toward": 1.0,
+    "distance": 2.62,
+    "duration_s": 0.067,
+    "zone_gap": -0.062,
+    "guard_gap": -0.067,
+    "head_snap": 0.0
+   },
+   "confidence": 0.62,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.5,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "guard_contact"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "knee-b-3384",
+   "type": "knee",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 3381,
+   "end_frame": 3388,
+   "start_ms": 112812.7,
+   "end_ms": 113046.3,
+   "peak_frame": 3384,
+   "peak_ms": 112912.8,
+   "limb": "left_knee",
+   "possible_contact": true,
+   "location": {
+    "x": 995.4,
+    "y": 595.0
+   },
+   "measures": {
+    "peak_speed": 12.34,
+    "knee_height": -0.24,
+    "toward": 0.93,
+    "distance": 1.83,
+    "duration_s": 0.234,
+    "head_jolt": 0.0,
+    "impact": 0.0,
+    "zone_gap": 0.469,
+    "guard_gap": 0.138
+   },
+   "confidence": 0.95,
+   "target_zone": "leg",
+   "outcome": "unknown",
+   "outcome_confidence": null,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [],
+   "attribution_confidence": 0.962,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "kick-b-3393",
+   "type": "kick",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 3389,
+   "end_frame": 3404,
+   "start_ms": 113079.6,
+   "end_ms": 113580.1,
+   "peak_frame": 3393,
+   "peak_ms": 113213.1,
+   "limb": "left_foot",
+   "possible_contact": false,
+   "location": {
+    "x": 1039.2,
+    "y": 616.9
+   },
+   "measures": {
+    "peak_speed": 9.7,
+    "extension": 0.73,
+    "toward": 0.74,
+    "raise": 1.06,
+    "distance": 2.39,
+    "duration_s": 0.501,
+    "zone_gap": 1.148,
+    "guard_gap": 0.622
+   },
+   "confidence": 0.645,
+   "target_zone": "leg",
+   "outcome": "missed",
+   "outcome_confidence": 0.85,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "no_reach"
+   ],
+   "attribution_confidence": 0.969,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-3429",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 3428,
+   "end_frame": 3430,
+   "start_ms": 114380.9,
+   "end_ms": 114447.7,
+   "peak_frame": 3429,
+   "peak_ms": 114414.3,
+   "limb": "left_hand",
+   "possible_contact": false,
+   "location": {
+    "x": 1041.3,
+    "y": 269.0
+   },
+   "measures": {
+    "peak_speed": 6.44,
+    "extension": 0.71,
+    "toward": 1.0,
+    "distance": 2.73,
+    "duration_s": 0.067,
+    "zone_gap": 0.684,
+    "guard_gap": 0.007
+   },
+   "confidence": 0.629,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-3437",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 3436,
+   "end_frame": 3438,
+   "start_ms": 114647.9,
+   "end_ms": 114714.6,
+   "peak_frame": 3437,
+   "peak_ms": 114681.2,
+   "limb": "right_hand",
+   "possible_contact": false,
+   "location": {
+    "x": 1025.4,
+    "y": 364.5
+   },
+   "measures": {
+    "peak_speed": 6.2,
+    "extension": 0.87,
+    "toward": 0.98,
+    "distance": 2.16,
+    "duration_s": 0.067,
+    "zone_gap": 0.633,
+    "guard_gap": -0.127
+   },
+   "confidence": 0.519,
+   "target_zone": "body",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "kick-b-3441",
+   "type": "kick",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 3440,
+   "end_frame": 3442,
+   "start_ms": 114781.3,
+   "end_ms": 114848.1,
+   "peak_frame": 3441,
+   "peak_ms": 114814.7,
+   "limb": "left_foot",
+   "possible_contact": false,
+   "location": {
+    "x": 940.7,
+    "y": 668.1
+   },
+   "measures": {
+    "peak_speed": 10.41,
+    "extension": 0.72,
+    "toward": 0.85,
+    "raise": 0.62,
+    "distance": 2.42,
+    "duration_s": 0.067,
+    "zone_gap": 0.435,
+    "guard_gap": 0.596
+   },
+   "confidence": 0.694,
+   "target_zone": "leg",
+   "outcome": "missed",
+   "outcome_confidence": 0.657,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "no_reach"
+   ],
+   "attribution_confidence": 0.9,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-3643",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 3641,
+   "end_frame": 3644,
+   "start_ms": 121488.0,
+   "end_ms": 121588.1,
+   "peak_frame": 3643,
+   "peak_ms": 121554.8,
+   "limb": "left_hand",
+   "possible_contact": false,
+   "location": {
+    "x": 961.2,
+    "y": 359.3
+   },
+   "measures": {
+    "peak_speed": 7.62,
+    "extension": 0.69,
+    "toward": 1.0,
+    "distance": 2.87,
+    "duration_s": 0.1,
+    "zone_gap": 0.773,
+    "guard_gap": 0.002
+   },
+   "confidence": 0.669,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-b-3646",
+   "type": "punch",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 3644,
+   "end_frame": 3648,
+   "start_ms": 121588.1,
+   "end_ms": 121721.6,
+   "peak_frame": 3646,
+   "peak_ms": 121654.9,
+   "limb": "right_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 770.0,
+    "y": 447.0
+   },
+   "measures": {
+    "peak_speed": 6.54,
+    "extension": 0.7,
+    "toward": 0.79,
+    "distance": 2.45,
+    "duration_s": 0.133,
+    "head_jolt": 0.05,
+    "impact": 0.0,
+    "zone_gap": 0.131,
+    "guard_gap": -0.022
+   },
+   "confidence": 0.547,
+   "target_zone": "body",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-3650",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 3648,
+   "end_frame": 3656,
+   "start_ms": 121721.6,
+   "end_ms": 121988.5,
+   "peak_frame": 3650,
+   "peak_ms": 121788.3,
+   "limb": "right_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 713.7,
+    "y": 229.4
+   },
+   "measures": {
+    "peak_speed": 15.0,
+    "extension": 0.69,
+    "toward": 1.0,
+    "distance": 2.09,
+    "duration_s": 0.267,
+    "head_jolt": 0.0,
+    "impact": 0.0,
+    "zone_gap": -0.086,
+    "guard_gap": -0.083,
+    "head_snap": 0.021
+   },
+   "confidence": 0.842,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.5,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "guard_contact"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-3657",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 3657,
+   "end_frame": 3658,
+   "start_ms": 122021.9,
+   "end_ms": 122055.3,
+   "peak_frame": 3657,
+   "peak_ms": 122021.9,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 630.5,
+    "y": 246.2
+   },
+   "measures": {
+    "peak_speed": 12.63,
+    "extension": 0.76,
+    "toward": 1.0,
+    "distance": 1.63,
+    "duration_s": 0.033,
+    "head_jolt": 0.463,
+    "impact": 1.0,
+    "zone_gap": -0.17,
+    "guard_gap": 0.116,
+    "body_push": 2.715
+   },
+   "confidence": 0.804,
+   "target_zone": "body",
+   "outcome": "unknown",
+   "outcome_confidence": null,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact"
+   ],
+   "attribution_confidence": 0.878,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-b-3667",
+   "type": "punch",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 3665,
+   "end_frame": 3668,
+   "start_ms": 122288.8,
+   "end_ms": 122388.9,
+   "peak_frame": 3667,
+   "peak_ms": 122355.6,
+   "limb": "right_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 658.1,
+    "y": 246.3
+   },
+   "measures": {
+    "peak_speed": 8.13,
+    "extension": 0.57,
+    "toward": 1.0,
+    "distance": 1.91,
+    "duration_s": 0.1,
+    "head_jolt": 0.0,
+    "impact": 0.0,
+    "zone_gap": 0.319,
+    "guard_gap": -0.158
+   },
+   "confidence": 0.595,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-3667",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 3666,
+   "end_frame": 3680,
+   "start_ms": 122322.2,
+   "end_ms": 122789.3,
+   "peak_frame": 3667,
+   "peak_ms": 122355.6,
+   "limb": "right_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 572.2,
+    "y": 299.6
+   },
+   "measures": {
+    "peak_speed": 10.08,
+    "extension": 0.84,
+    "toward": 1.0,
+    "distance": 2.07,
+    "duration_s": 0.467,
+    "zone_gap": 0.14,
+    "guard_gap": -0.214
+   },
+   "confidence": 0.785,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 0.993,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-b-3706",
+   "type": "punch",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 3704,
+   "end_frame": 3711,
+   "start_ms": 123590.1,
+   "end_ms": 123823.7,
+   "peak_frame": 3706,
+   "peak_ms": 123656.9,
+   "limb": "right_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 850.5,
+    "y": 474.2
+   },
+   "measures": {
+    "peak_speed": 6.86,
+    "extension": 0.91,
+    "toward": 0.98,
+    "distance": 2.4,
+    "duration_s": 0.234,
+    "zone_gap": -0.205,
+    "guard_gap": 0.058,
+    "body_push": 0.0
+   },
+   "confidence": 0.729,
+   "target_zone": "body",
+   "outcome": "blocked",
+   "outcome_confidence": 0.5,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "guard_contact"
+   ],
+   "attribution_confidence": 0.988,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "hidden_grappling-x-3748",
+   "type": "hidden_grappling",
+   "actor": null,
+   "target": null,
+   "start_frame": 3748,
+   "end_frame": 4629,
+   "start_ms": 125058.3,
+   "end_ms": 154454.3,
+   "peak_frame": null,
+   "peak_ms": null,
+   "limb": null,
+   "possible_contact": false,
+   "location": null,
+   "measures": {
+    "seconds": 26.59,
+    "seen_down_s": 17.22,
+    "red_seen_s": 24.92,
+    "blue_seen_s": 0.0,
+    "contact_distance": 1.79
+   },
+   "confidence": 0.214,
+   "target_zone": null,
+   "outcome": null,
+   "outcome_confidence": null,
+   "significant": null,
+   "phase": null,
+   "brief": null,
+   "evidence": [
+    "opponent_hidden",
+    "close_contact"
+   ],
+   "attribution_confidence": 0.633,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "kick-b-4654",
+   "type": "kick",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 4652,
+   "end_frame": 4656,
+   "start_ms": 155221.7,
+   "end_ms": 155355.2,
+   "peak_frame": 4654,
+   "peak_ms": 155288.5,
+   "limb": "left_foot",
+   "possible_contact": true,
+   "location": {
+    "x": 918.8,
+    "y": 682.1
+   },
+   "measures": {
+    "peak_speed": 18.63,
+    "extension": 0.7,
+    "toward": 0.97,
+    "raise": 0.75,
+    "distance": 1.61,
+    "duration_s": 0.133,
+    "zone_gap": -0.087,
+    "guard_gap": 1.102,
+    "leg_buckle": 1.042
+   },
+   "confidence": 0.763,
+   "target_zone": "leg",
+   "outcome": "landed",
+   "outcome_confidence": 0.722,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "leg_buckle"
+   ],
+   "attribution_confidence": 0.416,
+   "attribution_uncertain": true,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "hidden_grappling-x-4673",
+   "type": "hidden_grappling",
+   "actor": null,
+   "target": null,
+   "start_frame": 4673,
+   "end_frame": 5388,
+   "start_ms": 155922.4,
+   "end_ms": 179779.6,
+   "peak_frame": null,
+   "peak_ms": null,
+   "limb": null,
+   "possible_contact": false,
+   "location": null,
+   "measures": {
+    "seconds": 12.58,
+    "seen_down_s": 3.84,
+    "red_seen_s": 8.71,
+    "blue_seen_s": 1.37,
+    "contact_distance": 0.54
+   },
+   "confidence": 0.248,
+   "target_zone": null,
+   "outcome": null,
+   "outcome_confidence": null,
+   "significant": null,
+   "phase": null,
+   "brief": null,
+   "evidence": [
+    "opponent_hidden",
+    "close_contact"
+   ],
+   "attribution_confidence": 0.786,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "hidden_grappling-x-5581",
+   "type": "hidden_grappling",
+   "actor": null,
+   "target": null,
+   "start_frame": 5581,
+   "end_frame": 5815,
+   "start_ms": 186219.4,
+   "end_ms": 194027.2,
+   "peak_frame": null,
+   "peak_ms": null,
+   "limb": null,
+   "possible_contact": false,
+   "location": null,
+   "measures": {
+    "seconds": 7.81,
+    "seen_down_s": 5.34,
+    "red_seen_s": 7.51,
+    "blue_seen_s": 0.0,
+    "contact_distance": 1.85
+   },
+   "confidence": 0.287,
+   "target_zone": null,
+   "outcome": null,
+   "outcome_confidence": null,
+   "significant": null,
+   "phase": null,
+   "brief": null,
+   "evidence": [
+    "opponent_hidden",
+    "close_contact"
+   ],
+   "attribution_confidence": 0.837,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "ground_control-a-5871",
+   "type": "ground_control",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 5871,
+   "end_frame": 5908,
+   "start_ms": 195895.7,
+   "end_ms": 197130.3,
+   "peak_frame": null,
+   "peak_ms": null,
+   "limb": null,
+   "possible_contact": false,
+   "location": null,
+   "measures": {
+    "seconds": 1.27,
+    "active_s": 0.0
+   },
+   "confidence": 0.448,
+   "target_zone": null,
+   "outcome": null,
+   "outcome_confidence": null,
+   "significant": null,
+   "phase": null,
+   "brief": null,
+   "evidence": [
+    "top_position"
+   ],
+   "attribution_confidence": 0.913,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "hidden_grappling-a-5928",
+   "type": "hidden_grappling",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 5928,
+   "end_frame": 6078,
+   "start_ms": 197797.6,
+   "end_ms": 202802.6,
+   "peak_frame": null,
+   "peak_ms": null,
+   "limb": null,
+   "possible_contact": false,
+   "location": null,
+   "measures": {
+    "seconds": 5.04,
+    "seen_down_s": 5.04,
+    "red_seen_s": 0.0,
+    "blue_seen_s": 4.5,
+    "contact_distance": 0.0
+   },
+   "confidence": 0.269,
+   "target_zone": null,
+   "outcome": null,
+   "outcome_confidence": null,
+   "significant": null,
+   "phase": null,
+   "brief": null,
+   "evidence": [
+    "opponent_hidden",
+    "close_contact",
+    "top_position"
+   ],
+   "attribution_confidence": 0.812,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "ground_control-a-6147",
+   "type": "ground_control",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 6147,
+   "end_frame": 6242,
+   "start_ms": 205104.9,
+   "end_ms": 208274.7,
+   "peak_frame": null,
+   "peak_ms": null,
+   "limb": null,
+   "possible_contact": false,
+   "location": null,
+   "measures": {
+    "seconds": 3.2,
+    "active_s": 0.0
+   },
+   "confidence": 0.416,
+   "target_zone": null,
+   "outcome": null,
+   "outcome_confidence": null,
+   "significant": null,
+   "phase": null,
+   "brief": null,
+   "evidence": [
+    "top_position"
+   ],
+   "attribution_confidence": 0.48,
+   "attribution_uncertain": true,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "hidden_grappling-x-6972",
+   "type": "hidden_grappling",
+   "actor": null,
+   "target": null,
+   "start_frame": 6972,
+   "end_frame": 7092,
+   "start_ms": 232632.4,
+   "end_ms": 236636.4,
+   "peak_frame": null,
+   "peak_ms": null,
+   "limb": null,
+   "possible_contact": false,
+   "location": null,
+   "measures": {
+    "seconds": 4.04,
+    "seen_down_s": 0.0,
+    "red_seen_s": 0.0,
+    "blue_seen_s": 3.57,
+    "contact_distance": 1.2
+   },
+   "confidence": 0.249,
+   "target_zone": null,
+   "outcome": null,
+   "outcome_confidence": null,
+   "significant": null,
+   "phase": null,
+   "brief": null,
+   "evidence": [
+    "opponent_hidden",
+    "close_contact"
+   ],
+   "attribution_confidence": 0.756,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "hidden_grappling-x-7579",
+   "type": "hidden_grappling",
+   "actor": null,
+   "target": null,
+   "start_frame": 7579,
+   "end_frame": 7742,
+   "start_ms": 252886.0,
+   "end_ms": 258324.7,
+   "peak_frame": null,
+   "peak_ms": null,
+   "limb": null,
+   "possible_contact": false,
+   "location": null,
+   "measures": {
+    "seconds": 5.47,
+    "seen_down_s": 0.0,
+    "red_seen_s": 5.47,
+    "blue_seen_s": 0.0,
+    "contact_distance": 0.28
+   },
+   "confidence": 0.321,
+   "target_zone": null,
+   "outcome": null,
+   "outcome_confidence": null,
+   "significant": null,
+   "phase": null,
+   "brief": null,
+   "evidence": [
+    "opponent_hidden",
+    "close_contact"
+   ],
+   "attribution_confidence": 0.918,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "hidden_grappling-x-7959",
+   "type": "hidden_grappling",
+   "actor": null,
+   "target": null,
+   "start_frame": 7959,
+   "end_frame": 9440,
+   "start_ms": 265565.3,
+   "end_ms": 314981.3,
+   "peak_frame": null,
+   "peak_ms": null,
+   "limb": null,
+   "possible_contact": false,
+   "location": null,
+   "measures": {
+    "seconds": 39.97,
+    "seen_down_s": 11.14,
+    "red_seen_s": 37.64,
+    "blue_seen_s": 0.0,
+    "contact_distance": 0.41
+   },
+   "confidence": 0.318,
+   "target_zone": null,
+   "outcome": null,
+   "outcome_confidence": null,
+   "significant": null,
+   "phase": null,
+   "brief": null,
+   "evidence": [
+    "opponent_hidden",
+    "close_contact"
+   ],
+   "attribution_confidence": 0.936,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-b-10454",
+   "type": "punch",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 10452,
+   "end_frame": 10454,
+   "start_ms": 348748.4,
+   "end_ms": 348815.1,
+   "peak_frame": 10454,
+   "peak_ms": 348815.1,
+   "limb": "right_hand",
+   "possible_contact": false,
+   "location": {
+    "x": 747.1,
+    "y": 360.2
+   },
+   "measures": {
+    "peak_speed": 17.82,
+    "extension": 0.6,
+    "toward": 0.96,
+    "distance": 1.95,
+    "duration_s": 0.067,
+    "zone_gap": 0.527,
+    "guard_gap": 0.216
+   },
+   "confidence": 0.684,
+   "target_zone": "body",
+   "outcome": "unknown",
+   "outcome_confidence": null,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-10680",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 10679,
+   "end_frame": 10696,
+   "start_ms": 356322.6,
+   "end_ms": 356889.9,
+   "peak_frame": 10680,
+   "peak_ms": 356356.0,
+   "limb": "left_hand",
+   "possible_contact": false,
+   "location": {
+    "x": 1171.1,
+    "y": 354.6
+   },
+   "measures": {
+    "peak_speed": 6.12,
+    "extension": 0.81,
+    "toward": 0.83,
+    "distance": 2.55,
+    "duration_s": 0.567,
+    "zone_gap": 0.516,
+    "guard_gap": 0.077
+   },
+   "confidence": 0.596,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 0.994,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-10723",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 10722,
+   "end_frame": 10724,
+   "start_ms": 357757.4,
+   "end_ms": 357824.1,
+   "peak_frame": 10723,
+   "peak_ms": 357790.8,
+   "limb": "right_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 906.5,
+    "y": 366.8
+   },
+   "measures": {
+    "peak_speed": 7.93,
+    "extension": 0.57,
+    "toward": 0.99,
+    "distance": 1.25,
+    "duration_s": 0.067,
+    "zone_gap": 0.022,
+    "guard_gap": 0.489,
+    "body_push": 0.0
+   },
+   "confidence": 0.528,
+   "target_zone": "body",
+   "outcome": "unknown",
+   "outcome_confidence": null,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact"
+   ],
+   "attribution_confidence": 0.8,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "kick-b-10835",
+   "type": "kick",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 10830,
+   "end_frame": 10836,
+   "start_ms": 361361.0,
+   "end_ms": 361561.2,
+   "peak_frame": 10835,
+   "peak_ms": 361527.8,
+   "limb": "right_foot",
+   "possible_contact": true,
+   "location": {
+    "x": 820.2,
+    "y": 687.4
+   },
+   "measures": {
+    "peak_speed": 18.6,
+    "extension": 0.76,
+    "toward": 0.99,
+    "raise": 1.15,
+    "distance": 2.12,
+    "duration_s": 0.2,
+    "head_jolt": 0.107,
+    "impact": 0.0,
+    "zone_gap": -0.131,
+    "guard_gap": 1.059,
+    "leg_buckle": 0.111
+   },
+   "confidence": 0.831,
+   "target_zone": "leg",
+   "outcome": "unknown",
+   "outcome_confidence": null,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-10894",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 10892,
+   "end_frame": 10895,
+   "start_ms": 363429.7,
+   "end_ms": 363529.8,
+   "peak_frame": 10894,
+   "peak_ms": 363496.5,
+   "limb": "left_hand",
+   "possible_contact": false,
+   "location": {
+    "x": 912.3,
+    "y": 327.7
+   },
+   "measures": {
+    "peak_speed": 6.82,
+    "extension": 0.76,
+    "toward": 0.99,
+    "distance": 2.8,
+    "duration_s": 0.1,
+    "zone_gap": 0.014,
+    "guard_gap": -0.146,
+    "head_snap": 0.0
+   },
+   "confidence": 0.645,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.5,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "guard_contact"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-b-10893",
+   "type": "punch",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 10892,
+   "end_frame": 10895,
+   "start_ms": 363429.7,
+   "end_ms": 363529.8,
+   "peak_frame": 10893,
+   "peak_ms": 363463.1,
+   "limb": "right_hand",
+   "possible_contact": false,
+   "location": {
+    "x": 1055.0,
+    "y": 382.9
+   },
+   "measures": {
+    "peak_speed": 10.08,
+    "extension": 0.76,
+    "toward": 0.93,
+    "distance": 2.92,
+    "duration_s": 0.1,
+    "zone_gap": 0.78,
+    "guard_gap": -0.129
+   },
+   "confidence": 0.772,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-b-10899",
+   "type": "punch",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 10899,
+   "end_frame": 10903,
+   "start_ms": 363663.3,
+   "end_ms": 363796.8,
+   "peak_frame": 10899,
+   "peak_ms": 363663.3,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 936.7,
+    "y": 353.1
+   },
+   "measures": {
+    "peak_speed": 13.43,
+    "extension": 0.91,
+    "toward": 0.98,
+    "distance": 2.41,
+    "duration_s": 0.133,
+    "head_jolt": 0.015,
+    "impact": 0.0,
+    "zone_gap": 0.228,
+    "guard_gap": -0.205
+   },
+   "confidence": 0.922,
+   "target_zone": "body",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-11233",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 11232,
+   "end_frame": 11236,
+   "start_ms": 374774.4,
+   "end_ms": 374907.9,
+   "peak_frame": 11233,
+   "peak_ms": 374807.8,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 997.0,
+    "y": 488.5
+   },
+   "measures": {
+    "peak_speed": 12.43,
+    "extension": 0.88,
+    "toward": 0.8,
+    "distance": 2.53,
+    "duration_s": 0.133,
+    "head_jolt": 0.177,
+    "impact": 0.0,
+    "zone_gap": 0.0,
+    "guard_gap": -0.2,
+    "head_snap": 0.0
+   },
+   "confidence": 0.856,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.5,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "guard_contact"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-b-11242",
+   "type": "punch",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 11239,
+   "end_frame": 11243,
+   "start_ms": 375008.0,
+   "end_ms": 375141.4,
+   "peak_frame": 11242,
+   "peak_ms": 375108.1,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 770.0,
+    "y": 431.7
+   },
+   "measures": {
+    "peak_speed": 12.35,
+    "extension": 0.74,
+    "toward": 0.94,
+    "distance": 1.66,
+    "duration_s": 0.133,
+    "head_jolt": 0.092,
+    "impact": 0.0,
+    "zone_gap": 0.167,
+    "guard_gap": -0.021
+   },
+   "confidence": 0.735,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 0.98,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-11242",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 11241,
+   "end_frame": 11245,
+   "start_ms": 375074.7,
+   "end_ms": 375208.2,
+   "peak_frame": 11242,
+   "peak_ms": 375108.1,
+   "limb": "right_hand",
+   "possible_contact": false,
+   "location": {
+    "x": 808.4,
+    "y": 268.1
+   },
+   "measures": {
+    "peak_speed": 21.28,
+    "extension": 0.86,
+    "toward": 0.99,
+    "distance": 1.77,
+    "duration_s": 0.133,
+    "zone_gap": -0.153,
+    "guard_gap": 0.056,
+    "body_push": 0.0
+   },
+   "confidence": 0.779,
+   "target_zone": "body",
+   "outcome": "blocked",
+   "outcome_confidence": 0.5,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "guard_contact"
+   ],
+   "attribution_confidence": 0.967,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-11253",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 11250,
+   "end_frame": 11257,
+   "start_ms": 375375.0,
+   "end_ms": 375608.6,
+   "peak_frame": 11253,
+   "peak_ms": 375475.1,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 850.9,
+    "y": 496.1
+   },
+   "measures": {
+    "peak_speed": 12.21,
+    "extension": 0.84,
+    "toward": 0.73,
+    "distance": 1.77,
+    "duration_s": 0.234,
+    "head_jolt": 0.146,
+    "impact": 0.0,
+    "zone_gap": -0.227,
+    "guard_gap": -0.094,
+    "body_push": 1.094
+   },
+   "confidence": 0.782,
+   "target_zone": "body",
+   "outcome": "blocked",
+   "outcome_confidence": 0.5,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "guard_contact"
+   ],
+   "attribution_confidence": 0.941,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-11257",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 11255,
+   "end_frame": 11262,
+   "start_ms": 375541.8,
+   "end_ms": 375775.4,
+   "peak_frame": 11257,
+   "peak_ms": 375608.6,
+   "limb": "right_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 785.3,
+    "y": 268.2
+   },
+   "measures": {
+    "peak_speed": 7.49,
+    "extension": 1.12,
+    "toward": 1.0,
+    "distance": 1.99,
+    "duration_s": 0.234,
+    "head_jolt": 0.0,
+    "impact": 0.0,
+    "zone_gap": -0.19,
+    "guard_gap": -0.168,
+    "head_snap": 0.0
+   },
+   "confidence": 0.775,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.5,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "guard_contact"
+   ],
+   "attribution_confidence": 0.922,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-b-11309",
+   "type": "punch",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 11308,
+   "end_frame": 11312,
+   "start_ms": 377310.3,
+   "end_ms": 377443.7,
+   "peak_frame": 11309,
+   "peak_ms": 377343.6,
+   "limb": "right_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 756.6,
+    "y": 415.0
+   },
+   "measures": {
+    "peak_speed": 11.31,
+    "extension": 0.89,
+    "toward": 0.96,
+    "distance": 2.71,
+    "duration_s": 0.133,
+    "head_jolt": 0.0,
+    "impact": 0.0,
+    "zone_gap": 0.291,
+    "guard_gap": 0.001
+   },
+   "confidence": 0.878,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 0.987,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-11361",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 11361,
+   "end_frame": 11365,
+   "start_ms": 379078.7,
+   "end_ms": 379212.2,
+   "peak_frame": 11361,
+   "peak_ms": 379078.7,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 1108.7,
+    "y": 309.7
+   },
+   "measures": {
+    "peak_speed": 6.72,
+    "extension": 0.78,
+    "toward": 0.99,
+    "distance": 1.87,
+    "duration_s": 0.133,
+    "head_jolt": 0.104,
+    "impact": 0.0,
+    "zone_gap": -0.113,
+    "guard_gap": 0.266,
+    "head_snap": 0.0
+   },
+   "confidence": 0.637,
+   "target_zone": "head",
+   "outcome": "unknown",
+   "outcome_confidence": null,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact"
+   ],
+   "attribution_confidence": 0.92,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-11370",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 11369,
+   "end_frame": 11374,
+   "start_ms": 379345.6,
+   "end_ms": 379512.5,
+   "peak_frame": 11370,
+   "peak_ms": 379379.0,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 1191.1,
+    "y": 430.1
+   },
+   "measures": {
+    "peak_speed": 8.5,
+    "extension": 0.72,
+    "toward": 0.58,
+    "distance": 1.95,
+    "duration_s": 0.167,
+    "head_jolt": 0.0,
+    "impact": 0.0,
+    "zone_gap": -0.058,
+    "guard_gap": 0.342,
+    "head_snap": 0.0
+   },
+   "confidence": 0.523,
+   "target_zone": "head",
+   "outcome": "unknown",
+   "outcome_confidence": null,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact"
+   ],
+   "attribution_confidence": 0.908,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-b-11417",
+   "type": "punch",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 11414,
+   "end_frame": 11418,
+   "start_ms": 380847.1,
+   "end_ms": 380980.6,
+   "peak_frame": 11417,
+   "peak_ms": 380947.2,
+   "limb": "right_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 932.0,
+    "y": 247.4
+   },
+   "measures": {
+    "peak_speed": 9.05,
+    "extension": 0.9,
+    "toward": 0.99,
+    "distance": 2.21,
+    "duration_s": 0.133,
+    "zone_gap": 0.231,
+    "guard_gap": -0.084
+   },
+   "confidence": 0.819,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-11430",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 11428,
+   "end_frame": 11432,
+   "start_ms": 381314.3,
+   "end_ms": 381447.7,
+   "peak_frame": 11430,
+   "peak_ms": 381381.0,
+   "limb": "left_hand",
+   "possible_contact": false,
+   "location": {
+    "x": 1034.4,
+    "y": 266.5
+   },
+   "measures": {
+    "peak_speed": 8.79,
+    "extension": 0.84,
+    "toward": 1.0,
+    "distance": 1.94,
+    "duration_s": 0.133,
+    "zone_gap": -0.03,
+    "guard_gap": 0.076,
+    "head_snap": 0.0
+   },
+   "confidence": 0.727,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.5,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "guard_contact"
+   ],
+   "attribution_confidence": 0.95,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-11441",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 11436,
+   "end_frame": 11442,
+   "start_ms": 381581.2,
+   "end_ms": 381781.4,
+   "peak_frame": 11441,
+   "peak_ms": 381748.0,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 1182.4,
+    "y": 521.1
+   },
+   "measures": {
+    "peak_speed": 11.73,
+    "extension": 0.72,
+    "toward": 0.74,
+    "distance": 1.58,
+    "duration_s": 0.2,
+    "head_jolt": 0.0,
+    "impact": 0.0,
+    "zone_gap": -0.112,
+    "guard_gap": 0.016,
+    "body_push": 1.263
+   },
+   "confidence": 0.662,
+   "target_zone": "body",
+   "outcome": "blocked",
+   "outcome_confidence": 0.5,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "guard_contact"
+   ],
+   "attribution_confidence": 0.986,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-b-11443",
+   "type": "punch",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 11442,
+   "end_frame": 11444,
+   "start_ms": 381781.4,
+   "end_ms": 381848.1,
+   "peak_frame": 11443,
+   "peak_ms": 381814.8,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 1183.6,
+    "y": 396.4
+   },
+   "measures": {
+    "peak_speed": 6.95,
+    "extension": 0.75,
+    "toward": 1.0,
+    "distance": 1.71,
+    "duration_s": 0.067,
+    "zone_gap": 0.159,
+    "guard_gap": -0.148
+   },
+   "confidence": 0.483,
+   "target_zone": "body",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 0.655,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-b-11458",
+   "type": "punch",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 11458,
+   "end_frame": 11461,
+   "start_ms": 382315.3,
+   "end_ms": 382415.4,
+   "peak_frame": 11458,
+   "peak_ms": 382315.3,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 1262.0,
+    "y": 333.0
+   },
+   "measures": {
+    "peak_speed": 6.17,
+    "extension": 0.56,
+    "toward": 0.96,
+    "distance": 1.81,
+    "duration_s": 0.1,
+    "zone_gap": -0.292,
+    "guard_gap": -0.042,
+    "body_push": 0.0
+   },
+   "confidence": 0.479,
+   "target_zone": "body",
+   "outcome": "blocked",
+   "outcome_confidence": 0.5,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "guard_contact"
+   ],
+   "attribution_confidence": 0.641,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-11483",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 11480,
+   "end_frame": 11484,
+   "start_ms": 383049.3,
+   "end_ms": 383182.8,
+   "peak_frame": 11483,
+   "peak_ms": 383149.4,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 971.6,
+    "y": 236.3
+   },
+   "measures": {
+    "peak_speed": 6.53,
+    "extension": 0.75,
+    "toward": 1.0,
+    "distance": 2.06,
+    "duration_s": 0.133,
+    "head_jolt": 0.0,
+    "impact": 0.0,
+    "zone_gap": -0.26,
+    "guard_gap": 0.057,
+    "body_push": 0.0
+   },
+   "confidence": 0.569,
+   "target_zone": "body",
+   "outcome": "blocked",
+   "outcome_confidence": 0.5,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "guard_contact"
+   ],
+   "attribution_confidence": 0.85,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-b-11504",
+   "type": "punch",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 11504,
+   "end_frame": 11505,
+   "start_ms": 383850.1,
+   "end_ms": 383883.5,
+   "peak_frame": 11504,
+   "peak_ms": 383850.1,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 1070.1,
+    "y": 278.4
+   },
+   "measures": {
+    "peak_speed": 7.58,
+    "extension": 0.83,
+    "toward": 1.0,
+    "distance": 2.17,
+    "duration_s": 0.033,
+    "head_jolt": 0.0,
+    "impact": 0.0,
+    "zone_gap": 0.094,
+    "guard_gap": -0.174,
+    "body_push": 1.255
+   },
+   "confidence": 0.681,
+   "target_zone": "body",
+   "outcome": "blocked",
+   "outcome_confidence": 0.5,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "guard_contact"
+   ],
+   "attribution_confidence": 0.976,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-b-11574",
+   "type": "punch",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 11573,
+   "end_frame": 11578,
+   "start_ms": 386152.4,
+   "end_ms": 386319.3,
+   "peak_frame": 11574,
+   "peak_ms": 386185.8,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 481.8,
+    "y": 625.9
+   },
+   "measures": {
+    "peak_speed": 14.15,
+    "extension": 1.05,
+    "toward": 1.0,
+    "distance": 1.56,
+    "duration_s": 0.167,
+    "zone_gap": 0.143,
+    "guard_gap": -0.049
+   },
+   "confidence": 0.95,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 0.791,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-11728",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 11727,
+   "end_frame": 11732,
+   "start_ms": 391290.9,
+   "end_ms": 391457.7,
+   "peak_frame": 11728,
+   "peak_ms": 391324.3,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 1038.6,
+    "y": 536.1
+   },
+   "measures": {
+    "peak_speed": 8.15,
+    "extension": 0.68,
+    "toward": 0.98,
+    "distance": 2.72,
+    "duration_s": 0.167,
+    "head_jolt": 0.224,
+    "impact": 0.0,
+    "zone_gap": 0.404,
+    "guard_gap": -0.204
+   },
+   "confidence": 0.68,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-b-11730",
+   "type": "punch",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 11728,
+   "end_frame": 11731,
+   "start_ms": 391324.3,
+   "end_ms": 391424.4,
+   "peak_frame": 11730,
+   "peak_ms": 391391.0,
+   "limb": "left_hand",
+   "possible_contact": false,
+   "location": {
+    "x": 1242.0,
+    "y": 440.7
+   },
+   "measures": {
+    "peak_speed": 7.91,
+    "extension": 0.94,
+    "toward": 0.99,
+    "distance": 2.58,
+    "duration_s": 0.1,
+    "zone_gap": 0.114,
+    "guard_gap": -0.177
+   },
+   "confidence": 0.789,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-11734",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 11734,
+   "end_frame": 11737,
+   "start_ms": 391524.5,
+   "end_ms": 391624.6,
+   "peak_frame": 11734,
+   "peak_ms": 391524.5,
+   "limb": "right_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 1051.5,
+    "y": 822.7
+   },
+   "measures": {
+    "peak_speed": 16.82,
+    "extension": 0.86,
+    "toward": 0.97,
+    "distance": 2.31,
+    "duration_s": 0.1,
+    "head_jolt": 0.0,
+    "impact": 0.0,
+    "zone_gap": 0.057,
+    "guard_gap": -0.073,
+    "head_snap": 0.14
+   },
+   "confidence": 0.884,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.5,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "guard_contact"
+   ],
+   "attribution_confidence": 0.925,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-b-11857",
+   "type": "punch",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 11853,
+   "end_frame": 11862,
+   "start_ms": 395495.1,
+   "end_ms": 395795.4,
+   "peak_frame": 11857,
+   "peak_ms": 395628.6,
+   "limb": "left_hand",
+   "possible_contact": false,
+   "location": {
+    "x": 1013.7,
+    "y": 573.5
+   },
+   "measures": {
+    "peak_speed": 8.55,
+    "extension": 0.75,
+    "toward": 0.81,
+    "distance": 1.91,
+    "duration_s": 0.3,
+    "zone_gap": 0.883,
+    "guard_gap": 0.439
+   },
+   "confidence": 0.666,
+   "target_zone": "head",
+   "outcome": "missed",
+   "outcome_confidence": 0.662,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "no_reach"
+   ],
+   "attribution_confidence": 0.923,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-b-11893",
+   "type": "punch",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 11893,
+   "end_frame": 11895,
+   "start_ms": 396829.8,
+   "end_ms": 396896.5,
+   "peak_frame": 11893,
+   "peak_ms": 396829.8,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 640.2,
+    "y": 348.4
+   },
+   "measures": {
+    "peak_speed": 6.63,
+    "extension": 0.62,
+    "toward": 0.99,
+    "distance": 1.02,
+    "duration_s": 0.067,
+    "head_jolt": 0.0,
+    "impact": 0.0,
+    "zone_gap": -0.105,
+    "guard_gap": -0.034,
+    "head_snap": 0.0
+   },
+   "confidence": 0.545,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.5,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "guard_contact"
+   ],
+   "attribution_confidence": 0.933,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-11982",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 11982,
+   "end_frame": 11987,
+   "start_ms": 399799.4,
+   "end_ms": 399966.2,
+   "peak_frame": 11982,
+   "peak_ms": 399799.4,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 702.8,
+    "y": 461.5
+   },
+   "measures": {
+    "peak_speed": 7.53,
+    "extension": 0.77,
+    "toward": 1.0,
+    "distance": 2.44,
+    "duration_s": 0.167,
+    "head_jolt": 0.0,
+    "impact": 0.0,
+    "zone_gap": -0.001,
+    "guard_gap": -0.103,
+    "head_snap": 0.0
+   },
+   "confidence": 0.672,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.5,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "guard_contact",
+    "identity_inferred"
+   ],
+   "attribution_confidence": 0.4,
+   "attribution_uncertain": true,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-12197",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 12196,
+   "end_frame": 12197,
+   "start_ms": 406939.9,
+   "end_ms": 406973.2,
+   "peak_frame": 12197,
+   "peak_ms": 406973.2,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 961.7,
+    "y": 344.9
+   },
+   "measures": {
+    "peak_speed": 10.22,
+    "extension": 0.77,
+    "toward": 1.0,
+    "distance": 2.24,
+    "duration_s": 0.033,
+    "head_jolt": 0.076,
+    "impact": 0.0,
+    "zone_gap": -0.271,
+    "guard_gap": -0.08,
+    "body_push": 0.0
+   },
+   "confidence": 0.796,
+   "target_zone": "body",
+   "outcome": "blocked",
+   "outcome_confidence": 0.5,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "guard_contact"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-b-12200",
+   "type": "punch",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 12200,
+   "end_frame": 12201,
+   "start_ms": 407073.3,
+   "end_ms": 407106.7,
+   "peak_frame": 12200,
+   "peak_ms": 407073.3,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 736.9,
+    "y": 336.3
+   },
+   "measures": {
+    "peak_speed": 20.1,
+    "extension": 0.87,
+    "toward": 0.99,
+    "distance": 2.12,
+    "duration_s": 0.033,
+    "head_jolt": 0.105,
+    "impact": 0.0,
+    "zone_gap": -0.229,
+    "guard_gap": 0.141,
+    "head_snap": 0.0
+   },
+   "confidence": 0.859,
+   "target_zone": "head",
+   "outcome": "unknown",
+   "outcome_confidence": null,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact"
+   ],
+   "attribution_confidence": 0.9,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-12206",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 12204,
+   "end_frame": 12209,
+   "start_ms": 407206.8,
+   "end_ms": 407373.6,
+   "peak_frame": 12206,
+   "peak_ms": 407273.5,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 907.0,
+    "y": 458.1
+   },
+   "measures": {
+    "peak_speed": 7.91,
+    "extension": 0.72,
+    "toward": 0.83,
+    "distance": 1.98,
+    "duration_s": 0.167,
+    "zone_gap": -0.007,
+    "guard_gap": 0.549,
+    "body_push": 0.0
+   },
+   "confidence": 0.591,
+   "target_zone": "body",
+   "outcome": "unknown",
+   "outcome_confidence": null,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-12215",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 12213,
+   "end_frame": 12220,
+   "start_ms": 407507.1,
+   "end_ms": 407740.7,
+   "peak_frame": 12215,
+   "peak_ms": 407573.8,
+   "limb": "right_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 858.7,
+    "y": 394.8
+   },
+   "measures": {
+    "peak_speed": 6.23,
+    "extension": 0.67,
+    "toward": 0.52,
+    "distance": 1.41,
+    "duration_s": 0.234,
+    "zone_gap": -0.192,
+    "guard_gap": -0.152,
+    "head_snap": 0.116
+   },
+   "confidence": 0.409,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.5,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "guard_contact"
+   ],
+   "attribution_confidence": 0.927,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-12411",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 12406,
+   "end_frame": 12414,
+   "start_ms": 413946.9,
+   "end_ms": 414213.8,
+   "peak_frame": 12411,
+   "peak_ms": 414113.7,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 976.6,
+    "y": 335.9
+   },
+   "measures": {
+    "peak_speed": 10.58,
+    "extension": 0.62,
+    "toward": 0.93,
+    "distance": 1.34,
+    "duration_s": 0.267,
+    "zone_gap": -0.169,
+    "guard_gap": 0.268,
+    "head_snap": 0.14
+   },
+   "confidence": 0.598,
+   "target_zone": "head",
+   "outcome": "unknown",
+   "outcome_confidence": null,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact"
+   ],
+   "attribution_confidence": 0.922,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "takedown_attempt-b-12433",
+   "type": "takedown_attempt",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 12424,
+   "end_frame": 12439,
+   "start_ms": 414547.5,
+   "end_ms": 415048.0,
+   "peak_frame": 12433,
+   "peak_ms": 414847.8,
+   "limb": null,
+   "possible_contact": false,
+   "location": null,
+   "measures": {
+    "seconds": 0.53,
+    "drop": 1.08
+   },
+   "confidence": 0.353,
+   "target_zone": null,
+   "outcome": null,
+   "outcome_confidence": null,
+   "significant": null,
+   "phase": null,
+   "brief": null,
+   "evidence": [
+    "level_change",
+    "close_contact"
+   ],
+   "attribution_confidence": 0.944,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-12427",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 12426,
+   "end_frame": 12428,
+   "start_ms": 414614.2,
+   "end_ms": 414680.9,
+   "peak_frame": 12427,
+   "peak_ms": 414647.6,
+   "limb": "right_hand",
+   "possible_contact": false,
+   "location": {
+    "x": 911.1,
+    "y": 310.6
+   },
+   "measures": {
+    "peak_speed": 11.15,
+    "extension": 0.71,
+    "toward": 1.0,
+    "distance": 1.14,
+    "duration_s": 0.067,
+    "zone_gap": 0.205,
+    "guard_gap": 0.616
+   },
+   "confidence": 0.71,
+   "target_zone": "body",
+   "outcome": "unknown",
+   "outcome_confidence": null,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [],
+   "attribution_confidence": 0.933,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-b-12491",
+   "type": "punch",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 12490,
+   "end_frame": 12492,
+   "start_ms": 416749.7,
+   "end_ms": 416816.4,
+   "peak_frame": 12491,
+   "peak_ms": 416783.0,
+   "limb": "right_hand",
+   "possible_contact": false,
+   "location": {
+    "x": 876.1,
+    "y": 396.9
+   },
+   "measures": {
+    "peak_speed": 6.27,
+    "extension": 0.59,
+    "toward": 0.96,
+    "distance": 2.48,
+    "duration_s": 0.067,
+    "zone_gap": 0.731,
+    "guard_gap": -0.198
+   },
+   "confidence": 0.557,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-12508",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 12505,
+   "end_frame": 12509,
+   "start_ms": 417250.2,
+   "end_ms": 417383.6,
+   "peak_frame": 12508,
+   "peak_ms": 417350.3,
+   "limb": "left_hand",
+   "possible_contact": false,
+   "location": {
+    "x": 1104.5,
+    "y": 328.6
+   },
+   "measures": {
+    "peak_speed": 14.07,
+    "extension": 0.73,
+    "toward": 1.0,
+    "distance": 2.59,
+    "duration_s": 0.133,
+    "zone_gap": -0.049,
+    "guard_gap": 0.193,
+    "head_snap": 0.172
+   },
+   "confidence": 0.846,
+   "target_zone": "head",
+   "outcome": "landed",
+   "outcome_confidence": 0.551,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "head_snap"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-b-12670",
+   "type": "punch",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 12669,
+   "end_frame": 12673,
+   "start_ms": 422722.3,
+   "end_ms": 422855.8,
+   "peak_frame": 12670,
+   "peak_ms": 422755.7,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 887.4,
+    "y": 230.5
+   },
+   "measures": {
+    "peak_speed": 9.43,
+    "extension": 0.71,
+    "toward": 0.97,
+    "distance": 1.99,
+    "duration_s": 0.133,
+    "zone_gap": 0.026,
+    "guard_gap": -0.022,
+    "head_snap": 0.034
+   },
+   "confidence": 0.686,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.5,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "guard_contact"
+   ],
+   "attribution_confidence": 0.976,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-12673",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 12670,
+   "end_frame": 12674,
+   "start_ms": 422755.7,
+   "end_ms": 422889.1,
+   "peak_frame": 12673,
+   "peak_ms": 422855.8,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 908.4,
+    "y": 230.1
+   },
+   "measures": {
+    "peak_speed": 6.82,
+    "extension": 0.79,
+    "toward": 1.0,
+    "distance": 1.76,
+    "duration_s": 0.133,
+    "head_jolt": 0.087,
+    "impact": 0.0,
+    "zone_gap": -0.243,
+    "guard_gap": -0.147,
+    "body_push": 0.0
+   },
+   "confidence": 0.624,
+   "target_zone": "body",
+   "outcome": "blocked",
+   "outcome_confidence": 0.5,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "guard_contact"
+   ],
+   "attribution_confidence": 0.98,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "hidden_grappling-x-12806",
+   "type": "hidden_grappling",
+   "actor": null,
+   "target": null,
+   "start_frame": 12806,
+   "end_frame": 14203,
+   "start_ms": 427293.5,
+   "end_ms": 473906.8,
+   "peak_frame": null,
+   "peak_ms": null,
+   "limb": null,
+   "possible_contact": false,
+   "location": null,
+   "measures": {
+    "seconds": 30.8,
+    "seen_down_s": 21.69,
+    "red_seen_s": 27.33,
+    "blue_seen_s": 1.9,
+    "contact_distance": 1.21
+   },
+   "confidence": 0.291,
+   "target_zone": null,
+   "outcome": null,
+   "outcome_confidence": null,
+   "significant": null,
+   "phase": null,
+   "brief": null,
+   "evidence": [
+    "opponent_hidden",
+    "close_contact"
+   ],
+   "attribution_confidence": 0.854,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "hidden_grappling-x-15885",
+   "type": "hidden_grappling",
+   "actor": null,
+   "target": null,
+   "start_frame": 15885,
+   "end_frame": 16274,
+   "start_ms": 530029.5,
+   "end_ms": 543009.1,
+   "peak_frame": null,
+   "peak_ms": null,
+   "limb": null,
+   "possible_contact": false,
+   "location": null,
+   "measures": {
+    "seconds": 10.88,
+    "seen_down_s": 10.88,
+    "red_seen_s": 9.01,
+    "blue_seen_s": 0.0
+   },
+   "confidence": 0.297,
+   "target_zone": null,
+   "outcome": null,
+   "outcome_confidence": null,
+   "significant": null,
+   "phase": null,
+   "brief": null,
+   "evidence": [
+    "opponent_hidden"
+   ],
+   "attribution_confidence": 0.928,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "hidden_grappling-x-17096",
+   "type": "hidden_grappling",
+   "actor": null,
+   "target": null,
+   "start_frame": 17096,
+   "end_frame": 17961,
+   "start_ms": 570436.5,
+   "end_ms": 599298.7,
+   "peak_frame": null,
+   "peak_ms": null,
+   "limb": null,
+   "possible_contact": false,
+   "location": null,
+   "measures": {
+    "seconds": 12.58,
+    "seen_down_s": 12.58,
+    "red_seen_s": 12.28,
+    "blue_seen_s": 0.0
+   },
+   "confidence": 0.314,
+   "target_zone": null,
+   "outcome": null,
+   "outcome_confidence": null,
+   "significant": null,
+   "phase": null,
+   "brief": null,
+   "evidence": [
+    "opponent_hidden"
+   ],
+   "attribution_confidence": 0.909,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-18256",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 18253,
+   "end_frame": 18257,
+   "start_ms": 609041.8,
+   "end_ms": 609175.2,
+   "peak_frame": 18256,
+   "peak_ms": 609141.9,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 989.3,
+    "y": 362.2
+   },
+   "measures": {
+    "peak_speed": 10.77,
+    "extension": 0.85,
+    "toward": 0.99,
+    "distance": 2.43,
+    "duration_s": 0.133,
+    "zone_gap": 0.083,
+    "guard_gap": -0.158,
+    "head_snap": 0.015
+   },
+   "confidence": 0.869,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.5,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "guard_contact",
+    "identity_inferred"
+   ],
+   "attribution_confidence": 0.4,
+   "attribution_uncertain": true,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "clinch-x-18481",
+   "type": "clinch",
+   "actor": null,
+   "target": null,
+   "start_frame": 18481,
+   "end_frame": 18559,
+   "start_ms": 616649.4,
+   "end_ms": 619252.0,
+   "peak_frame": null,
+   "peak_ms": null,
+   "limb": null,
+   "possible_contact": false,
+   "location": null,
+   "measures": {
+    "seconds": 2.64,
+    "red_control_s": 0.0,
+    "blue_control_s": 0.0
+   },
+   "confidence": 0.6,
+   "target_zone": null,
+   "outcome": null,
+   "outcome_confidence": null,
+   "significant": null,
+   "phase": null,
+   "brief": null,
+   "evidence": [],
+   "attribution_confidence": 0.421,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "hidden_grappling-x-18560",
+   "type": "hidden_grappling",
+   "actor": null,
+   "target": null,
+   "start_frame": 18560,
+   "end_frame": 19376,
+   "start_ms": 619285.3,
+   "end_ms": 646512.5,
+   "peak_frame": null,
+   "peak_ms": null,
+   "limb": null,
+   "possible_contact": false,
+   "location": null,
+   "measures": {
+    "seconds": 21.99,
+    "seen_down_s": 17.58,
+    "red_seen_s": 21.49,
+    "blue_seen_s": 0.0,
+    "contact_distance": 0.0
+   },
+   "confidence": 0.325,
+   "target_zone": null,
+   "outcome": null,
+   "outcome_confidence": null,
+   "significant": null,
+   "phase": null,
+   "brief": null,
+   "evidence": [
+    "opponent_hidden",
+    "close_contact"
+   ],
+   "attribution_confidence": 0.939,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-19521",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 19520,
+   "end_frame": 19524,
+   "start_ms": 651317.3,
+   "end_ms": 651450.8,
+   "peak_frame": 19521,
+   "peak_ms": 651350.7,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 1192.3,
+    "y": 305.9
+   },
+   "measures": {
+    "peak_speed": 11.55,
+    "extension": 1.05,
+    "toward": 0.9,
+    "distance": 2.27,
+    "duration_s": 0.133,
+    "head_jolt": 0.001,
+    "impact": 0.0,
+    "zone_gap": -0.202,
+    "guard_gap": 0.141,
+    "body_push": 0.863
+   },
+   "confidence": 0.935,
+   "target_zone": "body",
+   "outcome": "unknown",
+   "outcome_confidence": null,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact"
+   ],
+   "attribution_confidence": 0.94,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-b-19777",
+   "type": "punch",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 19776,
+   "end_frame": 19784,
+   "start_ms": 659859.2,
+   "end_ms": 660126.1,
+   "peak_frame": 19777,
+   "peak_ms": 659892.6,
+   "limb": "left_hand",
+   "possible_contact": false,
+   "location": {
+    "x": 931.6,
+    "y": 579.6
+   },
+   "measures": {
+    "peak_speed": 10.05,
+    "extension": 0.61,
+    "toward": 0.78,
+    "distance": 2.61,
+    "duration_s": 0.267,
+    "zone_gap": 1.266,
+    "guard_gap": 0.216
+   },
+   "confidence": 0.616,
+   "target_zone": "head",
+   "outcome": "unknown",
+   "outcome_confidence": null,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "kick-b-19844",
+   "type": "kick",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 19840,
+   "end_frame": 19847,
+   "start_ms": 661994.7,
+   "end_ms": 662228.2,
+   "peak_frame": 19844,
+   "peak_ms": 662128.1,
+   "limb": "right_foot",
+   "possible_contact": true,
+   "location": {
+    "x": 875.2,
+    "y": 664.0
+   },
+   "measures": {
+    "peak_speed": 17.36,
+    "extension": 0.88,
+    "toward": 0.9,
+    "raise": 0.73,
+    "distance": 2.4,
+    "duration_s": 0.234,
+    "head_jolt": 0.0,
+    "impact": 0.0,
+    "zone_gap": -0.116,
+    "guard_gap": -0.094,
+    "leg_buckle": 0.49
+   },
+   "confidence": 0.845,
+   "target_zone": "leg",
+   "outcome": "unknown",
+   "outcome_confidence": null,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact"
+   ],
+   "attribution_confidence": 0.953,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-19920",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 19919,
+   "end_frame": 19921,
+   "start_ms": 664630.6,
+   "end_ms": 664697.4,
+   "peak_frame": 19920,
+   "peak_ms": 664664.0,
+   "limb": "left_hand",
+   "possible_contact": false,
+   "location": {
+    "x": 978.2,
+    "y": 362.3
+   },
+   "measures": {
+    "peak_speed": 6.04,
+    "extension": 0.66,
+    "toward": 0.99,
+    "distance": 2.76,
+    "duration_s": 0.067,
+    "zone_gap": 0.14,
+    "guard_gap": 0.114
+   },
+   "confidence": 0.592,
+   "target_zone": "head",
+   "outcome": "unknown",
+   "outcome_confidence": null,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-b-19937",
+   "type": "punch",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 19936,
+   "end_frame": 19937,
+   "start_ms": 665197.9,
+   "end_ms": 665231.2,
+   "peak_frame": 19937,
+   "peak_ms": 665231.2,
+   "limb": "right_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 997.7,
+    "y": 337.1
+   },
+   "measures": {
+    "peak_speed": 9.79,
+    "extension": 0.68,
+    "toward": 1.0,
+    "distance": 2.17,
+    "duration_s": 0.033,
+    "head_jolt": 0.0,
+    "impact": 0.0,
+    "zone_gap": 0.757,
+    "guard_gap": -0.217
+   },
+   "confidence": 0.697,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-19939",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 19938,
+   "end_frame": 19940,
+   "start_ms": 665264.6,
+   "end_ms": 665331.3,
+   "peak_frame": 19939,
+   "peak_ms": 665298.0,
+   "limb": "left_hand",
+   "possible_contact": false,
+   "location": {
+    "x": 908.7,
+    "y": 315.8
+   },
+   "measures": {
+    "peak_speed": 6.8,
+    "extension": 0.64,
+    "toward": 0.99,
+    "distance": 2.73,
+    "duration_s": 0.067,
+    "zone_gap": 0.267,
+    "guard_gap": -0.21
+   },
+   "confidence": 0.611,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-19959",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 19958,
+   "end_frame": 19959,
+   "start_ms": 665931.9,
+   "end_ms": 665965.3,
+   "peak_frame": 19959,
+   "peak_ms": 665965.3,
+   "limb": "left_hand",
+   "possible_contact": false,
+   "location": {
+    "x": 962.4,
+    "y": 271.5
+   },
+   "measures": {
+    "peak_speed": 6.23,
+    "extension": 0.62,
+    "toward": 1.0,
+    "distance": 2.8,
+    "duration_s": 0.033,
+    "zone_gap": 0.225,
+    "guard_gap": -0.151
+   },
+   "confidence": 0.586,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-19980",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 19979,
+   "end_frame": 19982,
+   "start_ms": 666632.6,
+   "end_ms": 666732.7,
+   "peak_frame": 19980,
+   "peak_ms": 666666.0,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 906.7,
+    "y": 401.3
+   },
+   "measures": {
+    "peak_speed": 9.44,
+    "extension": 0.59,
+    "toward": 0.57,
+    "distance": 2.65,
+    "duration_s": 0.1,
+    "head_jolt": 0.032,
+    "impact": 0.0,
+    "zone_gap": 1.085,
+    "guard_gap": 0.287
+   },
+   "confidence": 0.529,
+   "target_zone": "body",
+   "outcome": "unknown",
+   "outcome_confidence": null,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-20033",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 20031,
+   "end_frame": 20034,
+   "start_ms": 668367.7,
+   "end_ms": 668467.8,
+   "peak_frame": 20033,
+   "peak_ms": 668434.4,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 1146.6,
+    "y": 277.5
+   },
+   "measures": {
+    "peak_speed": 6.73,
+    "extension": 0.88,
+    "toward": 1.0,
+    "distance": 2.65,
+    "duration_s": 0.1,
+    "head_jolt": 0.047,
+    "impact": 0.0,
+    "zone_gap": 0.141,
+    "guard_gap": -0.217
+   },
+   "confidence": 0.718,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-20042",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 20041,
+   "end_frame": 20044,
+   "start_ms": 668701.4,
+   "end_ms": 668801.5,
+   "peak_frame": 20042,
+   "peak_ms": 668734.7,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 967.9,
+    "y": 275.5
+   },
+   "measures": {
+    "peak_speed": 12.5,
+    "extension": 0.92,
+    "toward": 0.98,
+    "distance": 2.24,
+    "duration_s": 0.1,
+    "head_jolt": 0.114,
+    "impact": 0.0,
+    "zone_gap": -0.116,
+    "guard_gap": 0.159,
+    "body_push": 0.0
+   },
+   "confidence": 0.935,
+   "target_zone": "body",
+   "outcome": "unknown",
+   "outcome_confidence": null,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact"
+   ],
+   "attribution_confidence": 0.95,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-b-20373",
+   "type": "punch",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 20369,
+   "end_frame": 20374,
+   "start_ms": 679645.6,
+   "end_ms": 679812.5,
+   "peak_frame": 20373,
+   "peak_ms": 679779.1,
+   "limb": "right_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 958.5,
+    "y": 387.9
+   },
+   "measures": {
+    "peak_speed": 8.95,
+    "extension": 0.94,
+    "toward": 1.0,
+    "distance": 2.31,
+    "duration_s": 0.167,
+    "head_jolt": 0.007,
+    "impact": 0.0,
+    "zone_gap": 0.404,
+    "guard_gap": -0.216
+   },
+   "confidence": 0.823,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-20415",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 20414,
+   "end_frame": 20418,
+   "start_ms": 681147.1,
+   "end_ms": 681280.6,
+   "peak_frame": 20415,
+   "peak_ms": 681180.5,
+   "limb": "left_hand",
+   "possible_contact": false,
+   "location": {
+    "x": 905.2,
+    "y": 441.7
+   },
+   "measures": {
+    "peak_speed": 7.39,
+    "extension": 0.67,
+    "toward": 0.81,
+    "distance": 2.15,
+    "duration_s": 0.133,
+    "zone_gap": 0.285,
+    "guard_gap": -0.004
+   },
+   "confidence": 0.544,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 0.739,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-20463",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 20463,
+   "end_frame": 20468,
+   "start_ms": 682782.1,
+   "end_ms": 682948.9,
+   "peak_frame": 20463,
+   "peak_ms": 682782.1,
+   "limb": "left_hand",
+   "possible_contact": false,
+   "location": {
+    "x": 906.2,
+    "y": 330.2
+   },
+   "measures": {
+    "peak_speed": 6.09,
+    "extension": 0.65,
+    "toward": 0.88,
+    "distance": 0.72,
+    "duration_s": 0.167,
+    "zone_gap": -0.08,
+    "guard_gap": 0.434,
+    "head_snap": 0.024
+   },
+   "confidence": 0.535,
+   "target_zone": "head",
+   "outcome": "unknown",
+   "outcome_confidence": null,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact"
+   ],
+   "attribution_confidence": 0.875,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-20622",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 20621,
+   "end_frame": 20626,
+   "start_ms": 688054.0,
+   "end_ms": 688220.9,
+   "peak_frame": 20622,
+   "peak_ms": 688087.4,
+   "limb": "right_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 1047.6,
+    "y": 517.8
+   },
+   "measures": {
+    "peak_speed": 8.1,
+    "extension": 0.62,
+    "toward": 0.88,
+    "distance": 1.29,
+    "duration_s": 0.167,
+    "head_jolt": 0.228,
+    "impact": 0.0,
+    "zone_gap": -0.267,
+    "guard_gap": -0.082,
+    "body_push": 0.0
+   },
+   "confidence": 0.585,
+   "target_zone": "body",
+   "outcome": "blocked",
+   "outcome_confidence": 0.5,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "guard_contact"
+   ],
+   "attribution_confidence": 0.917,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-20649",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 20647,
+   "end_frame": 20652,
+   "start_ms": 688921.6,
+   "end_ms": 689088.4,
+   "peak_frame": 20649,
+   "peak_ms": 688988.3,
+   "limb": "right_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 1124.8,
+    "y": 393.7
+   },
+   "measures": {
+    "peak_speed": 10.16,
+    "extension": 0.93,
+    "toward": 1.0,
+    "distance": 1.38,
+    "duration_s": 0.167,
+    "head_jolt": 0.342,
+    "impact": 1.0,
+    "zone_gap": -0.239,
+    "guard_gap": -0.009,
+    "head_snap": 0.182
+   },
+   "confidence": 0.888,
+   "target_zone": "head",
+   "outcome": "landed",
+   "outcome_confidence": 0.488,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "head_snap"
+   ],
+   "attribution_confidence": 0.917,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-a-20705",
+   "type": "punch",
+   "actor": "fighter_a",
+   "target": "fighter_b",
+   "start_frame": 20704,
+   "end_frame": 20707,
+   "start_ms": 690823.5,
+   "end_ms": 690923.6,
+   "peak_frame": 20705,
+   "peak_ms": 690856.8,
+   "limb": "left_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 848.6,
+    "y": 378.7
+   },
+   "measures": {
+    "peak_speed": 12.34,
+    "extension": 0.99,
+    "toward": 0.95,
+    "distance": 2.47,
+    "duration_s": 0.1,
+    "head_jolt": 0.0,
+    "impact": 0.0,
+    "zone_gap": 0.111,
+    "guard_gap": -0.206
+   },
+   "confidence": 0.877,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.65,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "guard_contact"
+   ],
+   "attribution_confidence": 0.784,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "punch-b-20709",
+   "type": "punch",
+   "actor": "fighter_b",
+   "target": "fighter_a",
+   "start_frame": 20705,
+   "end_frame": 20709,
+   "start_ms": 690856.8,
+   "end_ms": 690990.3,
+   "peak_frame": 20709,
+   "peak_ms": 690990.3,
+   "limb": "right_hand",
+   "possible_contact": true,
+   "location": {
+    "x": 870.0,
+    "y": 336.4
+   },
+   "measures": {
+    "peak_speed": 9.91,
+    "extension": 0.81,
+    "toward": 1.0,
+    "distance": 1.86,
+    "duration_s": 0.133,
+    "head_jolt": 0.0,
+    "impact": 0.0,
+    "zone_gap": -0.149,
+    "guard_gap": -0.074,
+    "head_snap": 0.0
+   },
+   "confidence": 0.733,
+   "target_zone": "head",
+   "outcome": "blocked",
+   "outcome_confidence": 0.5,
+   "significant": true,
+   "phase": "distance",
+   "brief": null,
+   "evidence": [
+    "zone_contact",
+    "guard_contact"
+   ],
+   "attribution_confidence": 0.879,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "hidden_grappling-x-20771",
+   "type": "hidden_grappling",
+   "actor": null,
+   "target": null,
+   "start_frame": 20771,
+   "end_frame": 21789,
+   "start_ms": 693059.0,
+   "end_ms": 727026.3,
+   "peak_frame": null,
+   "peak_ms": null,
+   "limb": null,
+   "possible_contact": false,
+   "location": null,
+   "measures": {
+    "seconds": 12.71,
+    "seen_down_s": 7.57,
+    "red_seen_s": 11.14,
+    "blue_seen_s": 1.1,
+    "contact_distance": 1.89
+   },
+   "confidence": 0.321,
+   "target_zone": null,
+   "outcome": null,
+   "outcome_confidence": null,
+   "significant": null,
+   "phase": null,
+   "brief": null,
+   "evidence": [
+    "opponent_hidden",
+    "close_contact"
+   ],
+   "attribution_confidence": 0.933,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  },
+  {
+   "event_id": "stance_change-a-23023",
+   "type": "stance_change",
+   "actor": "fighter_a",
+   "target": null,
+   "start_frame": 23022,
+   "end_frame": 23023,
+   "start_ms": 768167.4,
+   "end_ms": 768200.8,
+   "peak_frame": 23023,
+   "peak_ms": 768200.8,
+   "limb": null,
+   "possible_contact": false,
+   "location": null,
+   "measures": {
+    "fall_s": 0.03,
+    "down_s": 0.5
+   },
+   "confidence": 0.6,
+   "target_zone": null,
+   "outcome": null,
+   "outcome_confidence": null,
+   "significant": null,
+   "phase": null,
+   "brief": null,
+   "evidence": [
+    "hip_drop"
+   ],
+   "attribution_confidence": 1.0,
+   "attribution_uncertain": false,
+   "data_origin": "measured",
+   "note": null,
+   "deleted": false,
+   "user_added": false,
+   "corrections": [],
+   "detected": null
+  }
+ ],
+ "damage": [
+  {
+   "signal_id": "wobble-a-4655",
+   "type": "wobble",
+   "kind": "immediate",
+   "frame": 4655,
+   "time_ms": 155321.8,
+   "end_ms": 156790.0,
+   "target_fighter": "fighter_a",
+   "by_fighter": "fighter_b",
+   "severity": 0.75,
+   "confidence": 0.55,
+   "attribution_confidence": 0.416,
+   "attribution_uncertain": true,
+   "linked_event_id": "kick-b-4654",
+   "evidence": [
+    "base_change",
+    "unsteady_steps",
+    "hand_on_floor",
+    "no_offense"
+   ],
+   "measures": {
+    "base_change": 1.294,
+    "steps": 10.0
+   },
+   "data_origin": "measured",
+   "note": null,
+   "user_added": false,
+   "corrections": []
+  }
+ ],
+ "segments": [
+  {
+   "start_frame": 0,
+   "end_frame": 1333,
+   "reason": "intro",
+   "note": null,
+   "source": "auto",
+   "auto_id": "intro-0-1333",
+   "confidence": 0.6,
+   "signals": [
+    "outside_rounds"
+   ]
+  },
+  {
+   "start_frame": 10055,
+   "end_frame": 10564,
+   "reason": "break",
+   "note": null,
+   "source": "auto",
+   "auto_id": "break-10055-10564",
+   "confidence": 0.6,
+   "signals": [
+    "outside_rounds"
+   ]
+  },
+  {
+   "start_frame": 19286,
+   "end_frame": 19719,
+   "reason": "break",
+   "note": null,
+   "source": "auto",
+   "auto_id": "break-19286-19719",
+   "confidence": 0.6,
+   "signals": [
+    "outside_rounds"
+   ]
+  },
+  {
+   "start_frame": 23512,
+   "end_frame": 28358,
+   "reason": "post_fight",
+   "note": null,
+   "source": "auto",
+   "auto_id": "post_fight-23512-28358",
+   "confidence": 0.6,
+   "signals": [
+    "scorebug_missing"
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "segment": {
+    "index": 1,
+    "start_frame": 1334,
+    "end_frame": 10054,
+    "video_start_s": 44.511,
+    "video_end_s": 335.502,
+    "clock_start": 300.0,
+    "clock_end": 10.0,
+    "source": "ocr",
+    "confidence": 0.6,
+    "partial": true,
+    "start_extrapolated_s": null
+   },
+   "features": {
+    "scope": "round",
+    "round": 1,
+    "start_frame": 1334,
+    "end_frame": 10054,
+    "fight_s": 290.99,
+    "excluded_s": 0.0,
+    "phases": {
+     "distance_s": 102.3,
+     "clinch_s": 0.0,
+     "ground_s": 5.24,
+     "scramble_s": 0.0,
+     "unknown_s": 183.45,
+     "hidden_s": 101.5
+    },
+    "fighters": [
+     {
+      "fighter_id": "fighter_a",
+      "strikes": {
+       "attempts": 9,
+       "landed": 0,
+       "blocked": 6,
+       "missed": 0,
+       "unknown": 3,
+       "accuracy": 0.0,
+       "significant_attempts": 9,
+       "significant_landed": 0,
+       "significant_accuracy": 0.0,
+       "significant_by_zone": [
+        {
+         "zone": "head",
+         "attempts": 7,
+         "landed": 0
+        },
+        {
+         "zone": "body",
+         "attempts": 2,
+         "landed": 0
+        },
+        {
+         "zone": "leg",
+         "attempts": 0,
+         "landed": 0
+        }
+       ],
+       "knockdowns": 0
+      },
+      "damage": {
+       "immediate_score": 0.0,
+       "cumulative_score": 0.0,
+       "by_type": {},
+       "signal_ids": []
+      },
+      "grappling": {
+       "takedowns": 0,
+       "brief_takedowns": 0,
+       "takedown_attempts": 0,
+       "control_s": 1.27,
+       "clinch_control_s": 0.0,
+       "active_control_s": 0.0,
+       "submission_attempts": [],
+       "reversals": 0,
+       "get_ups": 0
+      },
+      "dominance": {
+       "one_sided_s": {
+        "value": 6.04,
+        "confidence": 0.262
+       },
+       "offensive_pace": {
+        "value": 3.23,
+        "confidence": 0.6
+       },
+       "effective_time_share": {
+        "value": 0.021,
+        "confidence": 0.262
+       }
+      },
+      "last_resort": {
+       "aggressiveness": {
+        "value": 0.309,
+        "confidence": 0.6
+       },
+       "area_control": {
+        "value": 0.526,
+        "confidence": 0.186
+       },
+       "components": {
+        "offense_s": 15.92,
+        "active_control_s": 0.0,
+        "significant_attempts": 9.0,
+        "grappling_attempts": 0.0,
+        "combinations": 2.0,
+        "attempts_per_min": 2.64,
+        "closing_attacks": 7.0,
+        "measured_s": 204.17,
+        "area_pressure": 0.284,
+        "area_advance": 0.632,
+        "area_top_position": 1.0,
+        "area_exchanges_started": 0.429,
+        "aggr_attempts": 0.176,
+        "aggr_combinations": 0.196,
+        "aggr_closing": 0.686
+       },
+       "not_measured": [
+        "center_control"
+       ]
+      },
+      "visibility": {
+       "facing_away_share": 0.257,
+       "wrists_measured_share": 0.699
+      },
+      "quality": {
+       "measured_s": 204.17,
+       "measured_share": 0.702,
+       "mean_event_confidence": 0.66,
+       "events": 10,
+       "unattributed_events": 1
+      }
+     },
+     {
+      "fighter_id": "fighter_b",
+      "strikes": {
+       "attempts": 12,
+       "landed": 0,
+       "blocked": 5,
+       "missed": 3,
+       "unknown": 4,
+       "accuracy": 0.0,
+       "significant_attempts": 12,
+       "significant_landed": 0,
+       "significant_accuracy": 0.0,
+       "significant_by_zone": [
+        {
+         "zone": "head",
+         "attempts": 3,
+         "landed": 0
+        },
+        {
+         "zone": "body",
+         "attempts": 3,
+         "landed": 0
+        },
+        {
+         "zone": "leg",
+         "attempts": 6,
+         "landed": 0
+        }
+       ],
+       "knockdowns": 0
+      },
+      "damage": {
+       "immediate_score": 0.0,
+       "cumulative_score": 0.0,
+       "by_type": {},
+       "signal_ids": []
+      },
+      "grappling": {
+       "takedowns": 0,
+       "brief_takedowns": 0,
+       "takedown_attempts": 0,
+       "control_s": 0.0,
+       "clinch_control_s": 0.0,
+       "active_control_s": 0.0,
+       "submission_attempts": [],
+       "reversals": 0,
+       "get_ups": 0
+      },
+      "dominance": {
+       "one_sided_s": {
+        "value": 8.71,
+        "confidence": 0.262
+       },
+       "offensive_pace": {
+        "value": 6.91,
+        "confidence": 0.6
+       },
+       "effective_time_share": {
+        "value": 0.03,
+        "confidence": 0.262
+       }
+      },
+      "last_resort": {
+       "aggressiveness": {
+        "value": 0.549,
+        "confidence": 0.6
+       },
+       "area_control": {
+        "value": 0.321,
+        "confidence": 0.186
+       },
+       "components": {
+        "offense_s": 20.12,
+        "active_control_s": 0.0,
+        "significant_attempts": 12.0,
+        "grappling_attempts": 0.0,
+        "combinations": 3.0,
+        "attempts_per_min": 5.53,
+        "closing_attacks": 9.0,
+        "measured_s": 130.3,
+        "area_pressure": 0.207,
+        "area_advance": 0.481,
+        "area_top_position": 0.0,
+        "area_exchanges_started": 0.571,
+        "aggr_attempts": 0.368,
+        "aggr_combinations": 0.46,
+        "aggr_closing": 1.0
+       },
+       "not_measured": [
+        "center_control"
+       ]
+      },
+      "visibility": {
+       "facing_away_share": 0.227,
+       "wrists_measured_share": 0.827
+      },
+      "quality": {
+       "measured_s": 130.3,
+       "measured_share": 0.448,
+       "mean_event_confidence": 0.757,
+       "events": 12,
+       "unattributed_events": 1
+      }
+     }
+    ],
+    "unattributed": {
+     "events": 2,
+     "strikes": 1,
+     "landed": 1,
+     "inferred_only": 0
+    },
+    "quality": {
+     "measured_share": 0.35,
+     "mean_event_confidence": 0.713,
+     "unattributed_share": 0.083
+    },
+    "corrections": 0,
+    "cache_hit": false,
+    "compute_ms": 0.0
+   }
+  },
+  {
+   "segment": {
+    "index": 2,
+    "start_frame": 10565,
+    "end_frame": 19285,
+    "video_start_s": 352.519,
+    "video_end_s": 643.51,
+    "clock_start": 300.0,
+    "clock_end": 10.0,
+    "source": "ocr",
+    "confidence": 0.6,
+    "partial": true,
+    "start_extrapolated_s": null
+   },
+   "features": {
+    "scope": "round",
+    "round": 2,
+    "start_frame": 10565,
+    "end_frame": 19285,
+    "fight_s": 290.99,
+    "excluded_s": 0.0,
+    "phases": {
+     "distance_s": 61.36,
+     "clinch_s": 2.64,
+     "ground_s": 0.0,
+     "scramble_s": 0.0,
+     "unknown_s": 226.99,
+     "hidden_s": 73.54
+    },
+    "fighters": [
+     {
+      "fighter_id": "fighter_a",
+      "strikes": {
+       "attempts": 21,
+       "landed": 1,
+       "blocked": 14,
+       "missed": 0,
+       "unknown": 6,
+       "accuracy": 0.048,
+       "significant_attempts": 21,
+       "significant_landed": 1,
+       "significant_accuracy": 0.048,
+       "significant_by_zone": [
+        {
+         "zone": "head",
+         "attempts": 12,
+         "landed": 1
+        },
+        {
+         "zone": "body",
+         "attempts": 9,
+         "landed": 0
+        },
+        {
+         "zone": "leg",
+         "attempts": 0,
+         "landed": 0
+        }
+       ],
+       "knockdowns": 0
+      },
+      "damage": {
+       "immediate_score": 0.0,
+       "cumulative_score": 0.0,
+       "by_type": {},
+       "signal_ids": []
+      },
+      "grappling": {
+       "takedowns": 0,
+       "brief_takedowns": 0,
+       "takedown_attempts": 0,
+       "control_s": 0.0,
+       "clinch_control_s": 0.0,
+       "active_control_s": 0.0,
+       "submission_attempts": [],
+       "reversals": 0,
+       "get_ups": 0
+      },
+      "dominance": {
+       "one_sided_s": {
+        "value": 7.04,
+        "confidence": 0.159
+       },
+       "offensive_pace": {
+        "value": 8.77,
+        "confidence": 0.6
+       },
+       "effective_time_share": {
+        "value": 0.031,
+        "confidence": 0.159
+       }
+      },
+      "last_resort": {
+       "aggressiveness": {
+        "value": 0.64,
+        "confidence": 0.6
+       },
+       "area_control": {
+        "value": 0.471,
+        "confidence": 0.093
+       },
+       "components": {
+        "offense_s": 34.1,
+        "active_control_s": 0.0,
+        "significant_attempts": 21.0,
+        "grappling_attempts": 0.0,
+        "combinations": 6.0,
+        "attempts_per_min": 6.82,
+        "closing_attacks": 14.0,
+        "measured_s": 184.68,
+        "area_pressure": 0.358,
+        "area_advance": 0.557,
+        "area_exchanges_started": 0.556,
+        "aggr_attempts": 0.455,
+        "aggr_combinations": 0.65,
+        "aggr_closing": 1.0
+       },
+       "not_measured": [
+        "center_control"
+       ]
+      },
+      "visibility": {
+       "facing_away_share": 0.262,
+       "wrists_measured_share": 0.684
+      },
+      "quality": {
+       "measured_s": 184.68,
+       "measured_share": 0.635,
+       "mean_event_confidence": 0.677,
+       "events": 21,
+       "unattributed_events": 2
+      }
+     },
+     {
+      "fighter_id": "fighter_b",
+      "strikes": {
+       "attempts": 16,
+       "landed": 0,
+       "blocked": 13,
+       "missed": 1,
+       "unknown": 2,
+       "accuracy": 0.0,
+       "significant_attempts": 16,
+       "significant_landed": 0,
+       "significant_accuracy": 0.0,
+       "significant_by_zone": [
+        {
+         "zone": "head",
+         "attempts": 11,
+         "landed": 0
+        },
+        {
+         "zone": "body",
+         "attempts": 4,
+         "landed": 0
+        },
+        {
+         "zone": "leg",
+         "attempts": 1,
+         "landed": 0
+        }
+       ],
+       "knockdowns": 0
+      },
+      "damage": {
+       "immediate_score": 0.0,
+       "cumulative_score": 0.0,
+       "by_type": {},
+       "signal_ids": []
+      },
+      "grappling": {
+       "takedowns": 0,
+       "brief_takedowns": 0,
+       "takedown_attempts": 1,
+       "control_s": 0.0,
+       "clinch_control_s": 0.0,
+       "active_control_s": 0.0,
+       "submission_attempts": [],
+       "reversals": 0,
+       "get_ups": 0
+      },
+      "dominance": {
+       "one_sided_s": {
+        "value": 6.34,
+        "confidence": 0.159
+       },
+       "offensive_pace": {
+        "value": 16.09,
+        "confidence": 0.6
+       },
+       "effective_time_share": {
+        "value": 0.022,
+        "confidence": 0.159
+       }
+      },
+      "last_resort": {
+       "aggressiveness": {
+        "value": 0.871,
+        "confidence": 0.6
+       },
+       "area_control": {
+        "value": 0.434,
+        "confidence": 0.093
+       },
+       "components": {
+        "offense_s": 36.5,
+        "active_control_s": 0.0,
+        "significant_attempts": 16.0,
+        "grappling_attempts": 1.0,
+        "combinations": 2.0,
+        "attempts_per_min": 14.4,
+        "closing_attacks": 12.0,
+        "measured_s": 70.84,
+        "area_pressure": 0.341,
+        "area_advance": 0.565,
+        "area_exchanges_started": 0.444,
+        "aggr_attempts": 0.96,
+        "aggr_combinations": 0.565,
+        "aggr_closing": 1.0
+       },
+       "not_measured": [
+        "center_control"
+       ]
+      },
+      "visibility": {
+       "facing_away_share": 0.375,
+       "wrists_measured_share": 0.771
+      },
+      "quality": {
+       "measured_s": 70.84,
+       "measured_share": 0.243,
+       "mean_event_confidence": 0.706,
+       "events": 17,
+       "unattributed_events": 0
+      }
+     }
+    ],
+    "unattributed": {
+     "events": 2,
+     "strikes": 2,
+     "landed": 0,
+     "inferred_only": 2
+    },
+    "quality": {
+     "measured_share": 0.212,
+     "mean_event_confidence": 0.69,
+     "unattributed_share": 0.05
+    },
+    "corrections": 0,
+    "cache_hit": false,
+    "compute_ms": 0.0
+   }
+  },
+  {
+   "segment": {
+    "index": 3,
+    "start_frame": 19720,
+    "end_frame": 23511,
+    "video_start_s": 657.991,
+    "video_end_s": 784.517,
+    "clock_start": null,
+    "clock_end": null,
+    "source": "manual",
+    "confidence": 1.0,
+    "partial": true,
+    "start_extrapolated_s": null
+   },
+   "features": {
+    "scope": "round",
+    "round": 3,
+    "start_frame": 19720,
+    "end_frame": 23511,
+    "fight_s": 126.53,
+    "excluded_s": 0.0,
+    "phases": {
+     "distance_s": 30.46,
+     "clinch_s": 0.0,
+     "ground_s": 0.0,
+     "scramble_s": 0.0,
+     "unknown_s": 96.06,
+     "hidden_s": 12.71
+    },
+    "fighters": [
+     {
+      "fighter_id": "fighter_a",
+      "strikes": {
+       "attempts": 11,
+       "landed": 1,
+       "blocked": 6,
+       "missed": 0,
+       "unknown": 4,
+       "accuracy": 0.091,
+       "significant_attempts": 11,
+       "significant_landed": 1,
+       "significant_accuracy": 0.091,
+       "significant_by_zone": [
+        {
+         "zone": "head",
+         "attempts": 8,
+         "landed": 1
+        },
+        {
+         "zone": "body",
+         "attempts": 3,
+         "landed": 0
+        },
+        {
+         "zone": "leg",
+         "attempts": 0,
+         "landed": 0
+        }
+       ],
+       "knockdowns": 0
+      },
+      "damage": {
+       "immediate_score": 0.0,
+       "cumulative_score": 0.0,
+       "by_type": {},
+       "signal_ids": []
+      },
+      "grappling": {
+       "takedowns": 0,
+       "brief_takedowns": 0,
+       "takedown_attempts": 0,
+       "control_s": 0.0,
+       "clinch_control_s": 0.0,
+       "active_control_s": 0.0,
+       "submission_attempts": [],
+       "reversals": 0,
+       "get_ups": 0
+      },
+      "dominance": {
+       "one_sided_s": {
+        "value": 9.14,
+        "confidence": 0.177
+       },
+       "offensive_pace": {
+        "value": 12.75,
+        "confidence": 0.565
+       },
+       "effective_time_share": {
+        "value": 0.074,
+        "confidence": 0.177
+       }
+      },
+      "last_resort": {
+       "aggressiveness": {
+        "value": 0.728,
+        "confidence": 0.565
+       },
+       "area_control": {
+        "value": 0.41,
+        "confidence": 0.103
+       },
+       "components": {
+        "offense_s": 17.35,
+        "active_control_s": 0.0,
+        "significant_attempts": 11.0,
+        "grappling_attempts": 0.0,
+        "combinations": 1.0,
+        "attempts_per_min": 11.68,
+        "closing_attacks": 3.0,
+        "measured_s": 56.49,
+        "area_pressure": 0.286,
+        "area_advance": 0.608,
+        "area_exchanges_started": 0.4,
+        "aggr_attempts": 0.779,
+        "aggr_combinations": 0.354,
+        "aggr_closing": 1.0
+       },
+       "not_measured": [
+        "center_control"
+       ]
+      },
+      "visibility": {
+       "facing_away_share": 0.144,
+       "wrists_measured_share": 0.751
+      },
+      "quality": {
+       "measured_s": 56.49,
+       "measured_share": 0.446,
+       "mean_event_confidence": 0.667,
+       "events": 12,
+       "unattributed_events": 0
+      }
+     },
+     {
+      "fighter_id": "fighter_b",
+      "strikes": {
+       "attempts": 5,
+       "landed": 0,
+       "blocked": 3,
+       "missed": 0,
+       "unknown": 2,
+       "accuracy": 0.0,
+       "significant_attempts": 5,
+       "significant_landed": 0,
+       "significant_accuracy": 0.0,
+       "significant_by_zone": [
+        {
+         "zone": "head",
+         "attempts": 4,
+         "landed": 0
+        },
+        {
+         "zone": "body",
+         "attempts": 0,
+         "landed": 0
+        },
+        {
+         "zone": "leg",
+         "attempts": 1,
+         "landed": 0
+        }
+       ],
+       "knockdowns": 0
+      },
+      "damage": {
+       "immediate_score": 0.0,
+       "cumulative_score": 0.0,
+       "by_type": {},
+       "signal_ids": []
+      },
+      "grappling": {
+       "takedowns": 0,
+       "brief_takedowns": 0,
+       "takedown_attempts": 0,
+       "control_s": 0.0,
+       "clinch_control_s": 0.0,
+       "active_control_s": 0.0,
+       "submission_attempts": [],
+       "reversals": 0,
+       "get_ups": 0
+      },
+      "dominance": {
+       "one_sided_s": {
+        "value": 6.07,
+        "confidence": 0.177
+       },
+       "offensive_pace": {
+        "value": 9.55,
+        "confidence": 0.314
+       },
+       "effective_time_share": {
+        "value": 0.048,
+        "confidence": 0.177
+       }
+      },
+      "last_resort": {
+       "aggressiveness": {
+        "value": 0.568,
+        "confidence": 0.314
+       },
+       "area_control": {
+        "value": 0.379,
+        "confidence": 0.103
+       },
+       "components": {
+        "offense_s": 14.11,
+        "active_control_s": 0.0,
+        "significant_attempts": 5.0,
+        "grappling_attempts": 0.0,
+        "combinations": 0.0,
+        "attempts_per_min": 9.55,
+        "closing_attacks": 3.0,
+        "measured_s": 31.4,
+        "area_pressure": 0.171,
+        "area_advance": 0.469,
+        "area_exchanges_started": 0.6,
+        "aggr_attempts": 0.637,
+        "aggr_combinations": 0.0,
+        "aggr_closing": 1.0
+       },
+       "not_measured": [
+        "center_control"
+       ]
+      },
+      "visibility": {
+       "facing_away_share": 0.159,
+       "wrists_measured_share": 0.89
+      },
+      "quality": {
+       "measured_s": 31.4,
+       "measured_share": 0.248,
+       "mean_event_confidence": 0.743,
+       "events": 5,
+       "unattributed_events": 0
+      }
+     }
+    ],
+    "unattributed": {
+     "events": 0,
+     "strikes": 0,
+     "landed": 0,
+     "inferred_only": 0
+    },
+    "quality": {
+     "measured_share": 0.236,
+     "mean_event_confidence": 0.689,
+     "unattributed_share": 0.0
+    },
+    "corrections": 0,
+    "cache_hit": false,
+    "compute_ms": 0.0
+   }
+  }
+ ],
+ "bout": {
+  "scheduled_rounds": 5,
+  "round_length_s": 300.0,
+  "rest_s": 60.0,
+  "title_fight": true,
+  "ruleset": "abc_2025",
+  "names": null
+ },
+ "ending": {
+  "method": "submission",
+  "winner": "fighter_a",
+  "round": 3,
+  "time_s": 126.0
+ },
+ "deductions": [],
+ "track": {
+  "1": [
+   {
+    "fighter_id": "fighter_a",
+    "frames": 8721,
+    "measurable_share": 0.6998,
+    "occluded_share": 0.3333,
+    "uncertain_ms": 38638.6,
+    "longest_uncertain_ms": 20487.1,
+    "identity_changes": 81,
+    "causes": [
+     {
+      "cause": "overlap",
+      "share": 0.2291
+     },
+     {
+      "cause": "no_footage",
+      "share": 0.142
+     },
+     {
+      "cause": "camera",
+      "share": 0.1074
+     },
+     {
+      "cause": "image",
+      "share": 0.0643
+     }
+    ]
+   },
+   {
+    "fighter_id": "fighter_b",
+    "frames": 8721,
+    "measurable_share": 0.4489,
+    "occluded_share": 0.2249,
+    "uncertain_ms": 125625.5,
+    "longest_uncertain_ms": 34134.1,
+    "identity_changes": 48,
+    "causes": [
+     {
+      "cause": "overlap",
+      "share": 0.2986
+     },
+     {
+      "cause": "camera",
+      "share": 0.2741
+     },
+     {
+      "cause": "no_footage",
+      "share": 0.0987
+     },
+     {
+      "cause": "image",
+      "share": 0.0209
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "fighter_id": "fighter_a",
+    "frames": 8721,
+    "measurable_share": 0.6339,
+    "occluded_share": 0.2288,
+    "uncertain_ms": 70270.2,
+    "longest_uncertain_ms": 22088.7,
+    "identity_changes": 65,
+    "causes": [
+     {
+      "cause": "camera",
+      "share": 0.2358
+     },
+     {
+      "cause": "overlap",
+      "share": 0.1906
+     },
+     {
+      "cause": "image",
+      "share": 0.1092
+     },
+     {
+      "cause": "no_footage",
+      "share": 0.0492
+     }
+    ]
+   },
+   {
+    "fighter_id": "fighter_b",
+    "frames": 8721,
+    "measurable_share": 0.2426,
+    "occluded_share": 0.0742,
+    "uncertain_ms": 199833.0,
+    "longest_uncertain_ms": 114948.2,
+    "identity_changes": 21,
+    "causes": [
+     {
+      "cause": "camera",
+      "share": 0.6774
+     },
+     {
+      "cause": "no_footage",
+      "share": 0.054
+     },
+     {
+      "cause": "overlap",
+      "share": 0.0306
+     },
+     {
+      "cause": "image",
+      "share": 0.0245
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "fighter_id": "fighter_a",
+    "frames": 3792,
+    "measurable_share": 0.4483,
+    "occluded_share": 0.1208,
+    "uncertain_ms": 53953.9,
+    "longest_uncertain_ms": 18118.1,
+    "identity_changes": 24,
+    "causes": [
+     {
+      "cause": "camera",
+      "share": 0.3987
+     },
+     {
+      "cause": "no_footage",
+      "share": 0.0807
+     },
+     {
+      "cause": "overlap",
+      "share": 0.0796
+     },
+     {
+      "cause": "image",
+      "share": 0.0562
+     }
+    ]
+   },
+   {
+    "fighter_id": "fighter_b",
+    "frames": 3792,
+    "measurable_share": 0.2466,
+    "occluded_share": 0.0285,
+    "uncertain_ms": 92158.7,
+    "longest_uncertain_ms": 63430.0,
+    "identity_changes": 9,
+    "causes": [
+     {
+      "cause": "camera",
+      "share": 0.7363
+     },
+     {
+      "cause": "no_footage",
+      "share": 0.0243
+     },
+     {
+      "cause": "overlap",
+      "share": 0.0087
+     },
+     {
+      "cause": "image",
+      "share": 0.0008
+     }
+    ]
+   }
+  ]
+ }
+}

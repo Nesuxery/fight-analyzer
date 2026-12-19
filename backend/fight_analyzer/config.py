@@ -379,6 +379,34 @@ class EvalSettings:
     catch_min_landed: int = 5  # the implied base_catch only from fighter-rounds with this many official landed
     grappling_control_share: float = 0.25  # profile "grappling": official control over this share of the fight ...
     grappling_takedowns: int = 3  # ... or this many takedowns by one fighter
+    # the job database is copied while the application may be writing: try again after a wait
+    copy_attempts: int = 8
+    copy_wait_s: float = 2.0
+    # Weight tuning (python -m fight_analyzer.eval tune, leave-one-fight-out). Approved thresholds (18 Dec 2026):
+    # a new weights file only from enough verified official data and a real gain on the bouts left out.
+    min_decision_fights: int = 6
+    min_card_rounds: int = 20  # completed rounds with an official majority winner
+    min_gain_rounds: int = 2  # more rounds agreeing with the officials than the current weights, left out
+    min_ten_eight_rounds: int = 3  # official 10-8 rounds before the 10-8 thresholds are searched
+    high_min_rounds: int = 15  # "Yüksek": rounds with the AI winner's probability at the 'high' threshold ...
+    high_min_accuracy: float = 0.85  # ... and how often they were the official winner
+    tune_samples: int = 10  # Monte Carlo samples while searching (the cards do not depend on them)
+    # the grid: base weights relative to w1 = 1 (w1 > w2 > w3 is kept), the cumulative damage scale, and,
+    # only with enough official 10-8 rounds, the significant-damage thresholds (x) and the 10-8 margin
+    tune_w2: tuple[float, ...] = (0.4, 0.5, 0.6, 0.7)
+    tune_w3: tuple[float, ...] = (0.2, 0.3, 0.35, 0.45)
+    tune_cumulative_scale: tuple[float, ...] = (0.15, 0.25, 0.35)
+    tune_ten_eight_scale: tuple[float, ...] = (0.8, 1.0, 1.25)
+    tune_damage_margin: tuple[float, ...] = (0.2, 0.25, 0.3)
+
+
+@dataclass(frozen=True)
+class CorrectionSettings:
+    """Damage signals the user's corrections add (corrections.py). Their severity is a measurement scale the
+    judging weights read; calibrated together with them (v2 Bölüm 6)."""
+
+    visible_injury_severity: float = 0.5  # a visible injury set by the user (cumulative damage)
+    knockdown_severity: float = 0.8  # a knockdown the user added: as a detected knockdown that was not a long one
 
 
 @dataclass(frozen=True)

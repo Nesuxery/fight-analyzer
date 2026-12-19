@@ -1,0 +1,807 @@
+{
+ "schema_version": "2.3.0",
+ "job_id": "80b67cce52da4797be3cf2403aae3451",
+ "data_origin": "measured",
+ "ai_estimate": true,
+ "disclaimer": "AI tahmini: 2B video analizinden üretilmiştir; resmi hakem kararı ya da resmi maç sonucu değildir.",
+ "ruleset": "abc_2025",
+ "engine_version": 4,
+ "weights_version": "abc_2025_v1",
+ "seed": 2025,
+ "samples": 300,
+ "scheduled_rounds": 5,
+ "round_length_s": 300.0,
+ "rounds": [
+  {
+   "index": 1,
+   "status": "complete",
+   "unmeasured": false,
+   "start_frame": 315,
+   "end_frame": 9314,
+   "phase_split": {
+    "distance_s": 276.4,
+    "clinch_s": 3.83,
+    "ground_s": 0.0,
+    "scramble_s": 0.0,
+    "unknown_s": 19.77,
+    "hidden_s": 0.0
+   },
+   "red": 10,
+   "blue": 9,
+   "winner": "red",
+   "decided_by": "effective_techniques",
+   "margin": 0.2567,
+   "fighters": [
+    {
+     "corner": "red",
+     "significant_damage": false,
+     "dominance_level": "none",
+     "effective_time_share": 0.257,
+     "damage_immediate": 0.0,
+     "damage_cumulative": 0.5411,
+     "dominance": 0.2462,
+     "landed": 4.684
+    },
+    {
+     "corner": "blue",
+     "significant_damage": false,
+     "dominance_level": "none",
+     "effective_time_share": 0.057,
+     "damage_immediate": 0.0,
+     "damage_cumulative": 0.3784,
+     "dominance": 0.0455,
+     "landed": 2.291
+    }
+   ],
+   "damage_edge": {
+    "side": "red",
+    "strength": "slight",
+    "red": 0.325,
+    "blue": 0.227
+   },
+   "grappling_edge": {
+    "side": null,
+    "strength": "none",
+    "red": 0.009,
+    "blue": 0.0
+   },
+   "top_attacks": [
+    {
+     "event_id": "kick-b-4420",
+     "corner": "blue",
+     "contribution": 0.0214
+    },
+    {
+     "event_id": "kick-a-7488",
+     "corner": "red",
+     "contribution": 0.0126
+    },
+    {
+     "event_id": "punch-a-3796",
+     "corner": "red",
+     "contribution": 0.0114
+    },
+    {
+     "event_id": "kick-a-8058",
+     "corner": "red",
+     "contribution": 0.0095
+    },
+    {
+     "event_id": "punch-a-2373",
+     "corner": "red",
+     "contribution": 0.009
+    }
+   ],
+   "judges": [
+    {
+     "judge_id": "A",
+     "red": 10,
+     "blue": 9,
+     "winner": "red",
+     "decided_by": "effective_techniques",
+     "margin": 0.2567,
+     "effectiveness_red": 0.4108,
+     "effectiveness_blue": 0.243,
+     "close": false,
+     "sensitivity": [],
+     "deducted_red": 0,
+     "deducted_blue": 0,
+     "reasons": [
+      {
+       "code": "effective_techniques",
+       "round": null,
+       "params": {
+        "red": 0.411,
+        "blue": 0.243,
+        "margin": 0.257
+       },
+       "evidence_event_ids": []
+      },
+      {
+       "code": "strikes",
+       "round": null,
+       "params": {
+        "red_landed": 4.7,
+        "red_significant_landed": 2,
+        "red_significant_attempts": 45,
+        "red_unknown_share": 0.4,
+        "blue_landed": 2.3,
+        "blue_significant_landed": 1,
+        "blue_significant_attempts": 21,
+        "blue_unknown_share": 0.16
+       },
+       "evidence_event_ids": [
+        "kick-b-4420",
+        "kick-a-7488",
+        "kick-a-8058"
+       ]
+      },
+      {
+       "code": "dominance",
+       "round": null,
+       "params": {
+        "red_active_control_s": 0.8,
+        "red_control_s": 0.0,
+        "red_one_sided_s": 76.6,
+        "red_takedowns": 0,
+        "red_reversals": 0,
+        "red_submission_attempts": 0,
+        "red_time_share": 0.26,
+        "red_dominance": 0.25,
+        "blue_active_control_s": 0.0,
+        "blue_control_s": 0.0,
+        "blue_one_sided_s": 17.2,
+        "blue_takedowns": 0,
+        "blue_reversals": 0,
+        "blue_submission_attempts": 0,
+        "blue_time_share": 0.06,
+        "blue_dominance": 0.05
+       },
+       "evidence_event_ids": []
+      }
+     ]
+    },
+    {
+     "judge_id": "B",
+     "red": 10,
+     "blue": 9,
+     "winner": "red",
+     "decided_by": "effective_techniques",
+     "margin": 0.264,
+     "effectiveness_red": 0.3784,
+     "effectiveness_blue": 0.2203,
+     "close": false,
+     "sensitivity": [],
+     "deducted_red": 0,
+     "deducted_blue": 0,
+     "reasons": [
+      {
+       "code": "effective_techniques",
+       "round": null,
+       "params": {
+        "red": 0.378,
+        "blue": 0.22,
+        "margin": 0.264
+       },
+       "evidence_event_ids": []
+      },
+      {
+       "code": "strikes",
+       "round": null,
+       "params": {
+        "red_landed": 4.7,
+        "red_significant_landed": 2,
+        "red_significant_attempts": 45,
+        "red_unknown_share": 0.4,
+        "blue_landed": 2.3,
+        "blue_significant_landed": 1,
+        "blue_significant_attempts": 21,
+        "blue_unknown_share": 0.16
+       },
+       "evidence_event_ids": [
+        "kick-b-4420",
+        "kick-a-7488",
+        "kick-a-8058"
+       ]
+      },
+      {
+       "code": "dominance",
+       "round": null,
+       "params": {
+        "red_active_control_s": 0.8,
+        "red_control_s": 0.0,
+        "red_one_sided_s": 76.6,
+        "red_takedowns": 0,
+        "red_reversals": 0,
+        "red_submission_attempts": 0,
+        "red_time_share": 0.26,
+        "red_dominance": 0.25,
+        "blue_active_control_s": 0.0,
+        "blue_control_s": 0.0,
+        "blue_one_sided_s": 17.2,
+        "blue_takedowns": 0,
+        "blue_reversals": 0,
+        "blue_submission_attempts": 0,
+        "blue_time_share": 0.06,
+        "blue_dominance": 0.05
+       },
+       "evidence_event_ids": []
+      }
+     ]
+    },
+    {
+     "judge_id": "C",
+     "red": 10,
+     "blue": 9,
+     "winner": "red",
+     "decided_by": "effective_techniques",
+     "margin": 0.2567,
+     "effectiveness_red": 0.4724,
+     "effectiveness_blue": 0.2794,
+     "close": false,
+     "sensitivity": [],
+     "deducted_red": 0,
+     "deducted_blue": 0,
+     "reasons": [
+      {
+       "code": "effective_techniques",
+       "round": null,
+       "params": {
+        "red": 0.472,
+        "blue": 0.279,
+        "margin": 0.257
+       },
+       "evidence_event_ids": []
+      },
+      {
+       "code": "strikes",
+       "round": null,
+       "params": {
+        "red_landed": 4.7,
+        "red_significant_landed": 2,
+        "red_significant_attempts": 45,
+        "red_unknown_share": 0.4,
+        "blue_landed": 2.3,
+        "blue_significant_landed": 1,
+        "blue_significant_attempts": 21,
+        "blue_unknown_share": 0.16
+       },
+       "evidence_event_ids": [
+        "kick-b-4420",
+        "kick-a-7488",
+        "kick-a-8058"
+       ]
+      },
+      {
+       "code": "dominance",
+       "round": null,
+       "params": {
+        "red_active_control_s": 0.8,
+        "red_control_s": 0.0,
+        "red_one_sided_s": 76.6,
+        "red_takedowns": 0,
+        "red_reversals": 0,
+        "red_submission_attempts": 0,
+        "red_time_share": 0.26,
+        "red_dominance": 0.25,
+        "blue_active_control_s": 0.0,
+        "blue_control_s": 0.0,
+        "blue_one_sided_s": 17.2,
+        "blue_takedowns": 0,
+        "blue_reversals": 0,
+        "blue_submission_attempts": 0,
+        "blue_time_share": 0.06,
+        "blue_dominance": 0.05
+       },
+       "evidence_event_ids": []
+      }
+     ]
+    }
+   ],
+   "reasons": [],
+   "confidence": {
+    "p_red": 0.937,
+    "p_blue": 0.063,
+    "p_ten_eight": 0.0,
+    "p_result": 0.937,
+    "level": "medium",
+    "caps": [
+     "max_level"
+    ]
+   },
+   "data_quality": {
+    "recorded_s": 300.0,
+    "fight_s": 300.0,
+    "measured_share": 0.894,
+    "unknown_share": 0.0659,
+    "hidden_share": 0.0,
+    "grappling_unmeasured": false,
+    "insufficient_data": false,
+    "unattributed_events": 0,
+    "unknown_outcome_strikes": 16,
+    "legacy_outcomes": false,
+    "catch_red": 0.699,
+    "catch_blue": 0.526,
+    "volume_uncertainty_red": 0.342,
+    "volume_uncertainty_blue": 0.465,
+    "track": [
+     {
+      "fighter_id": "fighter_a",
+      "frames": 9000,
+      "measurable_share": 0.946,
+      "occluded_share": 0.0463,
+      "uncertain_ms": 3733.3,
+      "longest_uncertain_ms": 1333.3,
+      "identity_changes": 59,
+      "causes": [
+       {
+        "cause": "no_footage",
+        "share": 0.0292
+       },
+       {
+        "cause": "overlap",
+        "share": 0.0186
+       },
+       {
+        "cause": "image",
+        "share": 0.0174
+       },
+       {
+        "cause": "camera",
+        "share": 0.0127
+       }
+      ]
+     },
+     {
+      "fighter_id": "fighter_b",
+      "frames": 9000,
+      "measurable_share": 0.9362,
+      "occluded_share": 0.0424,
+      "uncertain_ms": 8133.3,
+      "longest_uncertain_ms": 2100.0,
+      "identity_changes": 54,
+      "causes": [
+       {
+        "cause": "no_footage",
+        "share": 0.0331
+       },
+       {
+        "cause": "overlap",
+        "share": 0.0267
+       },
+       {
+        "cause": "camera",
+        "share": 0.0119
+       },
+       {
+        "cause": "image",
+        "share": 0.0037
+       }
+      ]
+     }
+    ],
+    "grade": "good",
+    "issues": [
+     {
+      "code": "unmeasured_time",
+      "share": 0.106
+     }
+    ]
+   }
+  },
+  {
+   "index": 2,
+   "status": "partial",
+   "unmeasured": false,
+   "start_frame": 9525,
+   "end_frame": 15914,
+   "phase_split": {
+    "distance_s": 195.17,
+    "clinch_s": 2.27,
+    "ground_s": 0.0,
+    "scramble_s": 0.0,
+    "unknown_s": 15.57,
+    "hidden_s": 0.3
+   },
+   "red": 9,
+   "blue": 10,
+   "winner": "blue",
+   "decided_by": "effective_techniques",
+   "margin": -0.1726,
+   "fighters": [
+    {
+     "corner": "red",
+     "significant_damage": false,
+     "dominance_level": "none",
+     "effective_time_share": 0.203,
+     "damage_immediate": 0.032,
+     "damage_cumulative": 0.5276,
+     "dominance": 0.1242,
+     "landed": 4.454
+    },
+    {
+     "corner": "blue",
+     "significant_damage": false,
+     "dominance_level": "none",
+     "effective_time_share": 0.102,
+     "damage_immediate": 0.288,
+     "damage_cumulative": 0.4168,
+     "dominance": 0.05,
+     "landed": 2.779
+    }
+   ],
+   "damage_edge": {
+    "side": "blue",
+    "strength": "slight",
+    "red": 0.349,
+    "blue": 0.538
+   },
+   "grappling_edge": {
+    "side": null,
+    "strength": "none",
+    "red": 0.0,
+    "blue": 0.001
+   },
+   "top_attacks": [
+    {
+     "event_id": "knockdown-b-15837",
+     "corner": "blue",
+     "contribution": 0.288
+    },
+    {
+     "event_id": "punch-b-13728",
+     "corner": "blue",
+     "contribution": 0.0223
+    },
+    {
+     "event_id": "punch-a-11845",
+     "corner": "red",
+     "contribution": 0.0182
+    },
+    {
+     "event_id": "punch-a-12983",
+     "corner": "red",
+     "contribution": 0.0094
+    },
+    {
+     "event_id": "punch-b-11838",
+     "corner": "blue",
+     "contribution": 0.0085
+    }
+   ],
+   "judges": [
+    {
+     "judge_id": "A",
+     "red": 9,
+     "blue": 10,
+     "winner": "blue",
+     "decided_by": "effective_techniques",
+     "margin": -0.1726,
+     "effectiveness_red": 0.392,
+     "effectiveness_blue": 0.5556,
+     "close": false,
+     "sensitivity": [],
+     "deducted_red": 0,
+     "deducted_blue": 0,
+     "reasons": [
+      {
+       "code": "effective_techniques",
+       "round": null,
+       "params": {
+        "red": 0.392,
+        "blue": 0.556,
+        "margin": -0.173
+       },
+       "evidence_event_ids": []
+      },
+      {
+       "code": "damage",
+       "round": null,
+       "params": {
+        "red_immediate": 0.032,
+        "red_cumulative": 0.528,
+        "blue_immediate": 0.288,
+        "blue_cumulative": 0.417,
+        "blue_knockdown": 1
+       },
+       "evidence_event_ids": [
+        "knockdown-b-15837"
+       ]
+      },
+      {
+       "code": "strikes",
+       "round": null,
+       "params": {
+        "red_landed": 4.5,
+        "red_significant_landed": 1,
+        "red_significant_attempts": 34,
+        "red_unknown_share": 0.46,
+        "blue_landed": 2.8,
+        "blue_significant_landed": 2,
+        "blue_significant_attempts": 23,
+        "blue_unknown_share": 0.18
+       },
+       "evidence_event_ids": [
+        "punch-b-11838",
+        "punch-a-11845",
+        "punch-b-13728"
+       ]
+      }
+     ]
+    },
+    {
+     "judge_id": "B",
+     "red": 9,
+     "blue": 10,
+     "winner": "blue",
+     "decided_by": "effective_techniques",
+     "margin": -0.2318,
+     "effectiveness_red": 0.3668,
+     "effectiveness_blue": 0.5882,
+     "close": false,
+     "sensitivity": [],
+     "deducted_red": 0,
+     "deducted_blue": 0,
+     "reasons": [
+      {
+       "code": "effective_techniques",
+       "round": null,
+       "params": {
+        "red": 0.367,
+        "blue": 0.588,
+        "margin": -0.232
+       },
+       "evidence_event_ids": []
+      },
+      {
+       "code": "damage",
+       "round": null,
+       "params": {
+        "red_immediate": 0.032,
+        "red_cumulative": 0.528,
+        "blue_immediate": 0.288,
+        "blue_cumulative": 0.417,
+        "blue_knockdown": 1
+       },
+       "evidence_event_ids": [
+        "knockdown-b-15837"
+       ]
+      },
+      {
+       "code": "strikes",
+       "round": null,
+       "params": {
+        "red_landed": 4.5,
+        "red_significant_landed": 1,
+        "red_significant_attempts": 34,
+        "red_unknown_share": 0.46,
+        "blue_landed": 2.8,
+        "blue_significant_landed": 2,
+        "blue_significant_attempts": 23,
+        "blue_unknown_share": 0.18
+       },
+       "evidence_event_ids": [
+        "punch-b-11838",
+        "punch-a-11845",
+        "punch-b-13728"
+       ]
+      }
+     ]
+    },
+    {
+     "judge_id": "C",
+     "red": 9,
+     "blue": 10,
+     "winner": "blue",
+     "decided_by": "effective_techniques",
+     "margin": -0.1229,
+     "effectiveness_red": 0.4428,
+     "effectiveness_blue": 0.5669,
+     "close": false,
+     "sensitivity": [],
+     "deducted_red": 0,
+     "deducted_blue": 0,
+     "reasons": [
+      {
+       "code": "effective_techniques",
+       "round": null,
+       "params": {
+        "red": 0.443,
+        "blue": 0.567,
+        "margin": -0.123
+       },
+       "evidence_event_ids": []
+      },
+      {
+       "code": "damage",
+       "round": null,
+       "params": {
+        "red_immediate": 0.032,
+        "red_cumulative": 0.528,
+        "blue_immediate": 0.288,
+        "blue_cumulative": 0.417,
+        "blue_knockdown": 1
+       },
+       "evidence_event_ids": [
+        "knockdown-b-15837"
+       ]
+      },
+      {
+       "code": "strikes",
+       "round": null,
+       "params": {
+        "red_landed": 4.5,
+        "red_significant_landed": 1,
+        "red_significant_attempts": 34,
+        "red_unknown_share": 0.46,
+        "blue_landed": 2.8,
+        "blue_significant_landed": 2,
+        "blue_significant_attempts": 23,
+        "blue_unknown_share": 0.18
+       },
+       "evidence_event_ids": [
+        "punch-b-11838",
+        "punch-a-11845",
+        "punch-b-13728"
+       ]
+      }
+     ]
+    }
+   ],
+   "reasons": [],
+   "confidence": {
+    "p_red": 0.483,
+    "p_blue": 0.517,
+    "p_ten_eight": 0.2,
+    "p_result": 0.517,
+    "level": "very_close",
+    "caps": []
+   },
+   "data_quality": {
+    "recorded_s": 213.0,
+    "fight_s": 213.0,
+    "measured_share": 0.88,
+    "unknown_share": 0.0731,
+    "hidden_share": 0.0014,
+    "grappling_unmeasured": false,
+    "insufficient_data": false,
+    "unattributed_events": 0,
+    "unknown_outcome_strikes": 15,
+    "legacy_outcomes": false,
+    "catch_red": 0.774,
+    "catch_blue": 0.392,
+    "volume_uncertainty_red": 0.353,
+    "volume_uncertainty_blue": 0.461,
+    "track": [
+     {
+      "fighter_id": "fighter_a",
+      "frames": 6390,
+      "measurable_share": 0.9003,
+      "occluded_share": 0.0897,
+      "uncertain_ms": 8500.0,
+      "longest_uncertain_ms": 1633.3,
+      "identity_changes": 40,
+      "causes": [
+       {
+        "cause": "overlap",
+        "share": 0.0576
+       },
+       {
+        "cause": "no_footage",
+        "share": 0.0521
+       },
+       {
+        "cause": "camera",
+        "share": 0.0205
+       },
+       {
+        "cause": "image",
+        "share": 0.0091
+       }
+      ]
+     },
+     {
+      "fighter_id": "fighter_b",
+      "frames": 6390,
+      "measurable_share": 0.9707,
+      "occluded_share": 0.0347,
+      "uncertain_ms": 366.7,
+      "longest_uncertain_ms": 66.7,
+      "identity_changes": 32,
+      "causes": [
+       {
+        "cause": "no_footage",
+        "share": 0.0225
+       },
+       {
+        "cause": "overlap",
+        "share": 0.0128
+       },
+       {
+        "cause": "image",
+        "share": 0.0067
+       },
+       {
+        "cause": "camera",
+        "share": 0.0011
+       }
+      ]
+     }
+    ],
+    "grade": "good",
+    "issues": [
+     {
+      "code": "unmeasured_time",
+      "share": 0.12
+     }
+    ]
+   }
+  }
+ ],
+ "outcome": {
+  "type": "finish",
+  "winner": "blue",
+  "withheld": false,
+  "method": "ko_tko",
+  "round": 2,
+  "time_s": 212.0,
+  "time_source": "user",
+  "user_confirmed": true,
+  "decision_type": null,
+  "judge_totals": [
+   {
+    "judge_id": "A",
+    "red": 10,
+    "blue": 9,
+    "winner": "red"
+   },
+   {
+    "judge_id": "B",
+    "red": 10,
+    "blue": 9,
+    "winner": "red"
+   },
+   {
+    "judge_id": "C",
+    "red": 10,
+    "blue": 9,
+    "winner": "red"
+   }
+  ],
+  "through_round": 1,
+  "leader": null,
+  "summary_reasons": [
+   {
+    "code": "finish",
+    "round": 2,
+    "params": {
+     "method": "ko_tko",
+     "side": "blue",
+     "time_s": 212.0,
+     "confirmed": 1
+    },
+    "evidence_event_ids": []
+   }
+  ],
+  "confidence": null
+ },
+ "finish_suggestion": {
+  "round": 2,
+  "time_s": 212.0,
+  "time_source": "clock",
+  "method": "ko_tko",
+  "winner": "blue",
+  "confidence": 0.8,
+  "level": "medium",
+  "signals": [
+   "round_short",
+   "clock_stopped",
+   "post_fight",
+   "late_knockdown"
+  ],
+  "evidence_event_ids": [
+   "knockdown-b-15837"
+  ]
+ },
+ "stopped_round": 2
+}

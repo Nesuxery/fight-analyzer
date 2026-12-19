@@ -1778,6 +1778,83 @@ sözüyle. Arayüz değişmez, yeni bağımlılık yok (korelasyonlar standart `
     denetim için `--no-write`); yöntem uyumundaki bulgunun "kazanansız bitiş önerisi" kısmı (öneri kazanansızken
     yöntemi hep "belirsiz").
 
+- **(a) onayı (19 Aralık 2026):** kullanıcı (a)'yı onayladı; iki dosyayı UFCStats'te sonra kontrol edip
+  `verified: true` yapacak. Kullanıcı kararı: kullanıcı yeni maç videolarını işlerken işçi CPU'yu doldurur ve
+  veritabanına sık yazar; bu yüzden değerlendirme ve fixture üretimi bu oturumda karalama kopyasında
+  (`local/fa-data`) çalıştı. Veritabanı kopyası alınamazsa araç hata vermeden önce birkaç saniye bekleyip
+  yeniden dener.
+
+**(b) Golden testler ve ağırlık ayarı (19 Aralık 2026).**
+- **Kopya:** `dataset.copy_database` ana dosya ile günlüğü kopyalar. Kopyalarken ikisi de değişmediyse ve kopya
+  `PRAGMA quick_check`'ten geçtiyse kopyayı kullanır; değilse `copy_wait_s` (2 sn) bekleyip `copy_attempts`
+  (8) kez dener, sonra hata (`config.EvalSettings`).
+- **Golden fixture'lar** (`eval fixtures`, `eval/fixtures.py`): `backend/tests/fixtures/calibration/<id>.case.json`
+  (`CaseFixture`: motorun okuduğu olaylar ve hasar sinyalleri, rauntların penceresiyle sınırlı; dışlanan
+  bölümler; rauntlar ve özellikleri, `cache_hit` / `compute_ms` sıfırlanmış; maç biçimi, adlar olmadan; izleme
+  kalitesi; resmi bitiş ve kesintiler; köşelerin ters olup olmadığı) ve `<id>.expected.json` (şimdiki motor ve
+  ağırlıklarla `JudgingResult`). Yazılırken denetlenir: yalnızca fixture'dan puanlama analizdekiyle birebir aynı
+  olmalı, değilse hata. Tüm küme yazılınca artık kalibrasyon dosyası olmayan fixture'lar silinir. İki maç
+  karalama kopyasından (931d7565, 80b67cce): 118 + 147 KB, sonuçlar 26 + 18 KB.
+- **Golden testler** (`test_calibration_golden.py`): her kalibrasyon dosyasının fixture'ı olmalı; her fixture
+  kaydedildiği ağırlık sürümüyle yeniden puanlanır ve sonuçla karşılaştırılır (sayılar 1e-6, Monte Carlo
+  olasılıkları `p_*` ±0,02); motor sürümü eşleşmeli; fixture'larda yerel yol ve medya dosyası yok. Duyarlılık
+  denemesi: w2 / w1 0,4, w3 / w1 0,2, kümülatif ölçek 0,15 ile iki maçta 63 ve 84 fark yakalandı.
+- **Ağırlık ayarı** (`eval tune`, `eval/tune.py`): analizleri fixture'lardan, resmi bitiş / kesinti / kartları
+  kalibrasyon dosyasından (güncel hâliyle) okur; veri klasörü gerekmez. Yalnızca doğrulanmış ve fixture'ı olan
+  maçlar.
+  - Izgara (`EvalSettings`): w2 / w1 {0,4, 0,5, 0,6, 0,7}, w3 / w1 {0,2, 0,3, 0,35, 0,45}, kümülatif ölçek
+    {0,15, 0,25, 0,35}: 48 aday, 6'sını ağırlık dosyasının kuralları reddeder (w2 ≤ w3; B hakeminde
+    0,9 × 0,5 = 0,45). En az 3 resmi 10-8 raunt varsa önemli hasar eşikleri × {0,8, 1, 1,25} ve 10-8 marjı
+    {0,2, 0,25, 0,3} de aranır. Şimdiki değerler hep ilk aday; her aday `Weights.model_validate` ile kurulur;
+    arama 10 Monte Carlo örneğiyle (kartlar örnek sayısına bağlı değil).
+  - Hedef: resmi çoğunlukla raunt kazananı uyumu (kesintiden önce), eşitlikte kart düzeyinde uyum, sonra şimdiki
+    değerlere yakınlık (log oranlar); şimdiki ağırlıkların 10-8 F1'ini (aynı eğitim maçlarında) düşüren aday
+    seçilmez. Her maç bir kez dışarıda bırakılır.
+  - Öneri yalnızca onaylı eşikler tutarsa: `calibration/reports/proposed-<sürüm>.json` (sürüm bir artar, not
+    nereden geldiğini yazar); varsayılan yapmak ayrı adım, onay ister. "Yüksek" kapısı şimdiki ağırlıklarla, tam
+    Monte Carlo ile. Rapor `calibration/reports/tuning.md` ve `.json`; `--include-unverified` deneme (yalnızca
+    ekrana, öneri yok). İki maçla bir saniyenin altında.
+  - Bugün: doğrulanmış maç 0, öneri yok. Deneme (doğrulanmamışlarla): 1 kartlı raunt, şimdiki ve seçilen 1 / 1,
+    kazanç 0.
+- **Config'e taşınan:** `corrections.py`'deki görünür hasar (0,5) ve elle eklenen knockdown (0,8) şiddetleri
+  `config.CorrectionSettings`'te (değerler aynı).
+- **Belgeler:** CLAUDE.md'ye kalibrasyon satırı (golden test kuralı dahil); `calibration/README.md`'ye golden
+  testler ve ağırlık ayarı.
+- **Testler:** `test_calibration_golden.py` (fixture kümesi, yeniden puanlama, yalnızca sayılar, fark toleransı,
+  fixture'ın kendine yetmesi ve eksik fixture'ın reddi, eski fixture'lar), `test_eval_tune.py` (puan ve F1,
+  ızgara ve reddedilenler, elle kurulan tablolarla LOFO seçimi, 10-8 tabanı ve eşitlik, sentetik maçta öneri yok
+  ve deneme, önerinin kuralları ve notu), `test_eval_dataset.py` (bekleyip yeniden deneyen kopya, kopyalanırken
+  değişen dosya).
+- **Bilinen sınırlar:** golden testler motoru korur, özellik çıkarımını korumaz (fixture'daki raunt
+  özellikleri donmuş girdidir; özellik değişikliği `eval` raporunda görülür); ızgara küçük ve kaba, az veriyle
+  aşırı uyum riski bu yüzden sınırlı tutuldu; rauntlar maç içinde bağımsız olmadığı için dışarıda bırakma maç
+  bazında.
+- **Bağımsız inceleme** (iki salt okunur ajan: ağırlık ayarı; fixture'lar, kopya ve kurallar; bulgular ayrı bir
+  doğrulayıcıdan geçti): 14 bulgu, ikisi ortak; 9 ayrı sorun gerçek çıktı ve düzeltildi:
+  - Fixture yazıldıktan sonra kalibrasyon dosyasında köşeler ya da maç biçimi düzeltilirse ayar eski köşe
+    bilgisiyle sessizce ters puanlıyordu. Fixture artık analizin köşe adlarını taşır; ayar köşeleri dosyanın güncel
+    adlarıyla yeniden eşler, maç biçimini dosyadan alır. Özellik sürümü eski, başka bir analizden ya da okunamayan
+    fixture atlanır ve nedeni raporda yazar. Golden test de özellik sürümünü denetler.
+  - Hiç 10-8 yokken (F1 tanımsız) "10-8 F1'i düşmesin" koşulu boşa düşüyordu: resmi kartlarda olmayan bir 10-8
+    getiren aday artık seçilmez; öneri koşulu da aynı (`tune.ten_eight_worse`). Koşullar `tune.blocked_by`'da,
+    sınırları testli; öneri yolu uçtan uca (sahte puanlarla) testli.
+  - Yanlış yazılmış `--dir` repodaki bütün golden fixture'ları silebiliyordu: olmayan kalibrasyon klasörü hata
+    verir; fixture klasörü kalibrasyon klasörüne bağlı (repodaki `calibration/` → `backend/tests/fixtures/calibration`,
+    başka bir klasör → `<klasör>/fixtures`); eski fixture yalnızca en az bir maç okunduysa silinir.
+  - Kullanıcının düzeltme ve bölüm notları (serbest metin) public fixture'lara geçebilirdi: fixture'da notlar silinir,
+    test denetler.
+  - Beklenen sonuçta belgenin şema sürümü de karşılaştırılıyordu (her şema artışı bütün golden testleri
+    kırardı): artık karşılaştırılmaz. `eval fixtures --rejudge` beklenen sonuçları repodaki fixture'lardan, veri
+    klasörü olmadan yeniden yazar.
+  - CLAUDE.md ve test ipucu "varsayılan ağırlık dosyası değişince ENGINE_VERSION" diyordu: düzeltildi (motor
+    değişikliği → ENGINE_VERSION + `--rejudge`; ağırlık değerleri → yeni ağırlık dosyası sürümü).
+  - Fixture öz denetimi artık JSON'undan okunan fixture'la ve birebir eşitlikle.
+  - Çürütülenler / kullanıcıya soru: 10-8 aramasının kat başına değil tüm maçlara göre açılması (10-8 değerleri
+    raunt kazananını değiştirmiyor, öneri tüm maçlarda seçiliyor); "kararla biten maç" sayısının kartı
+    yayımlanmamış kararları da sayması (onaylı tanım; kart verisini ayrıca 20 raunt eşiği koruyor); "Yüksek"
+    kapısının sınırlanmış ("Ölçülemedi" gibi) rauntları da sayması (onaylı tanım: ≥ 0,9 kutusu); fixture yazarken
+    önbellek okuma hatası (okuyucular hatayı kendileri yakalıyor).
+
 ### Sonraki oturumlar için başlangıç notu (27 Kasım 2026)
 (b) onaylandı; 3b kararları uygulandı (yukarıda) ve onaylandı (27 Kasım 2026); gizli rakip tahmini
 sayımlara, kontrol süresine ve momentuma girmez, Bölüm 4'te yalnızca "grappling ölçülemedi"

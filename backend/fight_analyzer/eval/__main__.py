@@ -4,6 +4,7 @@
     python -m fight_analyzer.eval new --job JOB_ID [--dir DIR]
     python -m fight_analyzer.eval fixtures [--fight ID ...] [--rejudge] [--dir DIR]
     python -m fight_analyzer.eval tune [--include-unverified] [--no-write] [--dir DIR]
+    python -m fight_analyzer.eval readme [--dir DIR]
 
 The first form checks every file of calibration/fights, finds its analysis in the data dir of
 FA_DATA_DIR (read-only: a copy of the job database), judges it and writes
@@ -13,7 +14,9 @@ calibration/fights (never over an existing file). `fixtures` writes the golden f
 calibration bouts (backend/tests/fixtures/calibration; eval/fixtures.py). `tune` searches the
 weights leaving one bout out, from the fixtures and the verified files (eval/tune.py), and writes
 calibration/reports/tuning.md and .json (a trial with --include-unverified is only printed). AI
-estimates, never official results.
+estimates, never official results. Writing the report of the repo's calibration folder also writes the
+README's accuracy table (its verified bouts only, between two markers); `readme` writes that table
+again from reports/latest.json, without the data dir.
 """
 
 from __future__ import annotations
@@ -24,7 +27,9 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from fight_analyzer.config import Settings, load_settings
+from fight_analyzer.config import PROJECT_ROOT, Settings, load_settings
+from fight_analyzer.contracts.calibration import EvalReport
+from fight_analyzer.judging import weights as weights_mod
 
 from . import compare, dataset, fixtures, report, tune
 
@@ -58,6 +63,8 @@ def run(settings: Settings, root: Path, only: set[str] | None, write: bool) -> i
         (out / f"{REPORT_NAME}.json").write_text(rep.model_dump_json(indent=1) + "\n", encoding="utf-8", newline="\n")
         (out / f"{REPORT_NAME}.md").write_text(text, encoding="utf-8", newline="\n")
         print(f"Rapor yazıldı: {out / REPORT_NAME}.md ve .json")
+        if root.resolve() == settings.evaluation.calibration_dir.resolve():
+            write_readme(settings, rep)
     else:
         print(text)
     print(f"{len(evaluated)} maç değerlendirildi ({rep.verified_fights} doğrulanmış); "
@@ -65,6 +72,30 @@ def run(settings: Settings, root: Path, only: set[str] | None, write: bool) -> i
     for e in errors:
         print(f"  - {e}", file=sys.stderr)
     return 1 if errors else 0
+
+
+README = PROJECT_ROOT / "README.md"
+
+
+def write_readme(settings: Settings, rep: EvalReport) -> None:
+    """The README's accuracy table from a report (only its verified bouts)."""
+    w = weights_mod.load(f"{rep.weights_version}.json")
+    raw = README.read_bytes().decode("utf-8")
+    newline = "\r\n" if "\r\n" in raw else "\n"  # the checkout's line endings stay
+    text = raw.replace("\r\n", "\n")
+    new_text = report.with_readme_block(text, report.readme_block(rep, w, settings.evaluation))
+    if new_text != text:
+        README.write_bytes(new_text.replace("\n", newline).encode("utf-8"))
+    print("README doğruluk tablosu güncel.")
+
+
+def readme_from_latest(settings: Settings, root: Path) -> int:
+    path = root / "reports" / f"{REPORT_NAME}.json"
+    if not path.is_file():
+        print(f"{path.name} yok: önce python -m fight_analyzer.eval", file=sys.stderr)
+        return 1
+    write_readme(settings, EvalReport.model_validate_json(path.read_text(encoding="utf-8")))
+    return 0
 
 
 def new(settings: Settings, root: Path, job_id: str) -> int:
@@ -161,6 +192,7 @@ def main(argv: list[str]) -> int:
     golden.add_argument("--fight", action="append", help="only this file (its id); may repeat")
     golden.add_argument("--rejudge", action="store_true",
                         help="only write the expected results again from the committed fixtures (no data dir)")
+    sub.add_parser("readme", help="the README's accuracy table from reports/latest.json (no data dir)")
     search = sub.add_parser("tune", help="the weight search, leaving one bout out")
     search.add_argument("--include-unverified", action="store_true", help="a trial with unverified files (printed)")
     search.add_argument("--no-write", action="store_true", help="print the report instead of writing it")
@@ -172,6 +204,8 @@ def main(argv: list[str]) -> int:
             return new(settings, args.dir, args.job)
         if args.command == "fixtures":
             return write_fixtures(settings, args.dir, set(args.fight) if args.fight else None, args.rejudge)
+        if args.command == "readme":
+            return readme_from_latest(settings, args.dir)
         if args.command == "tune":
             return tune_weights(settings, args.dir, args.include_unverified, not args.no_write)
         return run(settings, args.dir, set(args.fight) if args.fight else None, not args.no_write)

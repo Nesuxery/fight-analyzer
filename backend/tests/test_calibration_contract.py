@@ -153,3 +153,16 @@ def test_no_committed_calibration_text_names_a_local_path_or_user():
     local = re.compile(r"(?<![a-z0-9])[a-z]:[\\/]|[\\/](users|home)[\\/]|appdata|scratchpad", re.I)
     for path in texts:
         assert not local.search(path.read_text(encoding="utf-8-sig")), path.name
+
+
+def test_the_readme_accuracy_table_is_the_latest_report():
+    """README.md carries the accuracy table of calibration/reports/latest.json (its verified bouts only)."""
+    from fight_analyzer.config import EvalSettings
+    from fight_analyzer.contracts.calibration import EvalReport
+    from fight_analyzer.eval import report
+    from fight_analyzer.judging.weights import load
+    rep = EvalReport.model_validate_json((ROOT / "calibration" / "reports" / "latest.json").read_text(encoding="utf-8"))
+    block = report.readme_block(rep, load(f"{rep.weights_version}.json"), EvalSettings())
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert report.readme_block_of(readme) == block, "python -m fight_analyzer.eval readme"
+    assert "AI tahmini — resmi sonuç değildir" in block

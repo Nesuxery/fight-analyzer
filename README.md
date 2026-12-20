@@ -48,19 +48,22 @@ runs on your own machine; no video leaves it.
 - Content-addressed caches with their own version numbers, so a logic change recomputes only the
   stages it affects (a 15-minute fight takes ~1.5 h of CPU pose estimation once; the rest reruns in
   seconds to minutes).
-- Tests: 342 pytest tests (synthetic skeleton scenes for every detection rule), 102 frontend unit
-  tests, shared fixtures that keep browser and export numbers identical.
+- Tests: 500+ pytest tests (synthetic skeleton scenes for every detection rule), 130+ frontend unit
+  tests, shared fixtures that keep browser and export numbers identical, and golden tests that judge
+  every calibration bout again.
 - Offline by design: models come from pinned official sources with SHA-256 checks, the app makes
   no network requests while analysing.
 
 ### Status and limits
 
-Work in progress (v2: the 2025 ABC judging engine is in; the result screen and validation are
-next). A single broadcast camera and 2D
-skeletons limit what can be measured: when two fighters are tied up the pose model often sees one
-skeleton for both, so much of the grappling is marked "not measured" (with a separate, clearly
-labelled estimate). Thresholds were tuned on two broadcasts and are not yet validated against
-official statistics.
+Work in progress (v2: the 2025 ABC judging engine, the result screen and the validation toolkit are in).
+A single broadcast camera and 2D skeletons limit what can be measured: when two fighters are tied up
+the pose model often sees one skeleton for both, so much of the grappling is marked "not measured"
+(with a separate, clearly labelled estimate). Accuracy is measured against official results with
+`python -m fight_analyzer.eval` (official cards, decisions, UFCStats round statistics; leave-one-fight-out
+weight tuning only from enough verified data), but the calibration set is still two bouts, too few to
+claim an accuracy: the weights are design values and the "high" confidence level stays off. See
+"Nasıl puanlar?" and "Model kartı ve doğruluk" below.
 
 ### Quick start (Windows 10/11, Python 3.14, Node.js ≥ 22.12)
 
@@ -82,7 +85,7 @@ Kayıtlı MMA maç videolarını **yerelde** analiz eden tek kullanıcılı uygu
 video yükleme, iki dövüşçü seçimi, video üzerinde renkli iskeletler, hareket
 istatistikleri, deneysel momentum yüzdeleri ve olay zaman çizelgesi.
 
-> **Mevcut durum: v2 Bölüm 4 (ABC 2025 hakem motoru) sürüyor;** kararlar ve ölçümler
+> **Mevcut durum: v2 Bölüm 6 (doğrulama ve kalibrasyon) sürüyor;** kararlar ve ölçümler
 > [NOTES.md](NOTES.md)'de, plan [docs/v2-plan.md](docs/v2-plan.md)'de. Aşağıdaki özet v1'in
 > son aşamalarını anlatır. **Aşama 9 – MMA hakemlik motoru (AI tahmini)** v2 Bölüm 4'te
 > ABC 2025 kriterlerine göre yeniden yazıldı (bkz. "AI hakemlik: ABC 2025 hakem motoru").
@@ -189,8 +192,9 @@ frontend/src/
   styles/      tasarım belirteçleri ve ekran stilleri
 shared/schemas/         fight-analyzer.v2.schema.json (tek doğruluk kaynağı; v1: eski sürüm, 2.0.0 öncesi dosyalar için)
 shared/overlay-style.json  tarayıcı ve MP4 için renkler, eşik, uzuvlar, efekt süreleri
-shared/fixtures/        frame-metrics.json (tarayıcı ↔ dışa aktarma ortak test dosyası)
-validation/             labels/ (elle etiketler), reports/ (doğrulama raporları)
+shared/fixtures/        tarayıcı ve arka uç için ortak test dosyaları (frame-metrics, stoppage, official-agreement…)
+calibration/            kalibrasyon maçları (fights/), şeması, raporlar (reports/: latest, tuning); bkz. calibration/README.md
+validation/             labels/ (elle etiketler), reports/ (kare düzeyi doğrulama raporları)
 docs/KULLANIM.md        kısa kullanım kılavuzu
 scripts/                launch.py, setup.ps1, check.ps1
 data/                   çalışma verisi (git dışı):
@@ -990,6 +994,180 @@ Ayrıntılı kararlar NOTES.md "Raunt özellikleri ve düzeltme katmanı" başl�
 - **"Kime ait belirsiz" olaylar** hiçbir dövüşçünün sayımına (yan panel, MP4/CSV,
   raunt özellikleri) ve momentuma girmez; ayrı sayılır. Sahibi düzeltilince sayılır.
 
+## Nasıl puanlar? (AI hakem, ABC 2025)
+
+Hakem motoru, ABC'nin "MMA Bout Scoring — Judging Criteria Clarification" metnine (Temmuz 2025,
+Ağustos 2025'te onaylandı) göre her raundu 10 puan sistemiyle puanlar. ABC metni bir model kuraldır;
+her atletik komisyon ayrıca kabul eder. Bu yüzden ağırlıklar ve eşikler kodda değil, sürümlü bir
+dosyadadır: `backend/fight_analyzer/judging/weights/abc_2025_v1.json`. Aşağıdaki sayılar o dosyanın
+başlangıç tasarım değerleridir, gerçek maçlarla henüz ayarlanmadı (bkz. "Model kartı ve doğruluk").
+Sonuç her yerde **AI tahmini** olarak etiketlenir; resmi hakem kararı ya da resmi sonuç değildir.
+
+**Neyi puanlar, neyi puanlamaz.** Yalnızca ofansif eylemlerin sonucu puanlanır; vuruş ve grappling
+eşit ağırlıktadır. Savunma puanlanmaz: rakibin savunma hâli ancak ofansın sonucu olarak (geri
+çekilmeye zorlanma, tek taraflı süre) değer kazanır. Etkili tekniklerde fark varken deneme sayısı ya da
+hareket raunt kazandırmaz; ancak etkili teknikler eşitken son çare ya da eşitlik bozma olarak devreye girer. Deneysel momentum hiçbir puana girmez. "Kime ait belirsiz" olaylar kimseye sayılmaz,
+yalnızca güveni düşürür.
+
+**1. Etkinlik.** Her dövüşçü için `E = w1·D_imm + w2·D_cum + w3·Dom`; sıra her zaman w1 > w2 > w3
+(1,0 · 0,6 · 0,35).
+
+- **D_imm, anlık hasar:** knockdown, ağır kafa vuruşu, sarsılma, zorunlu geri çekilme ve submission
+  tehlikesi; her biri şiddet × güven.
+- **D_cum, kümülatif hasar:** isabet beklentisi azalan getiriyle (0,25 × √isabet) + çıktı düşüşü +
+  kullanıcının eklediği görünür hasar.
+  - Bir vuruşun isabet beklentisi = gerçekleşme × isabet × sahiplik olasılıkları.
+  - Önemli vuruş 1, klinçte ya da yerde hafif vuruş 0,3 sayılır.
+  - Hedef bölge ağırlığı: kafa 1, gövde 0,8, bacak 0,6.
+- **Dom, baskınlık × süre:**
+  - Dakika başına aktif kontrol 0,5, pasif kontrol 0,05 (pozisyonu yalnızca tutmak neredeyse hiç
+    değer taşımaz), tek taraflı süre 0,3.
+  - Eylem başına takedown 0,25, kısa takedown 0,08, ters çevirme 0,2, submission denemesi 0,15.
+  - Ezici tempo (rakibin en az 2 katı ve dakikada en az 4 eylem) 0,3.
+  - Toplam, etkili süre payıyla ölçeklenir: × (0,5 + 0,5 × pay).
+- Her olay tespit güveniyle ağırlıklanır. Sahiplik güveni kadarı atanan dövüşçüye, kalanı rakibine
+  sayılır: kartlardaki nokta tahmininde beklenen değer olarak, Monte Carlo'da çekilerek.
+
+**2. Raundun kazananı.** Her sanal hakem şu sırayı izler:
+
+1. **Etkili teknikler:** marj = (E kırmızı − E mavi) / (E kırmızı + E mavi). Marjın büyüklüğü en az 0,03
+   ve E farkı en az 0,01 ise kazanan E'ye göre belirlenir (ikisi de çok küçükse etkili tekniklerde fark yok
+   sayılır).
+2. **Son çare:** etkili tekniklerde fark yoksa saldırganlık ya da alan kontrolüne bakılır; aralarında
+   sıra yoktur, farkı büyük olan (en az 0,05) belirler.
+3. **Eşitlik bozma:** o da yoksa tamamlanmış raunda 10-10 verilmez. Eşitlik sırayla E farkı, büyük son
+   çare farkı, önemli isabet ve önemli deneme sayısıyla bozulur; raunt "çok yakın" olarak işaretlenir.
+   Hiçbir ölçüm dövüşçüleri ayırmıyorsa raunt "Puanlanamadı (veri yok)" olur. 10-10 yalnızca yarım kalan
+   rauntta verilebilir.
+
+**3. Farkın büyüklüğü.**
+
+- **10-9:** daha üstün ofansif eylemler.
+- **10-8 hasar ister** (yalnızca etkili teknikler karar verdiyse). İki yoldan biri gerekir:
+  - (a) Önemli hasar ve en az 0,25 marj. Önemli hasar: güveni en az 0,5 olan (ya da kullanıcının eklediği)
+    knockdown, D_imm ≥ 0,8 ya da D_cum ≥ 1,0.
+  - (b) Baskınlık yolu, en az bir miktar hasarla. Grappling yeterince görülmüş olmalı (durumu bilinmeyen
+    süre %30'un, gizli rakip tahmini %15'in altında); Dom ≥ 0,8; etkili süre payı ≥ %50; D_imm + D_cum ≥
+    0,15; kaybedenin temposu dakikada en fazla 2 ve E'si kazananınkinin en fazla %20'si.
+
+  Hasarsız pozisyonel üstünlük 10-8 olmaz.
+- **10-7:** önemli hasar; Dom ≥ 1,2; etkili süre payı ≥ %70; kaybedenin E'si kazananınkinin en fazla %10'u.
+- **Puan kesintisi:** ring hakeminin kesintisi o raunttan, cezalı dövüşçüden düşülür. Kazanana 1 puanlık
+  kesinti 10-9'u 9-9 yapar, kaybedene kesinti 10-8 yapar.
+
+**4. Üç sanal hakem.** Gerçek panellerdeki görüş farkını modellemek için aynı kurallar üç ağırlık
+profiliyle çalışır. Her profil w1 > w2 > w3 sırasını ve 10-8 kurallarını korur. Raundun skoru
+hakemlerin çoğunluğudur.
+
+| Hakem | Profil | Değişim | w1 · w2 · w3 |
+| --- | --- | --- | --- |
+| A | Kural metni | yok | 1,0 · 0,6 · 0,35 |
+| B | Hasar odaklı | w1 +%20, w2 −%10 | 1,2 · 0,54 · 0,35 |
+| C | Hacim ve kontrol | w1 −%10, w2 ve w3 +%15 | 0,9 · 0,69 · 0,4025 |
+
+**5. Güven.** Kartlardaki skor deterministik bir nokta tahminidir. Olasılık ayrıca 300 örnekli bir
+Monte Carlo ile hesaplanır (sabit seed 2025; aynı girdi her zaman aynı sonucu verir).
+
+- **Her örnekte:** olaylar kendi güven olasılığıyla gerçekleşir; sahiplik kendi güveniyle korunur ya da
+  karşı tarafa geçer; hasar şiddeti ±%25 içinde çekilir; kameranın göremediği vuruş hacmi, dövüşçünün
+  görünürlüğüne göre belirsizlik olarak eklenir.
+- **Çıktı:** raunt başına P(kırmızı kazanır) ve P(10-8 ya da daha geniş), ayrıca maç sonucu olasılıkları.
+- **Düzeyler:** %60'ın altı çok yakın, %60–75 düşük, %75–90 orta, %90 ve üstü yüksek.
+- **Düzeyi sınırlayanlar:**
+  - En fazla "Çok yakın": raunt eşitlik bozmayla verildiyse ya da hakemler ayrıştıysa. Görünürlük farkı,
+    sonucu belirsiz vuruşlar ve kime ait belirsiz olaylar da, raundun kazananını değiştirebiliyorlarsa.
+  - En fazla "Düşük": grappling kısmen görülemediyse (bilinmeyen süre %30, gizli rakip tahmini %15 ve
+    üstü), veri yetersizse (iki dövüşçünün birlikte ölçüldüğü süre %50'nin altında), raunt "Ölçülemedi"
+    ise ya da analiz vuruş sonuçlarından önceki bir sürümle yapıldıysa.
+  - Maç düzeyinde: sonucu değiştirebilecek çok yakın ya da verisi zayıf rauntlar.
+- **"Yüksek" kapalı:** düzey en fazla "Orta" gösterilir.
+  - Açılması için gerekli koşul: doğrulanmış kalibrasyon maçlarında, AI'nın raunt kazananına en az %90
+    olasılık verdiği ve düzeyi başka bir nedenle sınırlanmayan en az 15 raunt; bunların en az %85'inde
+    resmi kazanan aynı (eşikler `config.EvalSettings`'te, `eval tune` raporu denetler).
+  - Koşul sağlansa da kendiliğinden açılmaz: onaylı yeni bir ağırlık dosyası gerekir.
+
+**6. Ölçülemeyen durumlar.** Grappling durumunun en az %30'u (gizli rakip tahmini için %15'i)
+görülemediyse 10-8'in (b) yolu kapanır ve güven düzeyi en fazla "Düşük" olur. En az yarısı görülemediyse
+raunt "Ölçülemedi" olarak gösterilir; en olası skor yalnızca ayrıntıda durur. Görülemeyen grappling, vuruşları görünen dövüşçünün
+lehine yorumlanmaz. "Ölçülemedi" bir raunt sonucu değiştirebiliyorsa sonuç "Kesin tahmin yok" olur.
+Kayıtta olmayan, sınırı bulunamayan ya da tamamı dışlanan raunt "Puanlanamadı" olur; tüm video bir raunt
+sayılmaz.
+
+**7. Maç sonucu.**
+
+- **Bitiş:** onaylı bitiş (KO/TKO, submission, diskalifiye, sonuçsuz) kartlardan önce gelir ve bittiği
+  raunt puanlanmaz. Kayıtta bulunan bitiş, kullanıcı onaylayana kadar yalnızca öneridir.
+- **Karar:** bitiş yoksa ve planlanan rauntlar tamamlandıysa her hakemin toplamı karar türünü verir:
+  oybirliği, bölünmüş, oy çokluğu ve beraberlikleri.
+- **Kasıtsız faul:** yeterli raunt tamamlandıysa teknik karar (3 rauntluk maçta 2, 5 rauntlukta 3 raunt),
+  değilse sonuçsuz.
+- **Eksik kayıt:** kayıt planlanan mesafeye varmıyorsa ya da planlanan rauntlardan biri puanlanamadıysa
+  kazanan gösterilmez: "Kayıt tamamlanmadı — R2 sonunda kartlarda önde: X".
+
+Gerekçeler kod, sayılar ve kanıt olay kimlikleri olarak üretilir; metni arayüz şablondan yazar ve metin
+katmanı skoru değiştirmez. Teknik ayrıntı: aşağıda "AI hakemlik" ve NOTES.md "Hakem motoru: ABC 2025".
+
+## Model kartı ve doğruluk (v2 Bölüm 6)
+
+- **Kullanım amacı:** kayıtlı bir MMA yayınını yerelde izleyip raunt raunt AI tahmini skor kartı ve sonuç
+  önerisi vermek; maçı anlamaya ve öğrenmeye yardımcı bir araç. Resmi hakem kararı, resmi istatistik ya
+  da bahis için kullanılmaz.
+- **Girdi:** tek kameralı yayın kaydı (rauntlar scorebug saatinden ya da elle), kullanıcının dövüşçü
+  seçimi ve düzeltmeleri. Onaylı bitiş ve puan kesintileri kullanıcının girdisidir: motor kayıttan yalnızca
+  bitiş önerisi çıkarır (onaylanana kadar uygulanmaz), kesinti tahmin etmez.
+- **Sürümler:** kural seti `abc_2025`, motor v4, ağırlıklar `abc_2025_v1` (başlangıç tasarım
+  değerleri), Monte Carlo seed 2025.
+- **Değerlendirme verisi:** `calibration/`. Her maç için resmi sonuç, yayımlanmışsa resmi hakem kartları
+  ve UFCStats raunt istatistikleri, elle girilir; nasıl maç eklenir:
+  [calibration/README.md](calibration/README.md).
+  - Bugün 2 maç var: UFC 298 Volkanovski–Topuria (KO; yalnızca R1'in resmi kartı var) ve UFC 242
+    Khabib–Poirier (submission; resmi kart bulunamadı, yalnızca medya skorları).
+  - Hedef en az 10 maç. Eksik olanlar: kararla biten (yakın ve bölünmüş dahil), kartları açıklanmış
+    grappling ağırlıklı, resmi 10-8 rauntlu, bitirmeyen knockdown'lı ve 4. ile 5. raundu oynanmış maçlar.
+- **Nasıl ölçülür:** `python -m fight_analyzer.eval` her maçı iki kez puanlar: bitişi bilmeden (motor
+  bitişi ya da kararı kendisi bulabiliyor mu) ve resmi bitişle (raunt kartları).
+  - Resmi raunt kazananı, kesintiden önceki hakem çoğunluğudur; resmi 10-8 de çoğunluktur.
+  - Her oran Wilson %95 aralığıyla verilir. Az örnekten ya da 5'ten az maçtan çıkan sayılar "gösterge"
+    olarak işaretlenir.
+  - Medya skorları ayrı satırda durur; aşağıdaki tabloya ve ağırlık ayarına girmez.
+- **Ağırlık ayarı:** `eval tune` ağırlıkları maç bazında dışarıda bırakarak arar.
+  - Kullanır: yalnızca doğrulanmış maçlar.
+  - Arar: w2/w1, w3/w1 ve kümülatif ölçek; en az 3 resmi 10-8 raunt varsa önemli hasar eşikleri ve 10-8
+    marjı da. Sıra (w1 > w2 > w3) ve 10-8 / 10-7 kuralları sabit kalır.
+  - Öneri koşulları: en az 6 resmi kartlı karar, en az 20 kartlı raunt, dışarıda bırakılan maçlarda en
+    az 2 raunt kazanç ve 10-8 kararlarında kötüleşme olmaması.
+  - Yeni ağırlık dosyası yalnızca onayla varsayılan olur.
+- **Golden testler:** her kalibrasyon maçı, motorun okuduğu girdilerle yeniden puanlanır. Bir motor
+  değişikliği skoru beklenmedik biçimde oynatırsa test kırılır.
+
+**Doğruluk.** Aşağıdaki tablo yalnızca resmi kaynakta doğrulanmış maçlardan üretilir.
+
+<!-- eval:başla · python -m fight_analyzer.eval yazar, elle düzenlemeyin -->
+
+**AI tahmini — resmi sonuç değildir.** Kalibrasyon seti: 2 maç (resmi kaynakta doğrulanmış: 0). Motor v4, ağırlıklar abc_2025_v1, değerlendirme v1.
+
+Doğrulanmış maç olmadığı için doğruluk henüz ölçülmedi. Doğrulanmamış verinin ön bakışı: [calibration/reports/latest.md](calibration/reports/latest.md).
+
+<!-- eval:bitti -->
+
+**Bilinen sınırlamalar.**
+
+- **Tek kamera, 2B iskelet:** derinlik ve temas doğrudan ölçülmez. Kameraya uzak ya da örtülü koldan
+  atılan vuruşlar kaçabilir; bir dövüşçü sırtı kameraya dönükken daha az görülür.
+- **Yerde örtüşme:** iki dövüşçü sarılınca poz modeli çoğu zaman iki kişiye tek iskelet verir. Bu yüzden
+  grappling'in büyük kısmı "bilinmiyor" kalır (Khabib–Poirier'de rauntların %63–78'i) ve raunt
+  "Ölçülemedi" olur. Gizli rakip tahmini puana girmez.
+- **İsabet tespiti temkinli:** ön bakışta resmi önemli isabetlerin yalnızca küçük bir kısmı kesin "isabet"
+  sayılıyor. Motor bu yüzden isabet olasılığıyla çalışıyor.
+- **Yayın grafiği olmayan kayıtlar:** amatör kayıtlarda raunt sınırları elle girilir. Scorebug okuması
+  yalnızca UFC yayınıyla denendi.
+- **Görünür yara:** kesik ya da şişlik otomatik tespit edilmez; kullanıcı "Görünür hasar" ile ekler.
+- **Bitiş yöntemi:** videodan KO ile TKO ayrılamaz; submission ve hakem durdurması yalnızca öneridir,
+  kullanıcı onaylar.
+- **Ayarlanmamış değerler:** ağırlıklar ve eşikler başlangıç tasarım değerleridir, bağımsız veriyle henüz
+  ayarlanmadı.
+- **Resmi değil:** sonuç resmi değildir.
+
 ## AI hakemlik: ABC 2025 hakem motoru (v2 Bölüm 4)
 
 `backend/fight_analyzer/judging/`, `GET /jobs/{id}/judging` (`JudgingResult`), canlı raunt kartı için
@@ -1032,8 +1210,9 @@ bölümde kaldırıldı.
 - **Güven:** 300 örnekli Monte Carlo (sabit seed) olayları kendi güvenleriyle, sahipliği
   kendi güveniyle örnekler: raunt başına P(kırmızı), P(10-8+), maç olasılıkları. Görünürlük
   farkı, sonucu belirsiz vuruşlar ve "Kime ait belirsiz" olaylar yalnızca güveni düşürür.
-  Bağımsız doğrulamaya (Bölüm 6) kadar düzey en fazla "Orta"; kartlardaki skor deterministik
-  nokta tahminidir.
+  "Yüksek" düzey kapalı (en fazla "Orta"); açılması için resmi sonuçlarla doğrulama koşulu (bkz. "Nasıl
+  puanlar?" madde 5) ve onaylı yeni bir ağırlık dosyası gerekir. Kartlardaki skor deterministik nokta
+  tahminidir.
 - **Maç sonucu:** onaylı bitiş kartlardan önce gelir. Kullanıcının girdiği bitiş, diskalifiye ya da
   sonuçsuz kararda maçın bittiği raunt puanlanmaz: şeritte, Özet'te ve Hakem kartları tablosunda
   yerine yöntem ve süre yazar (ör. "KO/TKO 3:32"), sonraki rauntlar "yapılmadı" görünür, hakem
@@ -1064,11 +1243,11 @@ bölümde kaldırıldı.
 - **Ayar seti:** `topuria-oliveira.mp4` (10,9 sn yayın kesiti). Kimlik takibi ve
   olay kuralları Aşama 4–5'te bu klipte görülen hatalara göre ayarlandı; bu yüzden
   aşağıdaki sayılar **iyimserdir** ve yeni görüntülerdeki doğruluğu göstermez.
-- **Değerlendirme seti: yok.** Bilgisayarda bundan başka doğrudan maç görüntüsü
-  bulunamadı (masaüstü, İndirilenler, Videolar, Belgeler tarandı). Bağımsız,
-  gerçek maç doğrulaması **yapılmadı**; aşağıdaki hiçbir sayı doğruluk oranı
-  değildir. Araç (`python -m fight_analyzer.validation`) yeni kliplerle aynı
-  raporu üretmeye hazırdır (bkz. [docs/KULLANIM.md](docs/KULLANIM.md) bölüm 7).
+- **Kare düzeyinde değerlendirme seti: yok.** Bu bölüm Aşama 8'in kare düzeyi aracını
+  (`python -m fight_analyzer.validation`, elle etiketlenmiş kareler) anlatır; aşağıdaki hiçbir
+  sayı doğruluk oranı değildir. Maç düzeyinde, resmi sonuç ve resmi istatistiklerle
+  değerlendirme v2 Bölüm 6'da: bkz. "Model kartı ve doğruluk" ve
+  [calibration/README.md](calibration/README.md).
 
 ### Elle etiketli küçük örnek (ayar seti)
 
@@ -1352,6 +1531,10 @@ içinde kodda tanımlıdır (ortam değişkeni yok); değiştirilen değer önbe
 anahtarına girdiği için ilgili aşama yeniden hesaplanır.
 
 ## Kontroller
+
+Backend testlerine kalibrasyon maçlarının golden testleri de girer (`backend/tests/test_calibration_golden.py`):
+her maç motorun okuduğu girdilerle yeniden puanlanır, motor değişikliği skoru oynatırsa test kırılır.
+Aşağıdaki sayım ve liste eski bir aşamadandır. 20 Aralık 2026'da: pytest 522 test, node --test 134 test.
 
 `check.cmd` şunları çalıştırır: JSON Schema güncelliği, backend testleri (148
 test; iş deposu, işçi, iptal/kurtarma, API, yükleme doğrulama ve sınırlar,

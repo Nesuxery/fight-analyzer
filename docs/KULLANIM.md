@@ -303,8 +303,8 @@ teknik karar, yoksa sonuçsuz.
 kendi güveniyle örneklenir; gösterilen yüzde, hakem panelinin aynı sonucu verdiği
 örneklerin payıdır. Görünürlük farkı (kameraya sırtı dönük dövüşçünün kaçan vuruşları),
 sonucu belirsiz vuruşlar ve "Kime ait belirsiz" olaylar güveni düşürür, skoru
-değiştirmez. Sistem bağımsız maç görüntüleriyle doğrulanmadığından düzey en fazla
-"Orta" gösterilir. Raunt ayrıntısında her hakemin gerekçeleri (tıklanabilir kanıt
+değiştirmez. "Yüksek" düzey kapalıdır, düzey en fazla "Orta" gösterilir; açılması için resmi
+sonuçlarla doğrulama koşulu (bölüm 7a) ve onay gerekir. Raunt ayrıntısında her hakemin gerekçeleri (tıklanabilir kanıt
 anlarıyla), hasar ve güreş üstünlüğü, en etkili saldırılar ve veri kalitesi listelenir.
 
 Komut satırında aynı sonuç: `python -m fight_analyzer.judging <iş_no>` (`--json` ile
@@ -376,6 +376,45 @@ klip ayar için hiç kullanılmadıysa `evaluation` bırakın. Sonra:
 
 Rapor kimlik karışması, hakeme kayma, belirsiz takip, eşleşen/kaçırılan/yanlış
 vuruş sayılarını verir. Küçük örneklerde yüzde değil sayı raporlanır.
+
+## 7a. Resmi sonuçlarla değerlendirme (kalibrasyon)
+
+Hakem motorunun gerçek maçlarda ne kadar tuttuğu, resmi sonuçlar ve resmi istatistiklerle ölçülür.
+Maçlar `calibration/fights/` klasöründe JSON dosyaları olarak durur. Hangi alanların nasıl
+doldurulacağı [calibration/README.md](../calibration/README.md)'de; puanlamanın nasıl yapıldığı ve
+bugünkü doğruluk tablosu README'nin "Nasıl puanlar?" ve "Model kartı ve doğruluk" bölümlerinde.
+
+Kısaca (backend klasöründe):
+
+1. Maçı uygulamada analiz edin; rauntları ve köşeleri kontrol edin.
+2. Dosyanın iskeletini yazın:
+
+   ```bash
+   ..\.venv\Scripts\python.exe -m fight_analyzer.eval new --job <analiz-no>
+   ```
+
+   Sonra şunları girin:
+   - etkinlik adı ve tarih (YYYY-AA-GG);
+   - resmi sonuç;
+   - yayımlanmışsa hakem kartları (kırmızı ve mavi puanlar raunt sırasıyla);
+   - UFCStats'in raunt istatistikleri ("26 of 52", "3:39").
+3. Dosyayı denetleyin:
+
+   ```bash
+   ..\.venv\Scripts\python.exe -m fight_analyzer.eval --fight <kısa-ad> --no-write
+   ```
+
+4. Sayıları resmi kaynakta kontrol edince dosyada `"verified": true` yapın.
+5. `..\.venv\Scripts\python.exe -m fight_analyzer.eval` raporu (`calibration/reports/latest.md`) ve
+   README'deki doğruluk tablosunu yazar. `... eval fixtures` maçın golden fixture'ını yazar.
+6. Yeterli doğrulanmış maç olunca `... eval tune` ağırlıkları dener. Öneri yalnızca onaylı eşikler
+   sağlanırsa yazılır ve varsayılan olması onay ister. Rapor "Yüksek" güven düzeyinin koşulunu da yazar:
+   AI'nın kazanana en az %90 olasılık verdiği, düzeyi başka bir nedenle sınırlanmayan en az 15 raunt ve
+   bunların en az %85'inde resmi kazanan aynı. Koşul sağlansa da "Yüksek" ancak onayla açılır.
+
+Değerlendirme veri klasörünüze yazmaz; iş veritabanının bir kopyasını okur. Uygulama o sırada
+video işliyorsa kopya birkaç saniye arayla yeniden denenir. Rapordaki her AI sayısı tahmindir; az
+örnekten çıkan sayılar "gösterge" olarak işaretlidir.
 
 ## 8. Sorun giderme
 

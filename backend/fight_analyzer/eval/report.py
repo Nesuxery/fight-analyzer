@@ -413,3 +413,57 @@ def tuning_markdown(rep: TuneReport) -> str:
               + ("Koşul sağlanıyor: \"Yüksek\" açılabilir (ayrı adım, onay ister)." if h.passes
                  else "Koşul sağlanmıyor: \"Yüksek\" kapalı kalır.")]
     return "\n".join(lines) + "\n"
+
+
+# ---- the README's accuracy table (v2 Bölüm 6.5) ----------------------------------------------------------------------
+
+README_START = "<!-- eval:başla · python -m fight_analyzer.eval yazar, elle düzenlemeyin -->"
+README_END = "<!-- eval:bitti -->"
+
+
+def readme_block(rep: EvalReport, w: Weights, s: EvalSettings) -> str:
+    """The accuracy table of the README: the verified bouts of the latest report only (unverified data and
+    media scores never reach it)."""
+    verified = [f for f in rep.fights if f.verified]
+    lines = [README_START, "",
+             f"**AI tahmini — resmi sonuç değildir.** Kalibrasyon seti: {len(rep.fights)} maç (resmi kaynakta "
+             f"doğrulanmış: {len(verified)}). Motor v{rep.engine_version}, ağırlıklar {rep.weights_version}, "
+             f"değerlendirme v{rep.eval_version}."]
+    if not verified:
+        lines += ["", "Doğrulanmış maç olmadığı için doğruluk henüz ölçülmedi. Doğrulanmamış verinin ön bakışı: "
+                      "[calibration/reports/latest.md](calibration/reports/latest.md)."]
+    else:
+        sub = build(verified, [], w, s)
+        d, sc, oc = sub.detection, sub.scoring, sub.outcome
+        e = d.sig_landed
+        lines += ["", "| Ölçüm | Sonuç |", "| --- | --- |",
+                  f"| Raunt kazananı: AI hakem çoğunluğu = resmi çoğunluk ({sc.rounds_with_cards} kartlı raunt) | "
+                  f"{prop(sc.winner)} |",
+                  f"| Aynısı, \"Ölçülemedi\" olmayan rauntlarda | {prop(sc.winner_measured)} |",
+                  f"| 10-8 precision · recall | {prop(sc.ten_eight_precision)} · {prop(sc.ten_eight_recall)} |",
+                  f"| Maç kazananı (motor bitişi bilmeden) | {prop(oc.winner)} |",
+                  f"| Bitiş raundu | {prop(oc.finish_round)} |",
+                  f"| Karar türü | {prop(oc.decision_type)} |",
+                  f"| Önemli isabet: ortalama mutlak hata, Pearson ({e.n} dövüşçü-raunt) | {num(e.mae)}, "
+                  f"{num(e.pearson)}{' · gösterge' if e.indicative else ''} |",
+                  f"| Takedown recall | {prop(d.takedowns.recall)} |",
+                  f"| Kontrol süresi: ortalama mutlak hata | {num(d.control.mae, 1)} sn"
+                  f"{' · gösterge' if d.control.indicative else ''} |",
+                  f"| Brier skoru (raunt olasılığı, resmi çoğunluğa karşı) | {num(sub.reliability.brier_majority, 3)}"
+                  f"{' · gösterge' if sub.reliability.indicative else ''} |",
+                  "", "Aralıklar Wilson %95; az örnekten ya da az maçtan çıkan değerler \"gösterge\". Ayrıntı: "
+                      "[calibration/reports/latest.md](calibration/reports/latest.md)."]
+    return "\n".join(lines + ["", README_END])
+
+
+def with_readme_block(text: str, block: str) -> str:
+    """The README with its accuracy table replaced (between the markers)."""
+    start, end = text.find(README_START), text.find(README_END)
+    if start < 0 or end < start:
+        raise ValueError("README'de doğruluk tablosu işaretleri yok")
+    return text[:start] + block + text[end + len(README_END):]
+
+
+def readme_block_of(text: str) -> str | None:
+    start, end = text.find(README_START), text.find(README_END)
+    return None if start < 0 or end < start else text[start:end + len(README_END)]

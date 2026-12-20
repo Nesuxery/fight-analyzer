@@ -1861,6 +1861,46 @@ sözüyle. Arayüz değişmez, yeni bağımlılık yok (korelasyonlar standart `
      ("Ölçülemedi", çok yakın, görünürlük...) varsa raunt ekranda "Yüksek" gösteremez (`tune.uncapped`).
   İkisi de testli; README ve rapor metinleri buna göre.
 
+**(c) README, model kartı ve belgeler (20 Aralık 2026).**
+- README'ye iki yeni bölüm:
+  - "Nasıl puanlar? (AI hakem, ABC 2025)": kural kaynağı, puanlanan ve puanlanmayanlar, etkinlik formülü ve
+    bileşenleri (sayılar `abc_2025_v1.json`'dan), kazanan adımları, 10-9 / 10-8 / 10-7 ve kesinti, üç hakem
+    profili tablosu, Monte Carlo güveni ve düzeyler ("Yüksek"in açılma koşulu dahil), ölçülemeyen durumlar,
+    maç sonucu.
+  - "Model kartı ve doğruluk (v2 Bölüm 6)": kullanım amacı, girdi, sürümler, değerlendirme verisi ve
+    eksikleri, nasıl ölçüldüğü, ağırlık ayarı, golden testler, doğruluk tablosu, bilinen sınırlamalar.
+- **Doğruluk tablosu:** README'de iki işaret arasında (`<!-- eval:başla … -->` / `<!-- eval:bitti -->`), yalnızca
+  doğrulanmış maçlardan (`report.readme_block`).
+  - `eval` raporu yazarken tabloyu da yazar (yalnızca repodaki `calibration/` için).
+  - `eval readme` tabloyu veri klasörü olmadan `latest.json`'dan yeniden yazar; README'nin satır sonları korunur.
+  - Bir test README'deki tablonun `latest.json`'unkiyle aynı olduğunu denetler. Doğrulanmamış veri ve medya
+    skorları tabloya girmez.
+  - Bugün tabloda "Doğrulanmış maç olmadığı için doğruluk henüz ölçülmedi" yazıyor.
+- **Eskiyen yerler güncellendi:**
+  - İngilizce özetin durum paragrafı ve test sayıları.
+  - "Mevcut durum" notu.
+  - AI hakemlik bölümündeki "Bölüm 6'ya kadar en fazla Orta" cümlesi.
+  - Aşama 8'in "Değerlendirme seti: yok" maddesi (artık kare düzeyi aracı olduğunu ve maç düzeyindeki
+    değerlendirmeyi işaret eder).
+  - Klasör listesi (`calibration/`, ortak fixture'lar) ve Kontroller (golden testler).
+  - `docs/KULLANIM.md`: yeni bölüm 7a "Resmi sonuçlarla değerlendirme (kalibrasyon)" ve "en fazla Orta"
+    cümlesi.
+  - Bu dosyada "Doğrulama durumu" ve "Kalan işler".
+- **Bağımsız doğruluk denetimi** (iki ajan yeni metinlerdeki her sayıyı ve kuralı koda ve ağırlık dosyasına karşı
+  denetledi, bulguları ayrı doğrulayıcılar çürütmeye çalıştı): 18 bulgudan 15'i gerçek çıktı ve düzeltildi.
+  - E'nin karar vermesi 0,03 marjın yanında 0,01 E farkı da ister.
+  - 10-8'in (b) yolu önemli hasar değil, bir miktar hasar ister.
+  - "Grappling ölçülebilmiş" %30 bilinmeyen / %15 gizli eşiğidir ("Ölçülemedi" %50).
+  - Düzeyi sınırlayanların tam listesi yazıldı; sahiplik güveninin kalanı rakibe sayılır.
+  - "Yüksek"in koşulu %90 olasılığı da içerir ve kendiliğinden açılmaz.
+  - Motor bitişi öneri olarak tahmin eder.
+  - Ağırlık ayarı 10-8 eşiklerini de arayabilir.
+  - Eksik maç türü "beş rauntluk" değil, "4. ve 5. raundu oynanmış" (iki maç da 5 rauntluk).
+  - Kılavuzda etkinlik ve tarih alanları eklendi; ön bakış sayıları düzeltildi (deneme toplamı ≈ %74, bir
+    yakalama oranı değil; yer kontrolü 0 sn).
+  - Çürütülen iki bulgunun önerdiği daha kesin ifadeler de uygulandı: hiçbir ölçüm ayırmazsa raunt
+    "Puanlanamadı"; Khabib–Poirier kartları "bulunamadı".
+
 ### Sonraki oturumlar için başlangıç notu (27 Kasım 2026)
 (b) onaylandı; 3b kararları uygulandı (yukarıda) ve onaylandı (27 Kasım 2026); gizli rakip tahmini
 sayımlara, kontrol süresine ve momentuma girmez, Bölüm 4'te yalnızca "grappling ölçülemedi"
@@ -2040,6 +2080,15 @@ Yukarıdaki iki bölümle çeliştiği yerde bunlar geçerlidir:
 
 ## Doğrulama durumu
 
+- v2 Bölüm 6 (Aralık 2026): resmi sonuçlarla değerlendirme hazır.
+  - Araçlar: değerlendirme (`python -m fight_analyzer.eval`), kalibrasyon seti (`calibration/`), golden
+    testler ve maç bazında dışarıda bırakarak ağırlık ayarı (`eval tune`).
+  - Set 2 maçtan oluşuyor, ikisi de henüz doğrulanmadı. Bu yüzden doğruluk ölçülmedi: ağırlıklar tasarım
+    değerleri, "Yüksek" kapalı.
+  - Ön bakış (doğrulanmamış veri; `calibration/reports/latest.md`): önemli isabetlerin ≈ %7'si kesin "isabet"
+    sayılıyor; tespit edilen önemli deneme toplamı resminin ≈ %74'ü (Pearson 0,90; bazı dövüşçü-rauntlarda
+    fazla tespit var, bu bir yakalama oranı değil); takedown 0 / 7; yer kontrolü 0 / 535 sn (klinç dahil ≈ 4
+    sn); resmi kartlı tek raunt (UFC 298 R1) uyumlu.
 - Tek doğrudan maç klibi `topuria-oliveira.mp4` ayar için kullanıldı (ayar seti);
   sonuçları doğruluk değildir. Elle etiketli örnek: kimlik karışması 0, hakeme kayma
   0; vuruş denemesi 10 etiketten 4 eşleşti, 6 kaçtı, 1 yanlış
@@ -2077,8 +2126,11 @@ Yukarıdaki iki bölümle çeliştiği yerde bunlar geçerlidir:
   model GPU ile ya da ileride yeniden değerlendirilebilir.
 - [x] Raunt başı saatin ilk okumasından geriye hesaplanıyor (27 Kasım 2026; işaretli, güveni
   × 0,85; Khabib–Poirier R3 elle düzeltmeye 0,47 sn).
-- [ ] Hakem profili ağırlıkları ve 10-8 eşikleri gerçek resmi skor kartlarıyla
-  karşılaştırılarak ayarlanmalı (şu an tasarım değerleri; v2 Bölüm 4'te `judging/weights/abc_2025_v1.json`).
+- [ ] Hakem ağırlıkları ve 10-8 eşikleri resmi kartlarla ayarlanmalı. Araç hazır (`eval tune`, v2 Bölüm 6);
+  gereken veri: en az 6 resmi kartlı karar ve 20 kartlı raunt (şu an 0). Önce iki taslak dosya UFCStats'te
+  kontrol edilmeli (kullanıcı). Sonra en az 10 maçlık karışık bir set toplanmalı: kararlar, yakın ve bölünmüş
+  kararlar, grappling ağırlıklı maçlar, resmi 10-8 rauntlar, bitirmeyen knockdown'lar, 4. ve 5. raundu oynanmış
+  maçlar.
 - [ ] Yayının sonuç grafiğini (ör. "KO · R2 3:32") OCR ile okuyup bitiş önerisine eklemek. Kullanıcı
   kararı (4 Aralık 2026): Bölüm 4'te yok, gelecek iş; işçide yeni bir okuma ve yeniden işleme ister.
 

@@ -176,3 +176,20 @@ def test_numbers_from_too_few_bouts_are_marked(settings):
     assert rep.outcome.finish_time_indicative and rep.reliability.indicative and rep.catch.indicative
     text = report.markdown(rep)
     assert "(n = 1) · gösterge" in text and "Brier skoru" in text and text.count("gösterge") >= 10
+
+
+def test_the_readme_table_shows_only_verified_bouts(settings):
+    fe = compare.fight_eval(evaluated(a_fight(), settings), settings.evaluation, settings.features)
+    unverified = fe.model_copy(update={"verified": False, "id": "other"})
+    rep = report.build([fe, unverified], [], W, settings.evaluation)
+    block = report.readme_block(rep, W, settings.evaluation)
+    assert "Kalibrasyon seti: 2 maç (resmi kaynakta doğrulanmış: 1)" in block
+    assert "| Raunt kazananı: AI hakem çoğunluğu = resmi çoğunluk (1 kartlı raunt) | 1/1" in block
+    assert "gösterge" in block and block.startswith(report.README_START) and block.endswith(report.README_END)
+    none = report.readme_block(report.build([unverified], [], W, settings.evaluation), W, settings.evaluation)
+    assert "doğruluk henüz ölçülmedi" in none and "| Ölçüm |" not in none
+    text = f"önce\n{report.README_START}\neski\n{report.README_END}\nsonra\n"
+    assert report.with_readme_block(text, block) == f"önce\n{block}\nsonra\n"
+    assert report.readme_block_of(report.with_readme_block(text, block)) == block
+    with pytest.raises(ValueError):
+        report.with_readme_block("işaret yok", block)

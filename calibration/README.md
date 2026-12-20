@@ -84,7 +84,7 @@ yazılmış fixture atlanır ve raporda yazar; böyle bir durumda `eval fixtures
   tek tek resmi kartlarla uyuma bakılır, sonra şimdiki değerlere en yakın olana. 10-8 kararlarını kötüleştiren
   aday seçilmez: F1'i düşüren, ya da hiç 10-8 yokken resmi kartlarda olmayan bir 10-8 getiren.
 - **Öneri koşulları (onaylı eşikler):**
-  - en az 6 kararla biten maç;
+  - en az 6 kararla biten ve resmi kartları yayımlanmış maç;
   - en az 20 resmi kazananı olan kartlı raunt;
   - dışarıda bırakılan maçlarda şimdiki ağırlıklardan en az 2 raunt daha fazla uyum;
   - 10-8 kararlarında kötüleşme olmaması.
@@ -92,7 +92,9 @@ yazılmış fixture atlanır ve raporda yazar; böyle bir durumda `eval fixtures
   Hepsi tutarsa `reports/proposed-<sürüm>.json` yazılır. Önerinin varsayılan ağırlık dosyası yapılması ayrı
   bir adımdır ve onay ister.
 - **"Yüksek" güven düzeyi:** en az 15 rauntta AI'nın kazananına en az %90 olasılık vermesi ve bunların en az
-  %85'inde resmi kazananın aynı olması gerekir. Koşul sağlanmadıkça "Yüksek" kapalı kalır.
+  %85'inde resmi kazananın aynı olması gerekir. Yalnızca düzeyi başka bir nedenle sınırlanmayan rauntlar sayılır
+  ("Ölçülemedi", çok yakın, görünürlük gibi sınırları olanlar ekranda "Yüksek" gösteremez). Koşul sağlanmadıkça
+  "Yüksek" kapalı kalır.
 - **Deneme:** `--include-unverified` doğrulanmamış dosyaları da kullanır. Rapor yalnızca ekrana yazılır ve
   öneri çıkmaz.
 

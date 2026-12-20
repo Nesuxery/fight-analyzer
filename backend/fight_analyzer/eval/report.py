@@ -377,7 +377,8 @@ def tuning_markdown(rep: TuneReport) -> str:
         lines += ["", "> Deneme: doğrulanmamış dosyalar da kullanıldı; öneri yazılmaz."]
     lines += ["", "## Veri", "",
               f"- Aranan maçlar ({len(rep.fights)}): {', '.join(rep.fights) or '—'}",
-              f"- Kararla biten: {rep.decision_fights} · resmi kazananı olan kartlı raunt: {rep.card_rounds} · "
+              f"- Resmi kartı olan kararla biten: {rep.decision_fights} · resmi kazananı olan kartlı raunt: "
+              f"{rep.card_rounds} · "
               f"resmi 10-8: {rep.ten_eight_rounds}"]
     lines += [f"- Dışarıda kalan: {s}" for s in rep.skipped]
     grid = "; ".join(f"{PARAM_TR.get(k, k)} ∈ {{{', '.join(num(v, 3) for v in vs)}}}" for k, vs in rep.grid.items())
@@ -406,7 +407,8 @@ def tuning_markdown(rep: TuneReport) -> str:
         lines += ["Yeni ağırlık dosyası önerilmedi:", "", *[f"- {b}" for b in rep.blocked]]
     h = rep.high
     lines += ["", "## \"Yüksek\" güven düzeyi", "",
-              f"AI'nın raunt kazananına en az {pct(h.threshold)} olasılık verdiği rauntlar: {prop(h.rounds)}. Koşul: en "
+              f"AI'nın raunt kazananına en az {pct(h.threshold)} olasılık verdiği ve düzeyi başka bir nedenle (ör. "
+              f"\"Ölçülemedi\", çok yakın) sınırlanmayan rauntlar: {prop(h.rounds)}. Koşul: en "
               f"az {h.min_rounds} raunt ve en az {pct(h.min_accuracy)} doğruluk. "
               + ("Koşul sağlanıyor: \"Yüksek\" açılabilir (ayrı adım, onay ister)." if h.passes
                  else "Koşul sağlanmıyor: \"Yüksek\" kapalı kalır.")]

@@ -1854,6 +1854,12 @@ sözüyle. Arayüz değişmez, yeni bağımlılık yok (korelasyonlar standart `
     yayımlanmamış kararları da sayması (onaylı tanım; kart verisini ayrıca 20 raunt eşiği koruyor); "Yüksek"
     kapısının sınırlanmış ("Ölçülemedi" gibi) rauntları da sayması (onaylı tanım: ≥ 0,9 kutusu); fixture yazarken
     önbellek okuma hatası (okuyucular hatayı kendileri yakalıyor).
+- **(b) onayı ve yanıtlar (20 Aralık 2026):** (b) onaylandı. İncelemeden gelen iki soruya kullanıcı yanıtı:
+  1. "En az 6 kararla biten maç" eşiği yalnızca resmi kartları yayımlanmış kararları sayar
+     (`tune.decision_with_cards`).
+  2. "Yüksek" kapısı yalnızca düzeyi başka bir nedenle sınırlanmayan rauntları sayar: `max_level` dışında sınır
+     ("Ölçülemedi", çok yakın, görünürlük...) varsa raunt ekranda "Yüksek" gösteremez (`tune.uncapped`).
+  İkisi de testli; README ve rapor metinleri buna göre.
 
 ### Sonraki oturumlar için başlangıç notu (27 Kasım 2026)
 (b) onaylandı; 3b kararları uygulandı (yukarıda) ve onaylandı (27 Kasım 2026); gizli rakip tahmini

@@ -30,7 +30,7 @@ from pydantic import ValidationError
 
 from fight_analyzer import features as features_mod
 from fight_analyzer.config import EvalSettings, FeatureSettings
-from fight_analyzer.contracts import Corner
+from fight_analyzer.contracts import ConfidenceCap, Corner
 from fight_analyzer.contracts.calibration import (
     CalibrationFight,
     CaseFixture,
@@ -249,8 +249,21 @@ def bouts_of(root: Path, include_unverified: bool, directory: Path = fixtures.FI
     return bouts, skipped
 
 
+def decision_with_cards(fight: CalibrationFight) -> bool:
+    """A decision whose official cards were published (user decision, 20 Dec 2026: only these count)."""
+    o = fight.official
+    return o.method == OfficialMethod.decision and any(card.pairs() for card in o.judges)
+
+
+def uncapped(caps) -> bool:
+    """No cap holds the round's level down except 'Yüksek' being off (max_level): a round that could
+    show 'Yüksek' (user decision, 20 Dec 2026: only these count for the gate)."""
+    return all(cap == ConfidenceCap.max_level for cap in caps)
+
+
 def high_gate(bouts: Sequence[Bout], base: Weights, f: FeatureSettings, s: EvalSettings) -> HighGate:
-    """Rounds the current weights give with at least the 'high' probability, and how often right."""
+    """Rounds the current weights give with at least the 'high' probability and no cap on their level,
+    and how often the AI winner was the official one."""
     threshold = base.confidence.high
     hits = n = 0
     for bout in bouts:
@@ -264,6 +277,8 @@ def high_gate(bouts: Sequence[Bout], base: Weights, f: FeatureSettings, s: EvalS
             if off is None or ai is None:
                 continue
             c = judged.confidence
+            if not uncapped(c.caps):
+                continue
             p_red, p_blue = (c.p_blue, c.p_red) if bout.swapped else (c.p_red, c.p_blue)
             if (p_red if ai == Corner.red else p_blue) >= threshold:
                 n += 1
@@ -295,7 +310,7 @@ def run(root: Path, base: Weights, f: FeatureSettings, s: EvalSettings, *, inclu
     everything = list(range(len(bouts)))
     best = cands[sel.best] if bouts else cands[current]
     best_score = total(table, sel.best, everything) if bouts else Score()
-    decisions = sum(b.fight.official.method == OfficialMethod.decision for b in bouts)
+    decisions = sum(decision_with_cards(b.fight) for b in bouts)
     gain = held_t.agree - held_c.agree
     blocked = blocked_by(s, include_unverified=include_unverified, decisions=decisions, card_rounds=plain.rounds,
                          tuned=held_t, current=held_c, same=sel.best == current)
@@ -328,7 +343,7 @@ def blocked_by(s: EvalSettings, *, include_unverified: bool, decisions: int, car
     if include_unverified:
         out.append("Doğrulanmamış dosyalarla deneme (--include-unverified): öneri yazılmaz.")
     if decisions < s.min_decision_fights:
-        out.append(f"Kararla biten maç {decisions}; en az {s.min_decision_fights} gerekli.")
+        out.append(f"Resmi kartı olan kararla biten maç {decisions}; en az {s.min_decision_fights} gerekli.")
     if card_rounds < s.min_card_rounds:
         out.append(f"Resmi kazananı olan kartlı raunt {card_rounds}; en az {s.min_card_rounds} gerekli.")
     gain = tuned.agree - current.agree

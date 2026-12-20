@@ -644,7 +644,8 @@ class TuneFold(Contract):
 
 class HighGate(Contract):
     """'Yüksek' (the confidence level kept off until this validation): rounds whose AI winner had at
-    least the 'high' probability, and how often it was the official winner."""
+    least the 'high' probability and whose level no cap holds down (unmeasured, close, visibility...:
+    only rounds that could show 'Yüksek'), and how often it was the official winner."""
 
     threshold: float
     rounds: Proportion
@@ -666,7 +667,7 @@ class TuneReport(Contract):
     dry_run: bool = Field(description="Unverified files included on request: a trial, no file is proposed.")
     fights: list[str] = Field(description="The bouts searched (verified ones with a fixture).")
     skipped: list[str] = Field(description="Calibration files left out, and why.")
-    decision_fights: int = Field(ge=0)
+    decision_fights: int = Field(ge=0, description="Decisions with published official cards.")
     card_rounds: int = Field(ge=0, description="Completed rounds with an official majority winner.")
     ten_eight_rounds: int = Field(ge=0, description="Official 10-8 (or wider) rounds.")
     grid: dict[str, list[float]]

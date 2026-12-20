@@ -2294,7 +2294,7 @@
     },
     "HighGate": {
       "additionalProperties": false,
-      "description": "'Yüksek' (the confidence level kept off until this validation): rounds whose AI winner had at\nleast the 'high' probability, and how often it was the official winner.",
+      "description": "'Yüksek' (the confidence level kept off until this validation): rounds whose AI winner had at\nleast the 'high' probability and whose level no cap holds down (unmeasured, close, visibility...:\nonly rounds that could show 'Yüksek'), and how often it was the official winner.",
       "properties": {
         "min_accuracy": {
           "title": "Min Accuracy",
@@ -4281,6 +4281,7 @@
           "description": "The current weights on every searched bout."
         },
         "decision_fights": {
+          "description": "Decisions with published official cards.",
           "minimum": 0,
           "title": "Decision Fights",
           "type": "integer"

@@ -7,7 +7,7 @@ Kural seti abc_2025 · motor v4 · şimdiki ağırlıklar abc_2025_v1 · değerl
 ## Veri
 
 - Aranan maçlar (0): —
-- Kararla biten: 0 · resmi kazananı olan kartlı raunt: 0 · resmi 10-8: 0
+- Resmi kartı olan kararla biten: 0 · resmi kazananı olan kartlı raunt: 0 · resmi 10-8: 0
 - Dışarıda kalan: ufc242-nurmagomedov-poirier: doğrulanmamış (verified: false)
 - Dışarıda kalan: ufc298-volkanovski-topuria: doğrulanmamış (verified: false)
 
@@ -34,11 +34,11 @@ En iyi değerler: w2 / w1 0,6, w3 / w1 0,35, kümülatif ölçek 0,25.
 
 Yeni ağırlık dosyası önerilmedi:
 
-- Kararla biten maç 0; en az 6 gerekli.
+- Resmi kartı olan kararla biten maç 0; en az 6 gerekli.
 - Resmi kazananı olan kartlı raunt 0; en az 20 gerekli.
 - Dışarıda bırakılan maçlarda kazanç 0 raunt; en az 2 gerekli.
 - En iyi değerler şimdiki ağırlıklarla aynı.
 
 ## "Yüksek" güven düzeyi
 
-AI'nın raunt kazananına en az %90 olasılık verdiği rauntlar: — (0). Koşul: en az 15 raunt ve en az %85 doğruluk. Koşul sağlanmıyor: "Yüksek" kapalı kalır.
+AI'nın raunt kazananına en az %90 olasılık verdiği ve düzeyi başka bir nedenle (ör. "Ölçülemedi", çok yakın) sınırlanmayan rauntlar: — (0). Koşul: en az 15 raunt ve en az %85 doğruluk. Koşul sağlanmıyor: "Yüksek" kapalı kalır.

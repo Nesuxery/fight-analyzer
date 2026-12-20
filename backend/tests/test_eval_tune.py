@@ -78,7 +78,7 @@ def test_a_synthetic_bout_proposes_nothing(settings, tmp_path: Path):
     assert any("unverified" in s and "doğrulanmamış" in s for s in rep.skipped)
     assert (rep.decision_fights, rep.card_rounds, rep.candidates, rep.invalid) == (0, 1, 48, 6)
     assert rep.current.k == 1 and rep.heldout_current.n == 1 and len(rep.folds) == 1
-    assert any("Kararla biten" in b for b in rep.blocked) and any("kartlı raunt 1" in b for b in rep.blocked)
+    assert any("kararla biten" in b for b in rep.blocked) and any("kartlı raunt 1" in b for b in rep.blocked)
     assert not rep.ten_eight_searched and rep.high.passes is False
     trial, _ = tune.run(root, W, FeatureSettings(), EvalSettings(), include_unverified=True, directory=fix)
     assert trial.dry_run and any("deneme" in b for b in trial.blocked)
@@ -189,3 +189,31 @@ def test_the_fixture_folder_follows_the_calibration_folder(settings, tmp_path: P
     with pytest.raises(tune.dataset.EvalError, match="bulunamadı"):  # a mistyped --dir deletes nothing
         cli.write_fixtures(settings, tmp_path / "calibraton", None, False)
     assert sorted(p.name for p in fixtures.FIXTURE_DIR.iterdir()) == before
+
+
+def test_only_decisions_with_published_cards_count():
+    """User decision (20 Dec 2026): a decision without published official cards is not one of the six."""
+    carded = a_fight().model_copy(update={"official": a_fight().official.model_copy(update={
+        "method": "decision", "winner": "red", "decision_type": "unanimous", "round": None, "time": None})})
+    assert tune.decision_with_cards(carded)
+    blank = carded.model_copy(update={"official": carded.official.model_copy(update={"judges": []})})
+    assert not tune.decision_with_cards(blank) and not tune.decision_with_cards(a_fight())  # a_fight: a KO
+
+
+def test_the_high_gate_counts_only_rounds_that_could_show_high(settings, tmp_path: Path, monkeypatch):
+    """User decision (20 Dec 2026): a round whose level a cap holds down (e.g. 'Ölçülemedi') does not count."""
+    from fight_analyzer.contracts import ConfidenceCap
+    root, fix = a_root(tmp_path, settings)
+    bouts, _ = tune.bouts_of(root, False, fix)
+    real = tune.judge(bouts[0].case, W, FeatureSettings())
+
+    def with_caps(*caps):
+        r1 = real.rounds[0]
+        conf = r1.confidence.model_copy(update={"p_red": 0.95, "p_blue": 0.05, "caps": list(caps)})
+        return real.model_copy(update={"rounds": [r1.model_copy(update={"confidence": conf}), *real.rounds[1:]]})
+
+    monkeypatch.setattr(tune, "judge", lambda case, w, f: with_caps(ConfidenceCap.max_level))
+    assert tune.high_gate(bouts, W, FeatureSettings(), EvalSettings()).rounds.n == 1  # held down only by max_level
+    monkeypatch.setattr(tune, "judge", lambda case, w, f: with_caps(ConfidenceCap.unmeasured, ConfidenceCap.max_level))
+    assert tune.high_gate(bouts, W, FeatureSettings(), EvalSettings()).rounds.n == 0
+    assert tune.uncapped([]) and not tune.uncapped([ConfidenceCap.visibility])

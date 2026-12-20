@@ -79,7 +79,7 @@
  "ten_eight_f1_current": null,
  "ten_eight_f1_tuned": null,
  "blocked": [
-  "Kararla biten maç 0; en az 6 gerekli.",
+  "Resmi kartı olan kararla biten maç 0; en az 6 gerekli.",
   "Resmi kazananı olan kartlı raunt 0; en az 20 gerekli.",
   "Dışarıda bırakılan maçlarda kazanç 0 raunt; en az 2 gerekli.",
   "En iyi değerler şimdiki ağırlıklarla aynı."

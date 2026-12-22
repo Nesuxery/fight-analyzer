@@ -39,6 +39,20 @@ runs on your own machine; no video leaves it.
 - **Exports:** an MP4 with skeletons and effects, per-frame CSV and a JSON of all events, round
   features and the judging result.
 
+### How it scores
+
+The engine follows the ABC's 2025 judging criteria clarification: only the effect of offensive actions
+counts, defence earns nothing, and striking and grappling share one scale. In every round immediate
+damage weighs most, then cumulative damage, then dominance over time; aggressiveness and fighting area
+control are looked at only when effective techniques are even, in no fixed order. A 10-8 always needs
+damage, a completed round is never scored 10-10, and the referee's point deductions come off the
+cards. Three virtual judges with slightly different weights (rule text, damage, volume and control)
+score each round, and a seeded Monte Carlo turns the uncertainty of the detections into a confidence
+level, held at "medium" for now. A round whose grappling mostly could not be seen is marked "not
+measured", and a finish found in the recording stays a suggestion until the user confirms it.
+**Accuracy has not been measured yet, and every card and outcome is an AI estimate, never an official
+result.**
+
 ### Engineering
 
 - FastAPI API and a separate analysis worker (SQLite job queue, heartbeats, cancellation), React +
@@ -59,10 +73,11 @@ runs on your own machine; no video leaves it.
 Work in progress (v2: the 2025 ABC judging engine, the result screen and the validation toolkit are in).
 A single broadcast camera and 2D skeletons limit what can be measured: when two fighters are tied up
 the pose model often sees one skeleton for both, so much of the grappling is marked "not measured"
-(with a separate, clearly labelled estimate). Accuracy is measured against official results with
-`python -m fight_analyzer.eval` (official cards, decisions, UFCStats round statistics; leave-one-fight-out
-weight tuning only from enough verified data), but the calibration set is still two bouts, too few to
-claim an accuracy: the weights are design values and the "high" confidence level stays off. See
+(with a separate, clearly labelled estimate). `python -m fight_analyzer.eval` compares the engine with
+official results (official cards, decisions, UFCStats round statistics; leave-one-fight-out weight tuning
+only from enough verified data), but the calibration set is still two bouts whose numbers are not yet
+verified, so no accuracy is claimed: the weights are design values and the "high" confidence level stays
+off. See
 "Nasıl puanlar?" and "Model kartı ve doğruluk" below.
 
 ### Quick start (Windows 10/11, Python 3.14, Node.js ≥ 22.12)
@@ -85,9 +100,9 @@ Kayıtlı MMA maç videolarını **yerelde** analiz eden tek kullanıcılı uygu
 video yükleme, iki dövüşçü seçimi, video üzerinde renkli iskeletler, hareket
 istatistikleri, deneysel momentum yüzdeleri ve olay zaman çizelgesi.
 
-> **Mevcut durum: v2 Bölüm 6 (doğrulama ve kalibrasyon) sürüyor;** kararlar ve ölçümler
-> [NOTES.md](NOTES.md)'de, plan [docs/v2-plan.md](docs/v2-plan.md)'de. Aşağıdaki özet v1'in
-> son aşamalarını anlatır. **Aşama 9 – MMA hakemlik motoru (AI tahmini)** v2 Bölüm 4'te
+> **Mevcut durum: v2 planının bölümleri (0–6) tamamlandı;** doğruluk ölçümü için doğrulanmış
+> kalibrasyon maçları bekleniyor. Kararlar, ölçümler ve kalan işler [NOTES.md](NOTES.md)'de,
+> plan [docs/v2-plan.md](docs/v2-plan.md)'de. Aşağıdaki özet v1'in son aşamalarını anlatır. **Aşama 9 – MMA hakemlik motoru (AI tahmini)** v2 Bölüm 4'te
 > ABC 2025 kriterlerine göre yeniden yazıldı (bkz. "AI hakemlik: ABC 2025 hakem motoru").
 > Resmi sonuç değildir.
 > Aşama 8 – gerçek kliplerle doğrulama ve kullanıma hazırlık: Elle etiketli küçük örnekle doğrulama aracı ve raporu (bkz.

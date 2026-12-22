@@ -1900,6 +1900,11 @@ sözüyle. Arayüz değişmez, yeni bağımlılık yok (korelasyonlar standart `
     yakalama oranı değil; yer kontrolü 0 sn).
   - Çürütülen iki bulgunun önerdiği daha kesin ifadeler de uygulandı: hiçbir ölçüm ayırmazsa raunt
     "Puanlanamadı"; Khabib–Poirier kartları "bulunamadı".
+- **(c) onayı ve yanıtlar (22 Aralık 2026):** Bölüm 6 (a, b, c) onaylandı.
+  1. Değerlendirme raporu (`calibration/reports/latest.*`) ve README tablosu şimdi yeniden üretilmedi. Kullanıcı
+     iki dosyayı `verified: true` yapınca haber verecek, o zaman kendi veri klasörüyle çalıştırılacak.
+  2. README'nin İngilizce bölümüne "How it scores" özeti eklendi; doğruluğun henüz ölçülmediğini ve sonucun
+     resmi olmadığını yazar.
 
 ### Sonraki oturumlar için başlangıç notu (27 Kasım 2026)
 (b) onaylandı; 3b kararları uygulandı (yukarıda) ve onaylandı (27 Kasım 2026); gizli rakip tahmini
@@ -2106,6 +2111,18 @@ Yukarıdaki iki bölümle çeliştiği yerde bunlar geçerlidir:
 - [ ] Ayar için kullanılmamış, doğrudan maç görüntüleriyle değerlendirme seti
   oluşturmak ve `python -m fight_analyzer.validation` ile raporlamak (benzer şort,
   tekrar/ağır çekim, uzun klinç ve yer mücadelesi içeren klipler dahil).
+- [ ] **İlk doğruluk ölçümü (v2 Bölüm 6):** kullanıcı `calibration/fights/` içindeki iki dosyayı UFCStats'te
+  kontrol edip `verified: true` yapacak ve haber verecek. Sonra `python -m fight_analyzer.eval` kullanıcının
+  veri klasörüyle çalışır: rapor ve README tablosu yenilenir. İki maç yine "gösterge" düzeyinde kalır.
+- [ ] **Kalibrasyon setini büyütmek:** en az 10 maçlık karışık bir set: kararlar, yakın ve bölünmüş kararlar,
+  kartları açıklanmış grappling ağırlıklı maçlar, resmi 10-8 rauntlar, bitirmeyen knockdown'lar, 4. ve 5. raundu
+  oynanmış maçlar. Her maç için dosya, analiz ve `eval fixtures` (nasıl: `calibration/README.md`).
+- [ ] **Ağırlık ayarı:** `eval tune` hazır. Öneri için en az 6 resmi kartlı karar, 20 kartlı raunt (şu an
+  doğrulanmış 0) ve dışarıda bırakılan maçlarda 2 raunt kazanç gerekir; 10-8 eşikleri en az 3 resmi 10-8 raunt
+  olunca aranır. "Yüksek" güven düzeyi de koşulu sağlanınca ve onayla açılır (şu an ağırlıklar tasarım değerleri).
+- [ ] Bölüm 6'da ertelenen sayılar: görülmeyen vuruş hacmi `unseen.base_catch` (şu an 0,27; ön bakış 0,38 ima
+  ediyor), görünürlük eşikleri ve sonucu belirsiz vuruşların olasılıkları (`strikes.unknown_*`, vuruş bazında etiket
+  ister), saldırganlık ve alan kontrolü ağırlıkları (`FeatureSettings`), bitiş önerisi katsayıları (`finish.*`).
 - [ ] Nakavt tespiti: düşen dövüşçünün kimliği belirsizleştiğinde/örtüştüğünde
   knockdown kaçıyor (Volkanovski KO'su, Oliveira KO'su). v2 3a: Volkanovski KO'su
   kimlik çıkarımıyla "olası, düşük güven" olarak bulunuyor; Oliveira klibinde
@@ -2115,7 +2132,8 @@ Yukarıdaki iki bölümle çeliştiği yerde bunlar geçerlidir:
   ground and pound görüntüsüyle denenmedi.
 - [ ] Vuruş sonucu (v2 3a): isabet temkinli, gerçek isabetlerin çoğu "blok" ya da
   "belirsiz" kalıyor; eşikler tek yayınla ayarlandı. Sarsılma ve zorunlu geri
-  çekilme gerçek bir sarsılma görüntüsüyle doğrulanmadı.
+  çekilme gerçek bir sarsılma görüntüsüyle doğrulanmadı. Bölüm 6 ön bakışı (doğrulanmamış
+  veri, 2 maç): 116 resmi önemli isabetten 8'i "isabet" sayıldı.
 - [ ] "Olası temas" yakın mesafede çok sık çıkıyor; "olası etki" eşiği (0,3) ve
   ölçüsü gerçek etiketli verilerle ayarlanmalı.
 - [ ] Grappling'de alttaki/arkadaki dövüşçü poz modelince bulunmuyor (iki dövüşçüye tek
@@ -2123,14 +2141,11 @@ Yukarıdaki iki bölümle çeliştiği yerde bunlar geçerlidir:
   rakip çıkarımı eklendi (raunt içi bilinmeyenin %13–55'i "sarılı" tahmini; ayakta / yerde
   ayrılmıyor); büyük poz modeli denendi (ikinci dövüşçü ≈ 1/3 karede, 6,6 kat süre; entegre
   edilmedi). Kullanıcı düzeltmesi (sahip, silme, eksik olay, süresiyle yer kontrolü) Bölüm 3c'de eklendi; büyük
-  model GPU ile ya da ileride yeniden değerlendirilebilir.
+  model GPU ile ya da ileride yeniden değerlendirilebilir. Bölüm 6 ön bakışı (doğrulanmamış veri): takedown 0 / 7,
+  yer kontrolü 0 / 535 sn, submission denemesi 0 / 3.
 - [x] Raunt başı saatin ilk okumasından geriye hesaplanıyor (27 Kasım 2026; işaretli, güveni
   × 0,85; Khabib–Poirier R3 elle düzeltmeye 0,47 sn).
-- [ ] Hakem ağırlıkları ve 10-8 eşikleri resmi kartlarla ayarlanmalı. Araç hazır (`eval tune`, v2 Bölüm 6);
-  gereken veri: en az 6 resmi kartlı karar ve 20 kartlı raunt (şu an 0). Önce iki taslak dosya UFCStats'te
-  kontrol edilmeli (kullanıcı). Sonra en az 10 maçlık karışık bir set toplanmalı: kararlar, yakın ve bölünmüş
-  kararlar, grappling ağırlıklı maçlar, resmi 10-8 rauntlar, bitirmeyen knockdown'lar, 4. ve 5. raundu oynanmış
-  maçlar.
+- [x] Resmi sonuçlarla değerlendirme aracı, golden testler ve ağırlık ayarı aracı (v2 Bölüm 6).
 - [ ] Yayının sonuç grafiğini (ör. "KO · R2 3:32") OCR ile okuyup bitiş önerisine eklemek. Kullanıcı
   kararı (4 Aralık 2026): Bölüm 4'te yok, gelecek iş; işçide yeni bir okuma ve yeniden işleme ister.
 
@@ -2147,8 +2162,10 @@ Yukarıdaki iki bölümle çeliştiği yerde bunlar geçerlidir:
   (guard, mount, sırt yok); kafes konumu ölçülmüyor (v2 3b).
 - [ ] Eski analizlerde "olası etki" ölçümü yok; yeniden seçim gerektiriyor — tek
   tıkla "hareket analizini yenile" düğmesi eklenebilir.
-- [ ] Dışa aktarılan MP4'e raund skorları/hakem kartı katmanı (şu an yalnız JSON'da).
+- [x] Dışa aktarılan MP4'e raunt skorları katmanı (v2 Bölüm 5c: isteğe bağlı "Skor şeridi").
 - [ ] Analiz ve dışa aktarmaları arayüzden silme.
+- [ ] README'nin eski aşamalardan kalan teknik bölümleri güncellenmeli (ör. "Veri sözleşmeleri" başlığı şema
+  v1.14.0 diyor, güncel sürüm 2.3.0; "Kontroller" listesi ve sayıları).
 
 ### Bölüm 5 için arayüz notları (12 Kasım 2026)
 - [x] Yan paneldeki uzun metrik etiketleri ("İLERLEME / GERİ ÇEKİLME", "TAHMİNİ

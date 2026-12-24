@@ -6,10 +6,8 @@ Kural seti abc_2025 · motor v4 · şimdiki ağırlıklar abc_2025_v1 · değerl
 
 ## Veri
 
-- Aranan maçlar (0): —
-- Resmi kartı olan kararla biten: 0 · resmi kazananı olan kartlı raunt: 0 · resmi 10-8: 0
-- Dışarıda kalan: ufc242-nurmagomedov-poirier: doğrulanmamış (verified: false)
-- Dışarıda kalan: ufc298-volkanovski-topuria: doğrulanmamış (verified: false)
+- Aranan maçlar (2): ufc242-nurmagomedov-poirier, ufc298-volkanovski-topuria
+- Resmi kartı olan kararla biten: 0 · resmi kazananı olan kartlı raunt: 1 · resmi 10-8: 0
 
 ## Arama
 
@@ -21,24 +19,29 @@ Kural seti abc_2025 · motor v4 · şimdiki ağırlıklar abc_2025_v1 · değerl
 
 | | Raunt kazananı uyumu |
 | --- | --- |
-| Şimdiki ağırlıklar, tüm maçlar | — (0) |
-| En iyi değerler, tüm maçlar (aynı veride) | — (0) |
-| Dışarıda bırakılan maç: seçilen değerlerle | — (0) |
-| Dışarıda bırakılan maç: şimdiki ağırlıklarla | — (0) |
+| Şimdiki ağırlıklar, tüm maçlar | 1/1 · %100 (%95: %21–%100) · gösterge |
+| En iyi değerler, tüm maçlar (aynı veride) | 1/1 · %100 (%95: %21–%100) · gösterge |
+| Dışarıda bırakılan maç: seçilen değerlerle | 1/1 · %100 (%95: %21–%100) · gösterge |
+| Dışarıda bırakılan maç: şimdiki ağırlıklarla | 1/1 · %100 (%95: %21–%100) · gösterge |
 
 Kazanç: 0 raunt. 10-8 F1 (dışarıda bırakılan): şimdiki —, seçilen —.
 
 En iyi değerler: w2 / w1 0,6, w3 / w1 0,35, kümülatif ölçek 0,25.
+
+| Dışarıda bırakılan maç | Diğerlerinde seçilen | Raunt | Seçilenle | Şimdikiyle |
+| --- | --- | --- | --- | --- |
+| ufc242-nurmagomedov-poirier | w2 / w1 0,6, w3 / w1 0,35, kümülatif ölçek 0,25 | 0 | 0 | 0 |
+| ufc298-volkanovski-topuria | w2 / w1 0,6, w3 / w1 0,35, kümülatif ölçek 0,25 | 1 | 1 | 1 |
 
 ## Karar
 
 Yeni ağırlık dosyası önerilmedi:
 
 - Resmi kartı olan kararla biten maç 0; en az 6 gerekli.
-- Resmi kazananı olan kartlı raunt 0; en az 20 gerekli.
+- Resmi kazananı olan kartlı raunt 1; en az 20 gerekli.
 - Dışarıda bırakılan maçlarda kazanç 0 raunt; en az 2 gerekli.
 - En iyi değerler şimdiki ağırlıklarla aynı.
 
 ## "Yüksek" güven düzeyi
 
-AI'nın raunt kazananına en az %90 olasılık verdiği ve düzeyi başka bir nedenle (ör. "Ölçülemedi", çok yakın) sınırlanmayan rauntlar: — (0). Koşul: en az 15 raunt ve en az %85 doğruluk. Koşul sağlanmıyor: "Yüksek" kapalı kalır.
+AI'nın raunt kazananına en az %90 olasılık verdiği ve düzeyi başka bir nedenle (ör. "Ölçülemedi", çok yakın) sınırlanmayan rauntlar: 1/1 · %100 (%95: %21–%100) · gösterge. Koşul: en az 15 raunt ve en az %85 doğruluk. Koşul sağlanmıyor: "Yüksek" kapalı kalır.

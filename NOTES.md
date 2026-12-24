@@ -1915,8 +1915,9 @@ sözüyle. Arayüz değişmez, yeni bağımlılık yok (korelasyonlar standart `
     eşikleri bunlarda denenip ayarlandı), yani bağımsız bir doğruluk ölçümü değil; README'nin model kartına yazıldı.
   - Golden fixture'lar etkilenmedi: raunt istatistiklerini, `rev`'i ve `verified`'ı taşımazlar. Karalama kopyasından
     yeniden üretilenler repodakilerle bayt bayt aynı.
-  - `reports/tuning.*` yeniden yazılmadı, iki maçı hâlâ doğrulanmamış gösterir. Yazmadan yapılan denemede karar aynı:
-    öneri yok (resmi kartlı karar 0 / 6, kartlı raunt 1 / 20), "Yüksek" kapalı.
+  - Ağırlık ayarı raporu (`reports/tuning.*`) kullanıcının onayıyla ayrıca yenilendi (`eval tune`): arama iki maçla
+    yapıldı, öneri yok (resmi kartlı karar 0 / 6, kartlı raunt 1 / 20; en iyi değerler şimdikilerle aynı), "Yüksek"
+    kapalı (1 / 15 raunt).
 
 ### Sonraki oturumlar için başlangıç notu (27 Kasım 2026)
 (b) onaylandı; 3b kararları uygulandı (yukarıda) ve onaylandı (27 Kasım 2026); gizli rakip tahmini

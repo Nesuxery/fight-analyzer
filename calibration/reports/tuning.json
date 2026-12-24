@@ -7,13 +7,13 @@
  "engine_version": 4,
  "base_weights_version": "abc_2025_v1",
  "dry_run": false,
- "fights": [],
- "skipped": [
-  "ufc242-nurmagomedov-poirier: doğrulanmamış (verified: false)",
-  "ufc298-volkanovski-topuria: doğrulanmamış (verified: false)"
+ "fights": [
+  "ufc242-nurmagomedov-poirier",
+  "ufc298-volkanovski-topuria"
  ],
+ "skipped": [],
  "decision_fights": 0,
- "card_rounds": 0,
+ "card_rounds": 1,
  "ten_eight_rounds": 0,
  "grid": {
   "effectiveness.w2": [
@@ -38,11 +38,11 @@
  "invalid": 6,
  "ten_eight_searched": false,
  "current": {
-  "k": 0,
-  "n": 0,
-  "value": null,
-  "low": null,
-  "high": null,
+  "k": 1,
+  "n": 1,
+  "value": 1.0,
+  "low": 0.2065,
+  "high": 1.0,
   "indicative": true
  },
  "best": {
@@ -51,28 +51,51 @@
   "strikes.cumulative_scale": 0.25
  },
  "best_score": {
-  "k": 0,
-  "n": 0,
-  "value": null,
-  "low": null,
-  "high": null,
+  "k": 1,
+  "n": 1,
+  "value": 1.0,
+  "low": 0.2065,
+  "high": 1.0,
   "indicative": true
  },
- "folds": [],
+ "folds": [
+  {
+   "fight": "ufc242-nurmagomedov-poirier",
+   "chosen": {
+    "effectiveness.w2": 0.6,
+    "effectiveness.w3": 0.35,
+    "strikes.cumulative_scale": 0.25
+   },
+   "rounds": 0,
+   "tuned": 0,
+   "current": 0
+  },
+  {
+   "fight": "ufc298-volkanovski-topuria",
+   "chosen": {
+    "effectiveness.w2": 0.6,
+    "effectiveness.w3": 0.35,
+    "strikes.cumulative_scale": 0.25
+   },
+   "rounds": 1,
+   "tuned": 1,
+   "current": 1
+  }
+ ],
  "heldout_tuned": {
-  "k": 0,
-  "n": 0,
-  "value": null,
-  "low": null,
-  "high": null,
+  "k": 1,
+  "n": 1,
+  "value": 1.0,
+  "low": 0.2065,
+  "high": 1.0,
   "indicative": true
  },
  "heldout_current": {
-  "k": 0,
-  "n": 0,
-  "value": null,
-  "low": null,
-  "high": null,
+  "k": 1,
+  "n": 1,
+  "value": 1.0,
+  "low": 0.2065,
+  "high": 1.0,
   "indicative": true
  },
  "gain_rounds": 0,
@@ -80,7 +103,7 @@
  "ten_eight_f1_tuned": null,
  "blocked": [
   "Resmi kartı olan kararla biten maç 0; en az 6 gerekli.",
-  "Resmi kazananı olan kartlı raunt 0; en az 20 gerekli.",
+  "Resmi kazananı olan kartlı raunt 1; en az 20 gerekli.",
   "Dışarıda bırakılan maçlarda kazanç 0 raunt; en az 2 gerekli.",
   "En iyi değerler şimdiki ağırlıklarla aynı."
  ],
@@ -88,11 +111,11 @@
  "high": {
   "threshold": 0.9,
   "rounds": {
-   "k": 0,
-   "n": 0,
-   "value": null,
-   "low": null,
-   "high": null,
+   "k": 1,
+   "n": 1,
+   "value": 1.0,
+   "low": 0.2065,
+   "high": 1.0,
    "indicative": true
   },
   "min_rounds": 15,

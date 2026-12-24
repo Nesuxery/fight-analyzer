@@ -4,16 +4,14 @@
 
 Kural seti abc_2025 · motor v4 · özellikler v1 · ağırlıklar abc_2025_v1 · seed 2025 (300 örnek) · değerlendirme v1
 
-**2 maç, 0 doğrulanmış.** Aralıklar Wilson %95. Az örnekten ya da az maçtan çıkan değerler "gösterge" olarak işaretli: doğruluk iddiası değildir.
-
-> Doğrulanmamış veri içeriyor (`verified: false`): resmi sayılar kaynağında kontrol edilmeden bu rapordaki sonuçlar yayımlanmaz, ayar ve README tablosu yalnızca doğrulanmış maçları kullanır.
+**2 maç, 2 doğrulanmış.** Aralıklar Wilson %95. Az örnekten ya da az maçtan çıkan değerler "gösterge" olarak işaretli: doğruluk iddiası değildir.
 
 ## Maçlar
 
 | Maç | Profil | Resmi sonuç | AI (bitiş bilinmiyorken) | Analiz | Düzeltme | Doğrulandı |
 | --- | --- | --- | --- | --- | --- | --- |
-| UFC 242: Khabib Nurmagomedov – Dustin Poirier (2019-09-07) | bitiş, grappling ağırlıklı | Khabib Nurmagomedov · Submission, R3 2:06 | kazanan belirsiz · bitiş (yöntem belirsiz), R3 2:06 | f7bcc043 | 0 | hayır |
-| UFC 298: Alexander Volkanovski – Ilia Topuria (2024-02-17) | bitiş, vuruş ağırlıklı | Ilia Topuria · KO/TKO, R2 3:32 | Ilia Topuria · bitiş KO/TKO, R2 3:32 | 80b67cce | 0 | hayır |
+| UFC 242: Khabib Nurmagomedov – Dustin Poirier (2019-09-07) | bitiş, grappling ağırlıklı | Khabib Nurmagomedov · Submission, R3 2:06 | kazanan belirsiz · bitiş (yöntem belirsiz), R3 2:06 | f7bcc043 | 0 | evet |
+| UFC 298: Alexander Volkanovski – Ilia Topuria (2024-02-17) | bitiş, vuruş ağırlıklı | Ilia Topuria · KO/TKO, R2 3:32 | Ilia Topuria · bitiş KO/TKO, R2 3:32 | 80b67cce | 0 | evet |
 
 ## Algılama (10 dövüşçü-raunt)
 
@@ -24,8 +22,8 @@ Her satır, dövüşçü-raunt başına tespit edilen ile resmi sayı. "Beklenen
 | Önemli isabet (sayılan) | 10 · gösterge | 8 | 116 | 10,8 | -10,8 | 0,78 | 0,69 |
 | Önemli isabet (beklenen pay) | 10 · gösterge | 25,6 | 116 | 9,12 | -9,04 | 0,93 | 0,89 |
 | Önemli deneme | 10 · gösterge | 195 | 264 | 9,7 | -6,9 | 0,9 | 0,91 |
-| Kontrol, yer üstü (sn) | 10 · gösterge | 0 | 535 | 53,5 | -53,5 | — | — |
-| Kontrol, yer üstü + klinç (sn) | 10 · gösterge | 4,2 | 535 | 53,69 | -53,08 | -0,27 | -0,08 |
+| Kontrol, yer üstü (sn) | 10 · gösterge | 0 | 534 | 53,4 | -53,4 | — | — |
+| Kontrol, yer üstü + klinç (sn) | 10 · gösterge | 4,2 | 534 | 53,59 | -52,98 | -0,27 | -0,08 |
 
 | Olay | Resmi | Tespit | Eşleşen | Precision | Recall |
 | --- | --- | --- | --- | --- | --- |
@@ -99,12 +97,10 @@ Kırmızı: Khabib Nurmagomedov · Mavi: Dustin Poirier · analiz f7bcc043
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | R1 | Kırmızı | 8 / 0 / 0,9 | 12 / 9 | 0 / 0 | 3 / 0 | 3:39 / 0:00 (0:00) | 1 / 0 | %97 |
 | R1 | Mavi | 2 / 0 / 1 | 6 / 12 | 0 / 0 | 0 / 0 | 0:00 / 0:00 (0:00) | 0 / 0 | %97 |
-| R2 | Kırmızı | 13 / 1 / 2,7 | 26 / 21 | 0 / 0 | 3 / 0 | 3:42 / 0:00 (0:00) | 0 / 0 | %97 |
+| R2 | Kırmızı | 13 / 1 / 2,7 | 26 / 21 | 0 / 0 | 3 / 0 | 3:41 / 0:00 (0:00) | 0 / 0 | %97 |
 | R2 | Mavi | 8 / 0 / 1,7 | 28 / 15 | 0 / 0 | 0 / 0 | 0:00 / 0:00 (0:00) | 0 / 0 | %97 |
 | R3 | Kırmızı | 1 / 1 / 1,4 | 3 / 11 | 0 / 0 | 1 / 0 | 1:31 / 0:00 (0:00) | 1 / 0 | %101 |
 | R3 | Mavi | 2 / 0 / 0,4 | 5 / 4 | 0 / 0 | 0 / 0 | 0:00 / 0:00 (0:00) | 1 / 0 | %101 |
-
-- Doğrulanmamış veri (verified: false): resmi kaynakla karşılaştırılmadı.
 
 ## UFC 298: Alexander Volkanovski – Ilia Topuria
 
@@ -121,5 +117,3 @@ Kırmızı: Alexander Volkanovski · Mavi: Ilia Topuria · analiz 80b67cce
 | R1 | Mavi | 15 / 1 / 3 | 38 / 21 | 0 / 0 | 0 / 0 | 0:00 / 0:00 (0:00) | 0 / 0 | %100 |
 | R2 | Kırmızı | 21 / 1 / 5,3 | 55 / 34 | 0 / 0 | 0 / 0 | 0:00 / 0:00 (0:00) | 0 / 0 | %100 |
 | R2 | Mavi | 20 / 2 / 3,2 | 39 / 23 | 1 / 1 | 0 / 0 | 0:03 / 0:00 (0:01) | 0 / 0 | %100 |
-
-- Doğrulanmamış veri (verified: false): resmi kaynakla karşılaştırılmadı.

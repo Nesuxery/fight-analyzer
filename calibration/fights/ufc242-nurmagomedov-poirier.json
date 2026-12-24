@@ -23,12 +23,12 @@
     {
       "round": 1,
       "red": {
-        "kd": 0, "sig": "8 of 12", "td": "3 of 4", "ctrl": "3:39", "sub_att": 1,
+        "kd": 0, "sig": "8 of 12", "td": "3 of 4", "ctrl": "3:39", "sub_att": 1, "rev": 0,
         "total": "22 of 27", "head": "7 of 11", "body": "0 of 0", "leg": "1 of 1",
         "distance": "1 of 3", "clinch": "0 of 0", "ground": "7 of 9"
       },
       "blue": {
-        "kd": 0, "sig": "2 of 6", "td": "0 of 0", "ctrl": "0:00", "sub_att": 0,
+        "kd": 0, "sig": "2 of 6", "td": "0 of 0", "ctrl": "0:00", "sub_att": 0, "rev": 0,
         "total": "11 of 15", "head": "0 of 1", "body": "0 of 2", "leg": "2 of 3",
         "distance": "2 of 6", "clinch": "0 of 0", "ground": "0 of 0"
       }
@@ -36,12 +36,12 @@
     {
       "round": 2,
       "red": {
-        "kd": 0, "sig": "13 of 26", "td": "3 of 3", "ctrl": "3:42", "sub_att": 0,
+        "kd": 0, "sig": "13 of 26", "td": "3 of 3", "ctrl": "3:41", "sub_att": 0, "rev": 0,
         "total": "26 of 39", "head": "9 of 22", "body": "2 of 2", "leg": "2 of 2",
         "distance": "8 of 21", "clinch": "1 of 1", "ground": "4 of 4"
       },
       "blue": {
-        "kd": 0, "sig": "8 of 28", "td": "0 of 0", "ctrl": "0:00", "sub_att": 0,
+        "kd": 0, "sig": "8 of 28", "td": "0 of 0", "ctrl": "0:00", "sub_att": 0, "rev": 0,
         "total": "17 of 37", "head": "5 of 23", "body": "2 of 4", "leg": "1 of 1",
         "distance": "8 of 27", "clinch": "0 of 1", "ground": "0 of 0"
       }
@@ -49,12 +49,12 @@
     {
       "round": 3,
       "red": {
-        "kd": 0, "sig": "1 of 3", "td": "1 of 1", "ctrl": "1:31", "sub_att": 1,
+        "kd": 0, "sig": "1 of 3", "td": "1 of 1", "ctrl": "1:31", "sub_att": 1, "rev": 0,
         "total": "6 of 11", "head": "0 of 2", "body": "1 of 1", "leg": "0 of 0",
         "distance": "1 of 3", "clinch": "0 of 0", "ground": "0 of 0"
       },
       "blue": {
-        "kd": 0, "sig": "2 of 5", "td": "0 of 0", "ctrl": "0:00", "sub_att": 1,
+        "kd": 0, "sig": "2 of 5", "td": "0 of 0", "ctrl": "0:00", "sub_att": 1, "rev": 0,
         "total": "2 of 5", "head": "0 of 2", "body": "0 of 1", "leg": "2 of 2",
         "distance": "2 of 5", "clinch": "0 of 0", "ground": "0 of 0"
       }
@@ -67,9 +67,9 @@
   ],
   "sources": [
     "Sonuç: Sherdog, UFC 242 play-by-play (https://www.sherdog.com/news/news/UFC-242-Khabib-vs-Poirier-PlaybyPlay-Results-Round-Scoring-161351): R3 2:06, submission (rear-naked choke)",
-    "Raunt istatistikleri: UFCStats verisinin üçüncü taraf kopyası, Hugging Face JesterLabs/UFC_FIGHT_ROUNDS_DATA (UFCStats maç kimliği 01a4827b3596d111); UFCStats'in kendisinde henüz kontrol edilmedi",
+    "Raunt istatistikleri: UFCStats verisinin üçüncü taraf kopyası, Hugging Face JesterLabs/UFC_FIGHT_ROUNDS_DATA (UFCStats maç kimliği 01a4827b3596d111); 2026-12-25'te UFCStats sayfasıyla karşılaştırıldı (https://www.ufcstats.com/fight-details/01a4827b3596d111), R2 kontrol süresi 3:42 yerine 3:41 olarak düzeltildi",
     "Medya skorları: Sherdog'un üç puanlayıcısı, aynı sayfa (resmi değil)"
   ],
-  "notes": "Resmi hakem kartları bulunamadı (UFC.com'da UFC 242 için kart haberi yok); R1 ve R2 yalnızca medya skorlarıyla karşılaştırılır. Kayıtta (UFC Classics) R1 ve R2'nin son ≈10 sn'si yok. Kaynakta ters çevirme (Rev.) sütunu yoktu, rev boş bırakıldı.",
-  "verified": false
+  "notes": "Resmi hakem kartları bulunamadı (UFC.com'da UFC 242 için kart haberi yok); R1 ve R2 yalnızca medya skorlarıyla karşılaştırılır. Kayıtta (UFC Classics) R1 ve R2'nin son ≈10 sn'si yok. Ters çevirme (rev) değerleri UFCStats sayfasından eklendi.",
+  "verified": true
 }

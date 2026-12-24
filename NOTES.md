@@ -1905,6 +1905,18 @@ sözüyle. Arayüz değişmez, yeni bağımlılık yok (korelasyonlar standart `
      iki dosyayı `verified: true` yapınca haber verecek, o zaman kendi veri klasörüyle çalıştırılacak.
   2. README'nin İngilizce bölümüne "How it scores" özeti eklendi; doğruluğun henüz ölçülmediğini ve sonucun
      resmi olmadığını yazar.
+- **Doğrulanmış iki maçla ilk ölçüm (25 Aralık 2026):** kullanıcı iki dosyayı UFCStats sayfalarıyla karşılaştırdı ve
+  `verified: true` yaptı. Değişenler: UFC 242 R2 kontrol süresi 3:42 → 3:41, iki dosyaya `rev` değerleri (hepsi 0),
+  kaynak notları.
+  - `python -m fight_analyzer.eval` kullanıcının veri klasörüyle çalıştı (80b67cce, f7bcc043); rapor ve README
+    tablosu yenilendi. İlk rapora göre yalnızca resmi kontrol toplamı (535 → 534 sn; ortalama mutlak hata 53,5 →
+    53,4 sn) ve doğrulama işaretleri değişti; kartlar, olasılıklar ve tespit sayıları aynı.
+  - Bütün sayılar "gösterge": 2 maç, 1 resmi kartlı raunt. İki kayıt geliştirmede de kullanıldı (tespit kuralları ve
+    eşikleri bunlarda denenip ayarlandı), yani bağımsız bir doğruluk ölçümü değil; README'nin model kartına yazıldı.
+  - Golden fixture'lar etkilenmedi: raunt istatistiklerini, `rev`'i ve `verified`'ı taşımazlar. Karalama kopyasından
+    yeniden üretilenler repodakilerle bayt bayt aynı.
+  - `reports/tuning.*` yeniden yazılmadı, iki maçı hâlâ doğrulanmamış gösterir. Yazmadan yapılan denemede karar aynı:
+    öneri yok (resmi kartlı karar 0 / 6, kartlı raunt 1 / 20), "Yüksek" kapalı.
 
 ### Sonraki oturumlar için başlangıç notu (27 Kasım 2026)
 (b) onaylandı; 3b kararları uygulandı (yukarıda) ve onaylandı (27 Kasım 2026); gizli rakip tahmini
@@ -2088,22 +2100,24 @@ Yukarıdaki iki bölümle çeliştiği yerde bunlar geçerlidir:
 - v2 Bölüm 6 (Aralık 2026): resmi sonuçlarla değerlendirme hazır.
   - Araçlar: değerlendirme (`python -m fight_analyzer.eval`), kalibrasyon seti (`calibration/`), golden
     testler ve maç bazında dışarıda bırakarak ağırlık ayarı (`eval tune`).
-  - Set 2 maçtan oluşuyor, ikisi de henüz doğrulanmadı. Bu yüzden doğruluk ölçülmedi: ağırlıklar tasarım
-    değerleri, "Yüksek" kapalı.
-  - Ön bakış (doğrulanmamış veri; `calibration/reports/latest.md`): önemli isabetlerin ≈ %7'si kesin "isabet"
+  - Set 2 maçtan oluşuyor; ikisi de UFCStats ile karşılaştırıldı (`verified: true`, 25 Aralık 2026). Elde yalnızca
+    bir raundun resmi kartı var ve iki kayıt da geliştirmede kullanıldı: sayılar gösterge, doğruluk iddiası yok.
+    Ağırlıklar tasarım değerleri, "Yüksek" kapalı.
+  - İlk ölçüm (`calibration/reports/latest.md`): önemli isabetlerin ≈ %7'si kesin "isabet"
     sayılıyor; tespit edilen önemli deneme toplamı resminin ≈ %74'ü (Pearson 0,90; bazı dövüşçü-rauntlarda
-    fazla tespit var, bu bir yakalama oranı değil); takedown 0 / 7; yer kontrolü 0 / 535 sn (klinç dahil ≈ 4
+    fazla tespit var, bu bir yakalama oranı değil); takedown 0 / 7; yer kontrolü 0 / 534 sn (klinç dahil ≈ 4
     sn); resmi kartlı tek raunt (UFC 298 R1) uyumlu.
-- Tek doğrudan maç klibi `topuria-oliveira.mp4` ayar için kullanıldı (ayar seti);
+- Aşama 8'in tek doğrudan maç klibi `topuria-oliveira.mp4` ayar için kullanıldı (ayar seti);
   sonuçları doğruluk değildir. Elle etiketli örnek: kimlik karışması 0, hakeme kayma
   0; vuruş denemesi 10 etiketten 4 eşleşti, 6 kaçtı, 1 yanlış
   (`validation/labels`, `validation/reports`).
 - Bağımsız maç görüntüleriyle doğrulama **yapılmadı**.
-- v2 3b: kullanıcının Khabib–Poirier kaydı yalnızca işlev denemesi için kullanıldı
-  (yerelde): grappling'in çoğu ölçülemedi (yukarıda, "Grappling durumları...").
-- Kullanıcının 9 dk Topuria–Volkanovski analizinde (yalnızca kopyada denendi) kartlar
-  iki raundu Volkanovski'ye verdi (yalnızca olası temas farkıyla); 2. rauntaki
-  nakavt knockdown olarak tespit edilmedi.
+- v2 3b: kullanıcının Khabib–Poirier kaydı işlev denemesi ve grappling kurallarının ayarı için
+  kullanıldı (yerelde): grappling'in çoğu ölçülemedi (yukarıda, "Grappling durumları...").
+- Aşama 9 motoruyla (Ekim 2026) kullanıcının 9 dk Topuria–Volkanovski analizinde (yalnızca kopyada
+  denendi) kartlar iki raundu Volkanovski'ye verdi (yalnızca olası temas farkıyla); 2. rauntaki
+  nakavt knockdown olarak tespit edilmedi. Şimdiki motor R2'yi Topuria'ya veriyor (çok yakın) ve
+  knockdown'ı "olası" sayıyor.
 
 ## Kalan işler
 
@@ -2111,16 +2125,15 @@ Yukarıdaki iki bölümle çeliştiği yerde bunlar geçerlidir:
 - [ ] Ayar için kullanılmamış, doğrudan maç görüntüleriyle değerlendirme seti
   oluşturmak ve `python -m fight_analyzer.validation` ile raporlamak (benzer şort,
   tekrar/ağır çekim, uzun klinç ve yer mücadelesi içeren klipler dahil).
-- [ ] **İlk doğruluk ölçümü (v2 Bölüm 6):** kullanıcı `calibration/fights/` içindeki iki dosyayı UFCStats'te
-  kontrol edip `verified: true` yapacak ve haber verecek. Sonra `python -m fight_analyzer.eval` kullanıcının
-  veri klasörüyle çalışır: rapor ve README tablosu yenilenir. İki maç yine "gösterge" düzeyinde kalır.
+- [x] **Doğrulanmış iki maçla ilk ölçüm (v2 Bölüm 6, 25 Aralık 2026):** rapor ve README tablosu yenilendi. Sayılar
+  "gösterge" düzeyinde; bağımsız bir ölçüm için geliştirmede kullanılmamış maçlar gerekiyor.
 - [ ] **Kalibrasyon setini büyütmek:** en az 10 maçlık karışık bir set: kararlar, yakın ve bölünmüş kararlar,
   kartları açıklanmış grappling ağırlıklı maçlar, resmi 10-8 rauntlar, bitirmeyen knockdown'lar, 4. ve 5. raundu
   oynanmış maçlar. Her maç için dosya, analiz ve `eval fixtures` (nasıl: `calibration/README.md`).
 - [ ] **Ağırlık ayarı:** `eval tune` hazır. Öneri için en az 6 resmi kartlı karar, 20 kartlı raunt (şu an
-  doğrulanmış 0) ve dışarıda bırakılan maçlarda 2 raunt kazanç gerekir; 10-8 eşikleri en az 3 resmi 10-8 raunt
+  doğrulanmış 1) ve dışarıda bırakılan maçlarda 2 raunt kazanç gerekir; 10-8 eşikleri en az 3 resmi 10-8 raunt
   olunca aranır. "Yüksek" güven düzeyi de koşulu sağlanınca ve onayla açılır (şu an ağırlıklar tasarım değerleri).
-- [ ] Bölüm 6'da ertelenen sayılar: görülmeyen vuruş hacmi `unseen.base_catch` (şu an 0,27; ön bakış 0,38 ima
+- [ ] Bölüm 6'da ertelenen sayılar: görülmeyen vuruş hacmi `unseen.base_catch` (şu an 0,27; ilk ölçüm 0,38 ima
   ediyor), görünürlük eşikleri ve sonucu belirsiz vuruşların olasılıkları (`strikes.unknown_*`, vuruş bazında etiket
   ister), saldırganlık ve alan kontrolü ağırlıkları (`FeatureSettings`), bitiş önerisi katsayıları (`finish.*`).
 - [ ] Nakavt tespiti: düşen dövüşçünün kimliği belirsizleştiğinde/örtüştüğünde
@@ -2132,8 +2145,8 @@ Yukarıdaki iki bölümle çeliştiği yerde bunlar geçerlidir:
   ground and pound görüntüsüyle denenmedi.
 - [ ] Vuruş sonucu (v2 3a): isabet temkinli, gerçek isabetlerin çoğu "blok" ya da
   "belirsiz" kalıyor; eşikler tek yayınla ayarlandı. Sarsılma ve zorunlu geri
-  çekilme gerçek bir sarsılma görüntüsüyle doğrulanmadı. Bölüm 6 ön bakışı (doğrulanmamış
-  veri, 2 maç): 116 resmi önemli isabetten 8'i "isabet" sayıldı.
+  çekilme gerçek bir sarsılma görüntüsüyle doğrulanmadı. Bölüm 6 ilk ölçümü
+  (2 maç): 116 resmi önemli isabetten 8'i "isabet" sayıldı.
 - [ ] "Olası temas" yakın mesafede çok sık çıkıyor; "olası etki" eşiği (0,3) ve
   ölçüsü gerçek etiketli verilerle ayarlanmalı.
 - [ ] Grappling'de alttaki/arkadaki dövüşçü poz modelince bulunmuyor (iki dövüşçüye tek
@@ -2141,8 +2154,8 @@ Yukarıdaki iki bölümle çeliştiği yerde bunlar geçerlidir:
   rakip çıkarımı eklendi (raunt içi bilinmeyenin %13–55'i "sarılı" tahmini; ayakta / yerde
   ayrılmıyor); büyük poz modeli denendi (ikinci dövüşçü ≈ 1/3 karede, 6,6 kat süre; entegre
   edilmedi). Kullanıcı düzeltmesi (sahip, silme, eksik olay, süresiyle yer kontrolü) Bölüm 3c'de eklendi; büyük
-  model GPU ile ya da ileride yeniden değerlendirilebilir. Bölüm 6 ön bakışı (doğrulanmamış veri): takedown 0 / 7,
-  yer kontrolü 0 / 535 sn, submission denemesi 0 / 3.
+  model GPU ile ya da ileride yeniden değerlendirilebilir. Bölüm 6 ilk ölçümü (2 maç): takedown 0 / 7,
+  yer kontrolü 0 / 534 sn, submission denemesi 0 / 3.
 - [x] Raunt başı saatin ilk okumasından geriye hesaplanıyor (27 Kasım 2026; işaretli, güveni
   × 0,85; Khabib–Poirier R3 elle düzeltmeye 0,47 sn).
 - [x] Resmi sonuçlarla değerlendirme aracı, golden testler ve ağırlık ayarı aracı (v2 Bölüm 6).

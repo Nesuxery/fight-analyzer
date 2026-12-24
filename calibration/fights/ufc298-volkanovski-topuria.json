@@ -27,12 +27,12 @@
     {
       "round": 1,
       "red": {
-        "kd": 0, "sig": "26 of 52", "td": "0 of 0", "ctrl": "0:00", "sub_att": 0,
+        "kd": 0, "sig": "26 of 52", "td": "0 of 0", "ctrl": "0:00", "sub_att": 0, "rev": 0,
         "total": "26 of 52", "head": "8 of 29", "body": "7 of 12", "leg": "11 of 11",
         "distance": "24 of 49", "clinch": "2 of 3", "ground": "0 of 0"
       },
       "blue": {
-        "kd": 0, "sig": "15 of 38", "td": "0 of 0", "ctrl": "0:00", "sub_att": 0,
+        "kd": 0, "sig": "15 of 38", "td": "0 of 0", "ctrl": "0:00", "sub_att": 0, "rev": 0,
         "total": "16 of 39", "head": "4 of 25", "body": "7 of 8", "leg": "4 of 5",
         "distance": "13 of 36", "clinch": "2 of 2", "ground": "0 of 0"
       }
@@ -40,12 +40,12 @@
     {
       "round": 2,
       "red": {
-        "kd": 0, "sig": "21 of 55", "td": "0 of 0", "ctrl": "0:00", "sub_att": 0,
+        "kd": 0, "sig": "21 of 55", "td": "0 of 0", "ctrl": "0:00", "sub_att": 0, "rev": 0,
         "total": "21 of 55", "head": "13 of 39", "body": "4 of 10", "leg": "4 of 6",
         "distance": "20 of 53", "clinch": "1 of 2", "ground": "0 of 0"
       },
       "blue": {
-        "kd": 1, "sig": "20 of 39", "td": "0 of 0", "ctrl": "0:03", "sub_att": 0,
+        "kd": 1, "sig": "20 of 39", "td": "0 of 0", "ctrl": "0:03", "sub_att": 0, "rev": 0,
         "total": "20 of 39", "head": "13 of 28", "body": "5 of 8", "leg": "2 of 3",
         "distance": "15 of 34", "clinch": "2 of 2", "ground": "3 of 3"
       }
@@ -54,8 +54,8 @@
   "media": [],
   "sources": [
     "Sonuç ve R1 hakem kartları: UFC.com, Official Judges Scorecards, UFC 298 Volkanovski vs Topuria (https://www.ufc.com/news/official-judges-scorecards-ufc-298-volkanovski-vs-topuria)",
-    "Raunt istatistikleri: UFCStats verisinin üçüncü taraf kopyası, Hugging Face JesterLabs/UFC_FIGHT_ROUNDS_DATA (UFCStats maç kimliği bec3154a11df3299); UFCStats'in kendisinde henüz kontrol edilmedi"
+    "Raunt istatistikleri: UFCStats verisinin üçüncü taraf kopyası, Hugging Face JesterLabs/UFC_FIGHT_ROUNDS_DATA (UFCStats maç kimliği bec3154a11df3299); 2026-12-25'te UFCStats sayfasıyla karşılaştırıldı (https://www.ufcstats.com/fight-details/bec3154a11df3299)"
   ],
-  "notes": "Topuria R2 3:32'de KO ile kazandı; R2 resmi kartlarda puanlanmadı. Kaynakta ters çevirme (Rev.) sütunu yoktu, rev boş bırakıldı.",
-  "verified": false
+  "notes": "Topuria R2 3:32'de KO ile kazandı; R2 resmi kartlarda puanlanmadı. Ters çevirme (rev) değerleri UFCStats sayfasından eklendi.",
+  "verified": true
 }

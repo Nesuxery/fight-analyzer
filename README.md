@@ -50,8 +50,7 @@ cards. Three virtual judges with slightly different weights (rule text, damage, 
 score each round, and a seeded Monte Carlo turns the uncertainty of the detections into a confidence
 level, held at "medium" for now. A round whose grappling mostly could not be seen is marked "not
 measured", and a finish found in the recording stays a suggestion until the user confirms it.
-**Accuracy has not been measured yet, and every card and outcome is an AI estimate, never an official
-result.**
+**No accuracy is claimed yet, and every card and outcome is an AI estimate, never an official result.**
 
 ### Engineering
 
@@ -75,10 +74,11 @@ A single broadcast camera and 2D skeletons limit what can be measured: when two 
 the pose model often sees one skeleton for both, so much of the grappling is marked "not measured"
 (with a separate, clearly labelled estimate). `python -m fight_analyzer.eval` compares the engine with
 official results (official cards, decisions, UFCStats round statistics; leave-one-fight-out weight tuning
-only from enough verified data), but the calibration set is still two bouts whose numbers are not yet
-verified, so no accuracy is claimed: the weights are design values and the "high" confidence level stays
-off. See
-"Nasıl puanlar?" and "Model kartı ve doğruluk" below.
+only from enough verified data), but the calibration set is still two bouts. Their round statistics are
+checked against UFCStats, yet only one round has official cards to compare with and both recordings were
+also used while tuning the detection. The results are indicative and no accuracy is claimed: the weights
+are design values and the "high" confidence level stays off. See "Nasıl puanlar?" and "Model kartı ve
+doğruluk" below.
 
 ### Quick start (Windows 10/11, Python 3.14, Node.js ≥ 22.12)
 
@@ -100,8 +100,8 @@ Kayıtlı MMA maç videolarını **yerelde** analiz eden tek kullanıcılı uygu
 video yükleme, iki dövüşçü seçimi, video üzerinde renkli iskeletler, hareket
 istatistikleri, deneysel momentum yüzdeleri ve olay zaman çizelgesi.
 
-> **Mevcut durum: v2 planının bölümleri (0–6) tamamlandı;** doğruluk ölçümü için doğrulanmış
-> kalibrasyon maçları bekleniyor. Kararlar, ölçümler ve kalan işler [NOTES.md](NOTES.md)'de,
+> **Mevcut durum: v2 planının bölümleri (0–6) tamamlandı;** ilk ölçüm doğrulanmış iki maçla yapıldı
+> (yalnızca gösterge), doğruluk için daha çok maç gerekiyor. Kararlar, ölçümler ve kalan işler [NOTES.md](NOTES.md)'de,
 > plan [docs/v2-plan.md](docs/v2-plan.md)'de. Aşağıdaki özet v1'in son aşamalarını anlatır. **Aşama 9 – MMA hakemlik motoru (AI tahmini)** v2 Bölüm 4'te
 > ABC 2025 kriterlerine göre yeniden yazıldı (bkz. "AI hakemlik: ABC 2025 hakem motoru").
 > Resmi sonuç değildir.
@@ -1136,7 +1136,10 @@ katmanı skoru değiştirmez. Teknik ayrıntı: aşağıda "AI hakemlik" ve NOTE
   ve UFCStats raunt istatistikleri, elle girilir; nasıl maç eklenir:
   [calibration/README.md](calibration/README.md).
   - Bugün 2 maç var: UFC 298 Volkanovski–Topuria (KO; yalnızca R1'in resmi kartı var) ve UFC 242
-    Khabib–Poirier (submission; resmi kart bulunamadı, yalnızca medya skorları).
+    Khabib–Poirier (submission; resmi kart bulunamadı, yalnızca medya skorları). Raunt istatistikleri
+    UFCStats sayfalarıyla karşılaştırıldı (25 Aralık 2026).
+  - Bu iki kayıt geliştirmede de kullanıldı (tespit kuralları ve eşikleri bunlarda denenip ayarlandı):
+    aşağıdaki tablo bağımsız bir doğruluk ölçümü değildir.
   - Hedef en az 10 maç. Eksik olanlar: kararla biten (yakın ve bölünmüş dahil), kartları açıklanmış
     grappling ağırlıklı, resmi 10-8 rauntlu, bitirmeyen knockdown'lı ve 4. ile 5. raundu oynanmış maçlar.
 - **Nasıl ölçülür:** `python -m fight_analyzer.eval` her maçı iki kez puanlar: bitişi bilmeden (motor
@@ -1159,9 +1162,22 @@ katmanı skoru değiştirmez. Teknik ayrıntı: aşağıda "AI hakemlik" ve NOTE
 
 <!-- eval:başla · python -m fight_analyzer.eval yazar, elle düzenlemeyin -->
 
-**AI tahmini — resmi sonuç değildir.** Kalibrasyon seti: 2 maç (resmi kaynakta doğrulanmış: 0). Motor v4, ağırlıklar abc_2025_v1, değerlendirme v1.
+**AI tahmini — resmi sonuç değildir.** Kalibrasyon seti: 2 maç (resmi kaynakta doğrulanmış: 2). Motor v4, ağırlıklar abc_2025_v1, değerlendirme v1.
 
-Doğrulanmış maç olmadığı için doğruluk henüz ölçülmedi. Doğrulanmamış verinin ön bakışı: [calibration/reports/latest.md](calibration/reports/latest.md).
+| Ölçüm | Sonuç |
+| --- | --- |
+| Raunt kazananı: AI hakem çoğunluğu = resmi çoğunluk (1 kartlı raunt) | 1/1 · %100 (%95: %21–%100) · gösterge |
+| Aynısı, "Ölçülemedi" olmayan rauntlarda | 1/1 · %100 (%95: %21–%100) · gösterge |
+| 10-8 precision · recall | — (0) · — (0) |
+| Maç kazananı (motor bitişi bilmeden) | 1/2 · %50 (%95: %9–%91) · gösterge |
+| Bitiş raundu | 2/2 · %100 (%95: %34–%100) · gösterge |
+| Karar türü | — (0) |
+| Önemli isabet: ortalama mutlak hata, Pearson (10 dövüşçü-raunt) | 10,8, 0,78 · gösterge |
+| Takedown recall | 0/7 · %0 (%95: %0–%35) · gösterge |
+| Kontrol süresi: ortalama mutlak hata | 53,4 sn · gösterge |
+| Brier skoru (raunt olasılığı, resmi çoğunluğa karşı) | 0,004 · gösterge |
+
+Aralıklar Wilson %95; az örnekten ya da az maçtan çıkan değerler "gösterge". Ayrıntı: [calibration/reports/latest.md](calibration/reports/latest.md).
 
 <!-- eval:bitti -->
 
@@ -1172,7 +1188,7 @@ Doğrulanmış maç olmadığı için doğruluk henüz ölçülmedi. Doğrulanma
 - **Yerde örtüşme:** iki dövüşçü sarılınca poz modeli çoğu zaman iki kişiye tek iskelet verir. Bu yüzden
   grappling'in büyük kısmı "bilinmiyor" kalır (Khabib–Poirier'de rauntların %63–78'i) ve raunt
   "Ölçülemedi" olur. Gizli rakip tahmini puana girmez.
-- **İsabet tespiti temkinli:** ön bakışta resmi önemli isabetlerin yalnızca küçük bir kısmı kesin "isabet"
+- **İsabet tespiti temkinli:** ilk ölçümde resmi önemli isabetlerin yalnızca küçük bir kısmı kesin "isabet"
   sayılıyor. Motor bu yüzden isabet olasılığıyla çalışıyor.
 - **Yayın grafiği olmayan kayıtlar:** amatör kayıtlarda raunt sınırları elle girilir. Scorebug okuması
   yalnızca UFC yayınıyla denendi.

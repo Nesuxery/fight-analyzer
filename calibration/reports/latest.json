@@ -15,7 +15,7 @@
    "id": "ufc242-nurmagomedov-poirier",
    "event": "UFC 242",
    "date": "2019-09-07",
-   "verified": false,
+   "verified": true,
    "job_id": "f7bcc0436022429c83cd24739d02daa6",
    "red": "Khabib Nurmagomedov",
    "blue": "Dustin Poirier",
@@ -168,7 +168,7 @@
         "kd": 0,
         "td_landed": 3,
         "td_attempts": 3,
-        "ctrl_s": 222.0,
+        "ctrl_s": 221.0,
         "sub_att": 0
        },
        "detected": {
@@ -382,15 +382,13 @@
     "cards_decision_type": null,
     "cards_same": null
    },
-   "notes": [
-    "Doğrulanmamış veri (verified: false): resmi kaynakla karşılaştırılmadı."
-   ]
+   "notes": []
   },
   {
    "id": "ufc298-volkanovski-topuria",
    "event": "UFC 298",
    "date": "2024-02-17",
-   "verified": false,
+   "verified": true,
    "job_id": "80b67cce52da4797be3cf2403aae3451",
    "red": "Alexander Volkanovski",
    "blue": "Ilia Topuria",
@@ -626,12 +624,10 @@
     "cards_decision_type": null,
     "cards_same": null
    },
-   "notes": [
-    "Doğrulanmamış veri (verified: false): resmi kaynakla karşılaştırılmadı."
-   ]
+   "notes": []
   }
  ],
- "verified_fights": 0,
+ "verified_fights": 2,
  "detection": {
   "fighter_rounds": 10,
   "sig_landed": {
@@ -772,9 +768,9 @@
   "control": {
    "n": 10,
    "detected": 0.0,
-   "official": 535.0,
-   "mae": 53.5,
-   "bias": -53.5,
+   "official": 534.0,
+   "mae": 53.4,
+   "bias": -53.4,
    "pearson": null,
    "spearman": null,
    "indicative": true
@@ -782,10 +778,10 @@
   "control_with_clinch": {
    "n": 10,
    "detected": 4.24,
-   "official": 535.0,
-   "mae": 53.69,
-   "bias": -53.076,
-   "pearson": -0.2685,
+   "official": 534.0,
+   "mae": 53.59,
+   "bias": -52.976,
+   "pearson": -0.2686,
    "spearman": -0.0828,
    "indicative": true
   }

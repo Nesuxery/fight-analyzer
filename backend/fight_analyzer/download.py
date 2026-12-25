@@ -12,7 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from fight_analyzer.fsutil import sha256_file
+from fight_analyzer.fsutil import replace_with_retry, sha256_file
 
 
 @dataclass(frozen=True)
@@ -54,7 +54,7 @@ def fetch(f: PinnedFile, folder: Path, on_progress: Callable[[int, int], None] |
                     on_progress(done, f.size)
         if done != f.size or h.hexdigest() != f.sha256:
             raise DownloadError(f"{f.name}: downloaded file does not match the pinned SHA-256")
-        os.replace(tmp, target)
+        replace_with_retry(tmp, target)
         return target
     except OSError as exc:
         raise DownloadError(f"{f.name}: download failed ({exc})") from exc

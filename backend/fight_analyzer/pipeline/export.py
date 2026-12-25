@@ -51,6 +51,7 @@ from fight_analyzer.contracts import MatchSetup
 from fight_analyzer.contracts.common import Contract, utcnow
 from fight_analyzer.export import files, frames, render, scoreboard, video
 from fight_analyzer.export.style import STYLE_PATH, load_style
+from fight_analyzer.fsutil import replace_with_retry
 from fight_analyzer.jobs.store import CORNER_COLORS, DEFAULT_NAMES
 from fight_analyzer.jobs.worker import JobContext, JobFailed
 from fight_analyzer.media.analysis_video import video_path
@@ -240,7 +241,7 @@ def run_export(ctx: JobContext) -> None:
     out: list[ExportFile] = []
     for kind, (name, content_type, _) in OUTPUT.items():
         final = out_dir / name
-        tmp[kind].replace(final)
+        replace_with_retry(tmp[kind], final)
         out.append(ExportFile(kind=kind, name=download_name(names, kind), bytes=final.stat().st_size,
                               content_type=content_type))
     summary = ExportSummary(source_job_id=job_id, options=options, source_keys=keys, frames=written,

@@ -9,7 +9,6 @@ by content hash in uploads/<sha256>/source.<ext>.
 from __future__ import annotations
 
 import hashlib
-import os
 import shutil
 import uuid
 from pathlib import Path
@@ -20,6 +19,7 @@ from starlette.requests import ClientDisconnect
 
 from fight_analyzer.config import ACCEPTED_EXTENSIONS, Settings
 from fight_analyzer.contracts import SourceVideo
+from fight_analyzer.fsutil import replace_with_retry
 from fight_analyzer.media.probe import ProbeError, ProbeResult, check_decodable, probe_video
 
 from .errors import ApiProblem
@@ -112,7 +112,7 @@ async def receive_upload(request: Request, filename: str, settings: Settings) ->
             tmp.unlink()  # identical content already stored
         else:
             target_dir.mkdir(parents=True, exist_ok=True)
-            os.replace(tmp, target)
+            await anyio.to_thread.run_sync(replace_with_retry, tmp, target)  # may wait: not on the event loop
     except ClientDisconnect:
         raise ApiProblem(400, "upload_aborted", "Yükleme yarıda kesildi.") from None
     finally:

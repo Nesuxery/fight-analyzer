@@ -41,6 +41,7 @@ from fight_analyzer.pose.preview import write_preview
 from .base import RateMeter, overall
 
 STAGE = PipelineStage.pose
+PREVIEW_PAUSE_S = 60.0  # after a failed preview: a lasting lock must not cost a wait at every batch
 log = logging.getLogger("fight_analyzer.pose")
 
 
@@ -146,13 +147,17 @@ def run(ctx: JobContext) -> None:
             now = time.monotonic()
             if now - last_preview >= ctx.settings.pose.preview_interval_s:
                 last_preview = now
-                seq += 1
                 last = results[-1]
                 index = done - 1
                 record = frame_record(index, index * 1000.0 / video.fps, last.boxes, last.conf,
                                       last.keypoints)
-                write_preview(ctx.settings.jobs_dir / ctx.job.job_id, ctx.job.job_id, seq,
-                              frames[-1], record, video)
+                try:
+                    write_preview(ctx.settings.jobs_dir / ctx.job.job_id, ctx.job.job_id, seq + 1,
+                                  frames[-1], record, video)
+                    seq += 1
+                except OSError as exc:  # only a picture on the screen: the extraction goes on without it
+                    log.warning("live preview not written, next try in %.0f s: %s", PREVIEW_PAUSE_S, exc)
+                    last_preview = time.monotonic() + PREVIEW_PAUSE_S
             ctx.report(overall(STAGE, done / total if total else 0),
                        f"Poz tespiti: {done}/{total} kare",
                        detail=meter.detail(done, preview_seq=seq or None))

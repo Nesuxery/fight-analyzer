@@ -112,6 +112,16 @@ def test_video_range_and_preview(env: Env, first: dict):
     assert preview["width"] == 640 and preview["frame"]["detections"]
 
 
+def test_unreadable_preview_counts_as_not_ready(env: Env, first: dict, monkeypatch):
+    """Windows cannot open the file at the moment the worker replaces it."""
+    def refuse(self, *args, **kwargs):
+        raise PermissionError(13, "in use", str(self))
+
+    monkeypatch.setattr(Path, "read_text", refuse)
+    resp = env.client.get(f"/api/v1/jobs/{first['job_id']}/preview")
+    assert resp.status_code == 404 and resp.json()["code"] == "preview_not_ready"
+
+
 def test_history_thumbnail(env: Env, first: dict, clip: bytes):
     job_id = first["job_id"]
     image = env.client.get(f"/api/v1/jobs/{job_id}/thumbnail.jpg")
@@ -157,6 +167,28 @@ def test_cancel_during_pose_writes_no_cache(env: Env, tmp_path: Path, monkeypatc
     job = env.store.get_job(job_id)
     assert job.status is JobStatus.cancelled
     assert set((env.settings.cache_dir / "pose").iterdir()) == before
+
+
+def test_pose_finishes_when_the_preview_can_never_be_written(env: Env, tmp_path: Path, monkeypatch, caplog):
+    """The live preview is only a picture on the screen: a lock on it must not end hours of extraction."""
+    import fight_analyzer.pipeline.pose as pose_stage
+    from fight_analyzer.pose import preview
+
+    def refuse(path, data):
+        raise PermissionError(13, "in use", str(path))
+
+    monkeypatch.setattr(preview, "write_json_atomic", refuse)
+    monkeypatch.setattr(pose_stage, "PREVIEW_PAUSE_S", 0)  # try (and fail) at every batch
+    job_id = env.upload(make_video(tmp_path / "locked.mp4", seconds=2, rate="8").read_bytes(), "locked.mp4")
+    with caplog.at_level("WARNING", logger="fight_analyzer.pose"):
+        assert env.worker.run_once()
+    job = env.store.get_job(job_id)
+    assert job.status is JobStatus.awaiting_selection, job.error
+    assert not job.outputs.pose.cache_hit
+    assert job.outputs.pose.frame_count == job.outputs.analysis_video.video.frame_count == 16
+    failed = sum("live preview not written" in r.message for r in caplog.records)
+    assert failed == 16 // env.settings.pose.batch  # every one of them
+    assert env.client.get(f"/api/v1/jobs/{job_id}/preview").json()["code"] == "preview_not_ready"
 
 
 def test_analysis_errors_are_reported(env: Env, tmp_path: Path, monkeypatch):

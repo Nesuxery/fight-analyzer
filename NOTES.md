@@ -34,6 +34,14 @@ CLAUDE.md geçerlidir.
   (`KEY_SCHEMA "1.2.0"`, `IDENTITY_VERSION 7`, `CAMERA_VERSION 2`,
   `EVENTS_VERSION 6`, `MOMENTUM_VERSION 4`, `BROADCAST_VERSION 4`); mantık değişince
   ilgili sürüm artırılır, şema sürümü saatler süren poz çıkarımını yeniden yaptırmaz.
+- Dosya ve önbellek klasörleri geçici adla hazırlanıp tek adımda yerine taşınır (`fsutil`). Windows, taşınan ya
+  da değiştirilen dosya başka bir süreçte açıkken bunu reddeder (WinError 5 / 32). 25 Aralık 2026'da bir analiz
+  bu yüzden poz aşamasında düştü: işçi `preview.json`'ı yenilerken analiz sayfası okuyordu. Taşıma artık tek
+  yerde, `fsutil.replace_with_retry`: 5 sn boyunca yeniden dener, sonra hatayı yükseltir; hedefte klasör zaten
+  varsa beklemez. Yeni kod `os.replace`'i doğrudan çağırmaz. API'nin olay döngüsünde çağrılmaz (yükleme onu ayrı
+  bir iş parçacığında çalıştırır).
+- Canlı önizleme yalnızca ekran içindir: yazılamazsa uyarı kaydedilir, analiz sürer ve 60 sn sonra yeniden denenir
+  (kalıcı bir kilit her pakette 5 sn bekletmesin). Okunamayan önizleme "henüz yok" sayılır.
 
 ### Video ve poz
 - Yüklenen video sabit kare hızlı, tarayıcıda oynatılabilir bir analiz kopyasına

@@ -42,10 +42,9 @@ def write_preview(job_dir: Path, job_id: str, seq: int, frame_bgr: np.ndarray,
 
 
 def read_preview(job_dir: Path) -> PosePreview | None:
-    path = job_dir / PREVIEW_JSON
-    if not path.is_file():
-        return None
+    """The newest preview; None when there is none yet or it cannot be read right now (the worker
+    is just replacing it)."""
     try:
-        return PosePreview.model_validate_json(path.read_text(encoding="utf-8"))
-    except ValueError:
+        return PosePreview.model_validate_json((job_dir / PREVIEW_JSON).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
         return None

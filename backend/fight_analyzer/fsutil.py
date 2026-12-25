@@ -7,10 +7,14 @@ import json
 import os
 import shutil
 import tempfile
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
+
+REPLACE_WAIT_S = 5.0  # how long a rename waits for another program to close the file
+REPLACE_PAUSE_S = 0.05
 
 
 def inside(root: Path, *parts: str) -> Path:
@@ -37,12 +41,29 @@ def cache_key(inputs: dict[str, Any]) -> str:
     return hashlib.sha256(canonical.encode()).hexdigest()[:40]
 
 
+def replace_with_retry(src: str | Path, dst: str | Path) -> None:
+    """os.replace that waits out a short lock. Windows refuses the rename (PermissionError) while
+    another program has the target, the source or a file inside a source folder open: the API
+    reading the live preview, a virus scanner looking at a new file. Such locks are short, so it
+    tries again for REPLACE_WAIT_S before raising. A folder that is already at `dst` is never
+    replaced on Windows, however long we wait: that error is raised at once."""
+    deadline = time.monotonic() + REPLACE_WAIT_S
+    while True:
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            if os.path.isdir(dst) or time.monotonic() >= deadline:
+                raise
+        time.sleep(REPLACE_PAUSE_S)
+
+
 def write_json_atomic(path: Path, data: str) -> None:
     fd, tmp = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
             f.write(data)
-        os.replace(tmp, path)
+        replace_with_retry(tmp, path)
     finally:
         Path(tmp).unlink(missing_ok=True)
 
@@ -52,7 +73,7 @@ def write_bytes_atomic(path: Path, data: bytes) -> None:
     try:
         with os.fdopen(fd, "wb") as f:
             f.write(data)
-        os.replace(tmp, path)
+        replace_with_retry(tmp, path)
     finally:
         Path(tmp).unlink(missing_ok=True)
 
@@ -67,7 +88,7 @@ def staging_dir(final: Path) -> Iterator[Path]:
     try:
         yield stage
         try:
-            os.replace(stage, final)
+            replace_with_retry(stage, final)
         except OSError:
             if not final.exists():
                 raise

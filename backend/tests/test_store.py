@@ -80,3 +80,12 @@ def test_fresh_running_job_is_not_recovered(store: JobStore):
     store.create_job()
     store.claim_next("w1")
     assert store.recover_stale(stale_after_s=60, max_attempts=2) == 0
+
+
+def test_a_worker_never_takes_back_its_own_job(store: JobStore):
+    """After the PC slept, its heartbeat can look old although the worker is alive."""
+    store.create_job()
+    store.claim_next("w1")
+    time.sleep(0.05)
+    assert store.recover_stale(stale_after_s=0.01, max_attempts=1, worker_id="w1") == 0
+    assert store.recover_stale(stale_after_s=0.01, max_attempts=2, worker_id="w2") == 1

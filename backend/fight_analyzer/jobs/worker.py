@@ -12,6 +12,7 @@ import logging
 import os
 import signal
 import threading
+import time
 import uuid
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
@@ -117,10 +118,7 @@ class Worker:
     def start(self, info: dict) -> None:
         self.store.prune_workers(self.settings.worker_stale_after_s)
         self.store.register_worker(self.worker_id, os.getpid(), info)
-        recovered = self.store.recover_stale(self.settings.job_stale_after_s,
-                                             self.settings.job_max_attempts)
-        if recovered:
-            log.warning("recovered %d abandoned job(s)", recovered)
+        self._recover_abandoned()
         self._heartbeat_thread = threading.Thread(target=self._heartbeat_loop,
                                                   name="heartbeat", daemon=True)
         self._heartbeat_thread.start()
@@ -131,29 +129,32 @@ class Worker:
             self._heartbeat_thread.join(timeout=5)
         self.store.remove_worker(self.worker_id)
 
+    def _recover_abandoned(self) -> None:
+        recovered = self.store.recover_stale(self.settings.job_stale_after_s,
+                                             self.settings.job_max_attempts, self.worker_id)
+        if recovered:
+            log.warning("recovered %d abandoned job(s)", recovered)
+
     def _heartbeat_loop(self) -> None:
-        interval = self.settings.worker_heartbeat_interval_s
-        while not self.stop_event.wait(interval):
+        checked = time.monotonic()
+        while not self.stop_event.wait(self.settings.worker_heartbeat_interval_s):
             try:
                 self.store.heartbeat_worker(self.worker_id)
                 if job_id := self._current_job_id:
                     self.store.heartbeat_job(job_id, self.worker_id)
+                # Here and not between jobs: after a quick restart the dead worker's job still looks
+                # alive, and the next look must not wait for hours of analysis.
+                if time.monotonic() - checked >= self.settings.job_stale_after_s:
+                    checked = time.monotonic()
+                    self._recover_abandoned()
             except Exception:  # keep heartbeating through transient DB errors
                 log.exception("heartbeat failed")
 
     def run_forever(self) -> None:
         log.info("%s waiting for jobs", self.worker_id)
-        stale_check_every = max(1, int(self.settings.job_stale_after_s
-                                       / self.settings.worker_poll_interval_s))
-        idle_polls = 0
         while not self.stop_event.is_set():
-            if self.run_once():
-                continue
-            idle_polls += 1
-            if idle_polls % stale_check_every == 0:
-                self.store.recover_stale(self.settings.job_stale_after_s,
-                                         self.settings.job_max_attempts)
-            self.stop_event.wait(self.settings.worker_poll_interval_s)
+            if not self.run_once():
+                self.stop_event.wait(self.settings.worker_poll_interval_s)
 
     # ---- job execution ------------------------------------------------
 

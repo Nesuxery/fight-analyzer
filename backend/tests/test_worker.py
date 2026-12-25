@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import time
+from dataclasses import replace
+
 import pytest
 
 from fight_analyzer.config import Settings
@@ -72,6 +75,34 @@ def test_interrupt_requeues_running_job(settings, store):
     with pytest.raises(KeyboardInterrupt):
         _worker(settings, store, handler).run_once()
     assert store.get_job(job.job_id).status is JobStatus.queued
+
+
+def test_abandoned_job_returns_to_the_queue_while_another_job_runs(settings, store):
+    """The app was closed hard and reopened at once: at the start the dead worker's job still looks
+    alive. It must not stay "running" until the whole queue is done."""
+    s = replace(settings, job_stale_after_s=2.0, worker_heartbeat_interval_s=0.1)
+    abandoned, other = store.create_job().job_id, store.create_job().job_id
+    assert store.claim_next("dead-worker").job_id == abandoned
+    order, during = [], []
+
+    def handler(ctx: JobContext) -> None:
+        order.append(ctx.job.job_id)
+        if ctx.job.job_id == other:
+            deadline = time.monotonic() + 20
+            while store.get_job(abandoned).status is JobStatus.running and time.monotonic() < deadline:
+                time.sleep(0.05)
+            during.extend([store.get_job(abandoned).status, store.get_job(other).status])
+
+    worker = _worker(s, store, handler)
+    worker.start({})
+    try:
+        assert worker.run_once() and worker.run_once()
+    finally:
+        worker.stop()
+    assert during == [JobStatus.queued, JobStatus.running]
+    assert order == [other, abandoned]
+    done = [store.get_job(j) for j in order]
+    assert [j.status for j in done] == [JobStatus.completed] * 2 and [j.attempts for j in done] == [1, 2]
 
 
 def test_analysis_job_without_source_fails_in_video_prep(settings, store):

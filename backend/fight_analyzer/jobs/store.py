@@ -460,9 +460,10 @@ class JobStore:
                 (message, _ts(utcnow()), job_id, worker_id),
             )
 
-    def recover_stale(self, stale_after_s: float, max_attempts: int) -> int:
+    def recover_stale(self, stale_after_s: float, max_attempts: int, worker_id: str = "") -> int:
         """Requeue (or fail, once attempts are used up) running jobs whose
-        worker stopped sending heartbeats. Returns the number of jobs touched."""
+        worker stopped sending heartbeats. `worker_id` is the worker that asks: it is alive,
+        so its own job is left alone. Returns the number of jobs touched."""
         now = utcnow()
         cutoff = _ts(now - timedelta(seconds=stale_after_s))
         error = JobError(code="worker_lost",
@@ -474,15 +475,16 @@ class JobStore:
                     "UPDATE jobs SET status = 'failed', error_json = ?, worker_id = NULL,"
                     " heartbeat_at = NULL, updated_at = ?, finished_at = ?"
                     " WHERE status = 'running' AND (heartbeat_at IS NULL OR heartbeat_at < ?)"
-                    " AND attempts >= ?",
-                    (error.model_dump_json(), _ts(now), _ts(now), cutoff, max_attempts),
+                    " AND worker_id IS NOT ? AND attempts >= ?",
+                    (error.model_dump_json(), _ts(now), _ts(now), cutoff, worker_id, max_attempts),
                 ).rowcount
                 requeued = conn.execute(
                     "UPDATE jobs SET status = 'queued', worker_id = NULL, heartbeat_at = NULL,"
                     " message = 'İşçi beklenmedik şekilde durduğu için yeniden kuyruğa alındı.',"
                     " updated_at = ?"
-                    " WHERE status = 'running' AND (heartbeat_at IS NULL OR heartbeat_at < ?)",
-                    (_ts(now), cutoff),
+                    " WHERE status = 'running' AND (heartbeat_at IS NULL OR heartbeat_at < ?)"
+                    " AND worker_id IS NOT ?",
+                    (_ts(now), cutoff, worker_id),
                 ).rowcount
                 conn.execute("COMMIT")
             except BaseException:

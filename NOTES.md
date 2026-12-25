@@ -24,7 +24,9 @@ CLAUDE.md geçerlidir.
 - Üç süreç: FastAPI (yalnız iş durumu), ayrı analiz işçisi (`python -m
   fight_analyzer.jobs`), Vite/React arayüzü. Hepsi `127.0.0.1`; `start.cmd` tek komut.
 - İş kaydı SQLite (WAL); işçi kalp atışı, 30 sn sonra yarım iş yeniden kuyruğa,
-  2 denemeden sonra `worker_lost`.
+  2 denemeden sonra `worker_lost`. Denetim işçinin kalp atışı döngüsünde, 30 sn'de bir; başka bir iş sürerken
+  de çalışır (25 Aralık 2026'ya kadar yalnızca açılışta ve kuyruk boşken bakılıyordu: hızlı yeniden açılışta
+  yarım iş, kuyruk bitene kadar "çalışıyor" görünüyordu).
 - Sürümlü Pydantic sözleşmeleri tek doğruluk kaynağı (şema şu an **2.1.0**);
   JSON Schema ve TS tipleri bundan üretilir, `check.cmd` güncelliğini denetler.
   Üretilen dosyalar (şema, TS tipleri, overlay dosyaları) `.gitattributes` ile her

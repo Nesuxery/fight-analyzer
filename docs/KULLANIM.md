@@ -427,4 +427,4 @@ video işliyorsa kopya birkaç saniye arayla yeniden denenir. Rapordaki her AI s
 | "Diskte yeterli boş alan yok" | Yer açın ya da eski analizlerin `data/cache` içeriğini silin. |
 | "Aynı anda en fazla 20 … analiz" | Bekleyen/seçim bekleyen analizleri tamamlayın veya iptal edin (`FA_MAX_ACTIVE_JOBS`). |
 | "Dosya çözümlenebilir bir video değil", "Video kareleri çözülemedi" | Dosya bozuk ya da desteklenmeyen kodekte; başka bir kopyayı deneyin. |
-| "Analiz işçisi iş sırasında durdu" | Uygulamayı yeniden başlatın; yarım kalan iş 30 sn sonra kendiliğinden kuyruğa döner. |
+| "Analiz işçisi iş sırasında durdu" | Analizin sayfasında "Analizi yeniden başlat"a basın. İlk çalışmasında yarım kalan iş bu hatayı vermez; uygulama yeniden açılınca yaklaşık 30 sn sonra kendiliğinden kuyruğa döner. |
